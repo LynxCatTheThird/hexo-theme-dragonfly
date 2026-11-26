@@ -12,8 +12,10 @@
 
 [配置指南](docs/configuration.md) · [文章写作](docs/writing.md) · [开发与分发](docs/development.md) · [迁移说明](docs/migration.md) · [报告问题](https://github.com/LynxCatTheThird/hexo-theme-dragonfly/issues)
 
-> [!WARNING]
-> Dragonfly 的开发高度依赖 AI 编程工具。自动化测试可能遗漏特定配置下的问题。部署或升级前，请备份站点配置，用自己的文章在本地预览，并检查常用功能。
+> [!Caution]
+> Dragonfly 的开发高度依赖 AI 编程工具。虽然开发者已经对全部由 AI 生成的代码尽力做过人工审核，但是由于知识和精力所限，并不能保证所做的修改没有任何问题。简而言之，您可以将本项目理解为许愿编程（Wish Coding）的产物。
+>
+> 因此，在您迁移之前，请完整备份旧的站点配置，用自己全部的文章在本地和预览环境测试，并详细检查全部功能，切勿直接推送至生产环境！
 
 ## 安装
 
@@ -38,7 +40,7 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 - 交互：Swup 导航、本地搜索、Algolia、DocSearch、原生图片懒加载与图片灯箱。
 - 站点：Artalk、Twikoo、Waline 评论，访问统计、结构化数据与 CDN 配置。
 
-具体开关、默认值和第三方服务参数以 [_config.yml](_config.yml) 为准。更新前保存站点配置，更新后按[迁移说明](docs/migration.md)核对公开接口。
+具体开关、默认值和第三方服务参数以 [\_config.yml](_config.yml) 为准。更新前保存站点配置，更新后按[迁移说明](docs/migration.md)核对公开接口。
 
 ## 贡献与来源
 
