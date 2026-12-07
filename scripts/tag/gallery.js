@@ -11,7 +11,8 @@
 
 'use strict'
 
-const urlFor = require('hexo-util').url_for.bind(hexo)
+const { url_for: urlForRaw, escapeHTML } = require('hexo-util')
+const urlFor = urlForRaw.bind(hexo)
 
 const DEFAULT_LIMIT = 10
 const DEFAULT_FIRST_LIMIT = 10
@@ -44,7 +45,7 @@ const parseImageContent = content => {
 
 const createGalleryHTML = (type, dataStr, button, limit, firstLimit) => {
   return `<div class="gallery-container" data-type="${type}" data-button="${button}" data-limit="${limit}" data-first="${firstLimit}">
-    <div class="gallery-items">${dataStr}</div>
+    <div class="gallery-items">${escapeHTML(dataStr)}</div>
   </div>`
 }
 

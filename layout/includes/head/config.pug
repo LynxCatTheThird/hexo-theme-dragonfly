@@ -1,105 +1,107 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 -
-  let algolia = 'undefined'
+  let algolia
   if (theme.search.use === 'algolia_search') {
     const { ALGOLIA_APP_ID, ALGOLIA_API_KEY, ALGOLIA_INDEX_NAME } = process.env
-    const { appId, applicationID, apiKey, indexName } = config.algolia
-    algolia = JSON.stringify({
+    const { appId, applicationID, apiKey, indexName } = config.algolia || {}
+    algolia = {
       appId: ALGOLIA_APP_ID || appId || applicationID,
       apiKey: ALGOLIA_API_KEY || apiKey,
       indexName: ALGOLIA_INDEX_NAME || indexName,
       hitsPerPage: theme.search.algolia_search.hitsPerPage,
       // 搜索提示文案。
       languages: {
-        hits_empty: _p("search.algolia_search.hits_empty"),
-        hits_stats: _p("search.algolia_search.hits_stats"),
+        hits_empty: _p('search.algolia_search.hits_empty'),
+        hits_stats: _p('search.algolia_search.hits_stats')
       }
-    })
+    }
   }
 
-  let localSearch = 'undefined'
+  let localSearch
   if (theme.search.use === 'local_search') {
-    const { CDN, preload, top_n_per_article, pagination } = theme.search.local_search
-    localSearch = JSON.stringify({
-      path: CDN || config.root + config.search.path,
+    const { CDN, preload, top_n_per_article, pagination } = theme.search.local_search || {}
+    const searchPath = (config.search && config.search.path) || 'search.xml'
+    localSearch = {
+      path: CDN || (config.root || '/') + searchPath,
       preload,
       top_n_per_article,
       pagination: {
-        enable: pagination.enable,
-        hitsPerPage: pagination.hitsPerPage
+        enable: Boolean(pagination && pagination.enable),
+        hitsPerPage: (pagination && pagination.hitsPerPage) || 8
       },
       languages: {
         // 搜索提示文案。
-        retry: _p("search.retry"),
-        hits_empty: _p("search.local_search.hits_empty"),
-        hits_stats: _p("search.local_search.hits_stats"),
+        retry: _p('search.retry'),
+        hits_empty: _p('search.local_search.hits_empty'),
+        hits_stats: _p('search.local_search.hits_stats')
       }
-    })
+    }
   }
 
-  let copyright = 'undefined'
-  if (theme.copy.enable && theme.copy.copyright.enable){
-    copyright = JSON.stringify({
+  let copyright
+  if (theme.copy.enable && theme.copy.copyright.enable) {
+    copyright = {
       limitCount: theme.copy.copyright.limit_count,
       languages: {
-        author: _p("copy_copyright.author") + ': ' + config.author,
-        link: _p("copy_copyright.link") + ': ',
-        source: _p("copy_copyright.source") + ': ' + config.title,
-        info: _p("copy_copyright.info")
+        author: _p('copy_copyright.author') + ': ' + config.author,
+        link: _p('copy_copyright.link') + ': ',
+        source: _p('copy_copyright.source') + ': ' + config.title,
+        info: _p('copy_copyright.info')
       }
-    })
+    }
   }
 
-  let highlightProvider = config.syntax_highlighter || (config.highlight.enable ? 'highlight.js' : config.prismjs.enable ? 'prismjs' : null)
-  const { copy, language, height_limit, fullpage, macStyle, shrink } = theme.code_blocks
-  let highlight = JSON.stringify({
+  const highlightCfg = config.highlight || {}
+  const prismjsCfg = config.prismjs || {}
+  let highlightProvider = config.syntax_highlighter || (highlightCfg.enable ? 'highlight.js' : prismjsCfg.enable ? 'prismjs' : null)
+  const { copy, language, height_limit, fullpage, macStyle } = theme.code_blocks
+  const highlight = {
     plugin: highlightProvider,
     highlightCopy: copy,
     highlightLang: language,
     highlightHeightLimit: height_limit,
     highlightFullpage: fullpage,
     highlightMacStyle: macStyle
-  })
+  }
 
 script(data-swup-theme).
   const GLOBAL_CONFIG = {
-    root: '!{config.root}',
-    algolia: !{algolia},
-    localSearch: !{localSearch},
-    highlight: !{highlight},
+    root: !{safeJSON(config.root || '/')},
+    algolia: !{safeJSON(algolia)},
+    localSearch: !{safeJSON(localSearch)},
+    highlight: !{safeJSON(highlight)},
     copy: {
-      tex: !{theme.copy.enable && theme.math.katex.copy_tex},
-      success: '!{_p("copy.success")}',
-      error: '!{_p("copy.error")}',
-      noSupport: '!{_p("copy.noSupport")}'
+      tex: !{Boolean(theme.copy.enable && theme.math.katex.copy_tex)},
+      success: !{safeJSON(_p('copy.success'))},
+      error: !{safeJSON(_p('copy.error'))},
+      noSupport: !{safeJSON(_p('copy.noSupport'))}
     },
     relativeDate: {
       homepage: !{theme.post_meta.page.date_format === 'relative'},
       post: !{theme.post_meta.post.date_format === 'relative'}
     },
-    runtime: '!{theme.aside.card_webinfo.runtime_date ? _p("aside.card_webinfo.runtime.unit") : ""}',
+    runtime: !{safeJSON(theme.aside.card_webinfo.runtime_date ? _p('aside.card_webinfo.runtime.unit') : '')},
     dateSuffix: {
-      just: '!{_p("date_suffix.just")}',
-      min: '!{_p("date_suffix.min")}',
-      hour: '!{_p("date_suffix.hour")}',
-      day: '!{_p("date_suffix.day")}',
-      month: '!{_p("date_suffix.month")}'
+      just: !{safeJSON(_p('date_suffix.just'))},
+      min: !{safeJSON(_p('date_suffix.min'))},
+      hour: !{safeJSON(_p('date_suffix.hour'))},
+      day: !{safeJSON(_p('date_suffix.day'))},
+      month: !{safeJSON(_p('date_suffix.month'))}
     },
-    copyright: !{copyright},
-    lightbox: '!{ theme.lightbox || 'null' }',
-    lightboxSrc: '!{theme.lightbox ? url_for(theme.asset[theme.lightbox]) : ''}',
-    lightboxOptions: !{JSON.stringify(theme.lightbox_options || {}).replace(/</g, '\\u003c')},
+    copyright: !{safeJSON(copyright)},
+    lightbox: !{safeJSON(theme.lightbox || 'null')},
+    lightboxSrc: !{safeJSON(theme.lightbox ? url_for(theme.asset[theme.lightbox]) : '')},
+    lightboxOptions: !{safeJSON(theme.lightbox_options || {})},
     infinitegrid: {
-      js: '!{url_for(theme.asset.egjs_infinitegrid)}',
-      buttonText: '!{_p("load_more")}'
+      js: !{safeJSON(url_for(theme.asset.egjs_infinitegrid))},
+      buttonText: !{safeJSON(_p('load_more'))}
     },
-    isPhotoFigcaption: !{theme.photofigcaption},
-    islazyloadPlugin: !{theme.lazyload.enable && !theme.lazyload.native},
-    isAnchor: !{theme.anchor.auto_update || false},
+    isPhotoFigcaption: !{Boolean(theme.photofigcaption)},
+    islazyloadPlugin: !{Boolean(theme.lazyload.enable && !theme.lazyload.native)},
+    isAnchor: !{Boolean(theme.anchor.auto_update)},
     percent: {
-      toc: !{theme.toc.scroll_percent},
-      rightside: !{theme.rightside_scroll_percent},
-    },
-    autoDarkmode: !{theme.darkmode.enable && theme.darkmode.autoChangeMode === 1}
+      toc: !{Boolean(theme.toc.scroll_percent)},
+      rightside: !{Boolean(theme.rightside_scroll_percent)}
+    }
   }

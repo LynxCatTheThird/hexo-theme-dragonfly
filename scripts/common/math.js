@@ -21,29 +21,34 @@ const createMathjax = config => {
   require('@mathjax/src/js/input/tex/ams/AmsConfiguration.js')
   require('@mathjax/src/js/input/tex/newcommand/NewcommandConfiguration.js')
   require('@mathjax/src/js/input/tex/configmacros/ConfigMacrosConfiguration.js')
-  const packages = ['base', 'ams', 'newcommand', 'configmacros']
+  const defaultPackages = ['base', 'ams', 'newcommand', 'configmacros']
   if (config.mhchem) {
     require('@mathjax/src/js/input/tex/mhchem/MhchemConfiguration.js')
-    packages.push('mhchem')
+    defaultPackages.push('mhchem')
   }
+  const userPackages = Array.isArray(config.tex?.packages) ? config.tex.packages : []
+  const packages = [...new Set([...defaultPackages, ...userPackages])]
   // 每个 SVG 自带字形，独立展示时无需共享字体缓存节点。
-  const output = new SVG({ fontCache: 'none' })
+  const output = new SVG({ fontCache: 'none', ...(config.output || {}) })
   if (config.mhchem) {
     output.font.addExtension(require('@mathjax/mathjax-mhchem-font-extension/js/svg.js').MathJaxMhchemFontExtension)
   }
   const adaptor = liteAdaptor()
-  const handler = RegisterHTMLHandler(adaptor)
-  require('@mathjax/src/js/a11y/assistive-mml.js').AssistiveMmlHandler(handler)
   return async sources => {
-    // 同一文章的公式一起处理，使编号与宏定义共享本次渲染上下文。
-    const html = sources.map(({ source, display }) => `<div>${display ? '\\[' : '\\('}${escapeHTML(source)}${display ? '\\]' : '\\)'}</div>`).join('')
-    const document = mathjax.document(html, {
-      InputJax: new TeX({ tags: config.tags, ...config.tex, packages }),
-      OutputJax: output
-    })
-    mathjax.handlers.unregister(handler)
-    await document.renderPromise()
-    return adaptor.childNodes(adaptor.body(document.document)).map(node => adaptor.innerHTML(node))
+    const handler = RegisterHTMLHandler(adaptor)
+    require('@mathjax/src/js/a11y/assistive-mml.js').AssistiveMmlHandler(handler)
+    try {
+      // 同一文章的公式一起处理，使编号与宏定义共享本次渲染上下文。
+      const html = sources.map(({ source, display }) => `<div>${display ? '\\[' : '\\('}${escapeHTML(source)}${display ? '\\]' : '\\)'}</div>`).join('')
+      const document = mathjax.document(html, {
+        InputJax: new TeX({ tags: config.tags, ...config.tex, packages }),
+        OutputJax: output
+      })
+      await document.renderPromise()
+      return adaptor.childNodes(adaptor.body(document.document)).map(node => adaptor.innerHTML(node))
+    } finally {
+      mathjax.handlers.unregister(handler)
+    }
   }
 }
 

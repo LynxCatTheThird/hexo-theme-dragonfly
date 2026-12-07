@@ -14,7 +14,7 @@
   script(src=url_for(theme.asset.docsearch_js))
   script.
     (() => {
-      const options = !{JSON.stringify(docsearchOptions)}
+      const options = !{safeJSON(docsearchOptions)}
 
       if (typeof docsearch !== 'function' || options.indices.length === 0) {
         console.warn('[Dragonfly] DocSearch: please configure `search.docsearch.appId`, `apiKey` and `indices`.')
@@ -24,13 +24,14 @@
       docsearch(options)
 
       const handleClick = () => {
-        document.querySelector('.DocSearch-Button').click()
+        document.querySelector('.DocSearch-Button')?.click()
       }
 
       const searchClickFn = () => {
-        dragonfly.addPageEventListener(document.querySelector('#search-button > .search'), 'click', handleClick)
+        const $searchButton = document.querySelector('#search-button > .search')
+        if ($searchButton) dragonfly.addPageEventListener($searchButton, 'click', handleClick)
       }
 
       searchClickFn()
-      window.addEventListener('theme:page-load', searchClickFn)
+      dragonfly.addAppEventListener(window, 'theme:page-load', searchClickFn)
     })()

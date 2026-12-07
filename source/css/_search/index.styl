@@ -82,7 +82,7 @@
       -webkit-appearance: none
 
       &::placeholder
-        color: var(--text-color)
+        color: var(--font-color)
 
   .search-result-list,
   .ais-Hits-list
@@ -193,7 +193,7 @@
         padding: 4px 2px
         border: none
         background: transparent
-        color: var(--text-color)
+        color: var(--font-color)
         cursor: default
 
         &:hover
@@ -223,7 +223,7 @@ html:has(dialog.search-dialog[open])
 .search-result-stats,
 .ais-Stats-text
   margin: 15px 0 0
-  color: var(--text-color)
+  color: var(--font-color)
   text-align: center
   font-size: .9em
 
@@ -231,26 +231,6 @@ html:has(dialog.search-dialog[open])
   background: transparent
   color: $search-keyword-highlight
   font-weight: 600
-
-.search-loading
-  display: flex
-  justify-content: center
-  align-items: center
-  padding: 20px
-  color: var(--text-color)
-
-  &::before
-    width: 16px
-    height: 16px
-    border: 2px solid var(--text-color)
-    border-top-color: transparent
-    border-radius: 50%
-    content: ''
-    animation: spin 1s linear infinite
-
-@keyframes spin
-  to
-    transform: rotate(360deg)
 
 if hexo-config('search.use') == 'algolia_search'
   @require 'algolia'

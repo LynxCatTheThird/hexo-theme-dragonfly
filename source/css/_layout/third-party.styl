@@ -5,7 +5,7 @@
   --waline-theme-color: $button-bg
   --waline-active-color: $button-hover-color
 
-  .wl-comment-actions > button:not(last-child)
+  .wl-comment-actions > button:not(:last-child)
     padding-right: 4px
 
 if hexo-config('artalk.vote')
@@ -171,9 +171,12 @@ if hexo-config('mermaid.enable')
 
         &:hover,
         &:focus-visible
-          outline: none
           background: #C0C0C0
           transform: translateY(-1px)
+
+        &:focus-visible
+          outline: 2px solid $theme-color
+          outline-offset: 2px
 
     & > svg
       max-width: 100%

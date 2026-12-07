@@ -21,13 +21,15 @@ const searchablePost = post => {
     content,
     _content: content,
     categories: post.categories,
-    tags: post.tags
+    tags: post.tags,
+    ...(post.indexing !== undefined ? { indexing: post.indexing } : {})
   }
 }
 
 hexo.extend.filter.register('after_init', () => {
   if (!hexo.config.search) return
-  const key = hexo.config.search.path.endsWith('.json') ? 'json' : 'xml'
+  const searchPath = hexo.config.search.path || ''
+  const key = searchPath.endsWith('.json') ? 'json' : 'xml'
   const generate = hexo.extend.generator.get(key)
   if (!generate) return
   hexo.extend.generator.register(key, function (locals) {

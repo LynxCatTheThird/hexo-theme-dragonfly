@@ -97,7 +97,7 @@ const runJustifiedGallery = (container, data, config, signal) => {
 
     if (ig.getGroups().length === maxGroupKey) {
       dragonfly.setLoading.remove(container)
-      !tabs && ig.off('renderComplete', handleRenderComplete)
+      ig.off('renderComplete', handleRenderComplete)
       return
     }
 

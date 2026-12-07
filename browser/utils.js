@@ -273,7 +273,8 @@
         ele.insertAdjacentHTML('afterend', html)
       },
       remove: ele => {
-        ele.nextElementSibling.remove()
+        const next = ele?.nextElementSibling
+        if (next?.classList.contains('loading-container')) next.remove()
       }
     },
 

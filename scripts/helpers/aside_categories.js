@@ -2,6 +2,8 @@
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 'use strict'
 
+const { escapeHTML } = require('hexo-util')
+
 hexo.extend.helper.register('aside_categories', function (categories, options = {}) {
   if (!categories || !Object.prototype.hasOwnProperty.call(categories, 'length')) {
     options = categories || {}
@@ -61,7 +63,7 @@ hexo.extend.helper.register('aside_categories', function (categories, options = 
           const parentClass = isExpand && isTopLevel && child ? 'parent' : ''
           result += `<li class="card-category-list-item ${parentClass}">`
           result += `<a class="card-category-list-link" href="${this.url_for(cat.path)}">`
-          result += `<span class="card-category-list-name">${cat.name}</span>`
+          result += `<span class="card-category-list-name">${escapeHTML(cat.name)}</span>`
 
           if (showCount) {
             result += `<span class="card-category-list-count">${cat.length}</span>`

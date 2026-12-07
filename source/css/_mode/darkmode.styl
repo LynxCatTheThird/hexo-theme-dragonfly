@@ -20,7 +20,6 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
     --sidebar-bg: #121212
     --sidebar-menu-bg: lighten(#121212, 5)
     --btn-hover-color: lighten(#121212, 40)
-    --btn-color: alpha(#FFFFFF, .7)
     --btn-bg: lighten(#121212, 5)
     --text-bg-hover: lighten(#121212, 15)
     --light-grey: alpha(#FFFFFF, .7)
@@ -146,11 +145,8 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
     #aside-content .aside-list > .aside-list-item:not(:last-child)
       border-bottom: 1px dashed alpha(#FFFFFF, .1)
 
-    #artitalk_main #lazy
-      background: #121212
-
-    #operare_artitalk .c2
-      background: #121212
+    #post .post-copyright:hover
+      box-shadow: 0 0 8px 0 rgba(0, 0, 0, .45), 0 2px 4px 0 rgba(0, 0, 0, .35)
 
     #card-toc
       +maxWidth900()

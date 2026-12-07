@@ -3,7 +3,7 @@
 'use strict'
 
 const { truncateContent, postDesc } = require('../common/postDesc')
-const { prettyUrls, stripHTML } = require('hexo-util')
+const { prettyUrls, stripHTML, escapeHTML } = require('hexo-util')
 const moment = require('moment-timezone')
 
 const absoluteUrlPattern = /^(?:[a-z][a-z\d+.-]*:)?\/\//i
@@ -22,23 +22,24 @@ hexo.extend.helper.register('postDesc', data => {
 
 hexo.extend.helper.register('cloudTags', function (options = {}) {
   const env = this
-  let { source, minfontsize, maxfontsize, limit, unit = 'px', orderby, order, page = 'tags', custom_colors } = options
+  let { source, minfontsize, maxfontsize, limit, unit = 'px', orderby, order = 1, page = 'tags', custom_colors } = options
 
+  let list = typeof source?.toArray === 'function' ? source.toArray() : Array.from(source || [])
   if (limit > 0) {
-    source = source.limit(limit)
+    list = list.slice(0, limit)
   }
 
-  const shuffle = list => {
-    for (let i = list.length - 1; i > 0; i--) {
+  const shuffle = arr => {
+    for (let i = arr.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
-      const temp = list[i]
-      list[i] = list[j]
-      list[j] = temp
+      const temp = arr[i]
+      arr[i] = arr[j]
+      arr[j] = temp
     }
-    return list
+    return arr
   }
 
-  const sizes = [...new Set(source.map(tag => tag.length).sort((a, b) => a - b))]
+  const sizes = [...new Set(list.map(tag => tag.length).sort((a, b) => a - b))]
   const sizeMap = new Map(sizes.map((size, index) => [size, index]))
   const length = sizes.length - 1
 
@@ -57,9 +58,16 @@ hexo.extend.helper.register('cloudTags', function (options = {}) {
     return `font-size: ${parseFloat(size.toFixed(2))}${unit}; ${colorStyle}`
   }
 
+  const dir = order === -1 ? -1 : 1
   const sortedSource = orderby === 'random'
-    ? shuffle(typeof source.toArray === 'function' ? source.toArray() : Array.from(source))
-    : source.sort(orderby, order)
+    ? shuffle(list.slice())
+    : list.slice().sort((a, b) => {
+      const valA = orderby === 'length' ? a.length : String(a[orderby || 'name'] ?? '')
+      const valB = orderby === 'length' ? b.length : String(b[orderby || 'name'] ?? '')
+      if (valA < valB) return -dir
+      if (valA > valB) return dir
+      return 0
+    })
 
   return sortedSource.map((tag, idx) => {
     const ratio = length ? sizeMap.get(tag.length) / length : 0
@@ -68,7 +76,7 @@ hexo.extend.helper.register('cloudTags', function (options = {}) {
     const color = userColors.length ? userColors[idx % userColors.length] : getRandomColor()
     const style = generateStyle(size, unit, page, color)
     const className = userColors.length ? ' class="tag-cloud-item"' : ''
-    return `<a href="${env.url_for(tag.path)}"${className} style="${style}">${tag.name}</a>`
+    return `<a href="${env.url_for(tag.path)}"${className} style="${style}">${escapeHTML(tag.name)}</a>`
   }).join('')
 })
 
@@ -208,6 +216,7 @@ hexo.extend.helper.register('getVersion', () => {
 })
 
 hexo.extend.helper.register('safeJSON', data => {
+  if (data === undefined) return 'undefined'
   // 转义脚本结束标签，安全嵌入 JSON。
   return JSON.stringify(data)
     .replace(/</g, '\\u003c')

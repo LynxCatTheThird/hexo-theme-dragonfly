@@ -11,32 +11,52 @@
         (()=>{
           const signal = dragonfly.pageSignal
           const container = document.querySelector(".flink")
+          const escapeHtml = value => String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+          const safeUrl = raw => {
+            try {
+              const resolved = new URL(String(raw || ''), location.origin)
+              return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : '#'
+            } catch {
+              return '#'
+            }
+          }
           const replaceSymbol = (str) => {
-            return str.replace(/[\p{P}\p{S}]/gu, "-")
+            return String(str || '').replace(/[\p{P}\p{S}]/gu, "-")
           }
 
           let result = ""
           const add = (str) => {
-            if (signal.aborted || !container.isConnected) return
+            if (signal.aborted || !container.isConnected || !Array.isArray(str)) return
             for(let i = 0; i < str.length; i++){
-              const replaceClassName = replaceSymbol(str[i].class_name)
-              const className = str[i].class_name ? `<h2 id="${replaceClassName}"><a href="#${replaceClassName}" class="headerlink" title="${str[i].class_name}"></a>${str[i].class_name}</h2>` : ""
-              const classDesc = str[i].class_desc ? `<div class="flink-desc">${str[i].class_desc}</div>` : ""
+              const rawName = str[i].class_name || ''
+              const replaceClassName = escapeHtml(replaceSymbol(rawName))
+              const safeName = escapeHtml(rawName)
+              const className = rawName ? `<h2 id="${replaceClassName}"><a href="#${replaceClassName}" class="headerlink" title="${safeName}"></a>${safeName}</h2>` : ""
+              const classDesc = str[i].class_desc ? `<div class="flink-desc">${escapeHtml(str[i].class_desc)}</div>` : ""
 
               let listResult = ""
-              const lists = str[i].link_list
+              const lists = Array.isArray(str[i].link_list) ? str[i].link_list.slice() : []
               if (!{random === true}) {
                 lists.sort(() => Math.random() - 0.5)
               }
               for(let j = 0; j < lists.length; j++){
+                const itemLink = escapeHtml(safeUrl(lists[j].link))
+                const itemName = escapeHtml(lists[j].name || '')
+                const itemAvatar = escapeHtml(safeUrl(lists[j].avatar))
+                const itemDescr = escapeHtml(lists[j].descr || '')
                 listResult += `
                   <div class="flink-list-item">
-                    <a href="${lists[j].link}" title="${lists[j].name}" target="_blank">
+                    <a href="${itemLink}" title="${itemName}" target="_blank">
                       <div class="flink-item-icon">
-                        <img class="no-lightbox" src="${lists[j].avatar}" onerror='this.onerror=null;this.src="!{url_for(theme.error_img.flink)}"' alt="${lists[j].name}" />
+                        <img class="no-lightbox" src="${itemAvatar}" onerror='this.onerror=null;this.src="!{url_for(theme.error_img.flink)}"' alt="${itemName}" />
                       </div>
-                      <div class="flink-item-name">${lists[j].name}</div>
-                      <div class="flink-item-desc" title="${lists[j].descr}">${lists[j].descr}</div>
+                      <div class="flink-item-name">${itemName}</div>
+                      <div class="flink-item-desc" title="${itemDescr}">${itemDescr}</div>
                     </a>
                   </div>`
               }
@@ -48,9 +68,9 @@
             window.lazyLoadInstance && window.lazyLoadInstance.update()
           }
 
-          const linkData = !{JSON.stringify(linkData)}
+          const linkData = !{safeJSON(linkData)}
           if (!{Boolean(flink_url)}) {
-            fetch("!{url_for(flink_url)}", { signal })
+            fetch(!{safeJSON(url_for(flink_url))}, { signal })
               .then(response => response.json())
               .then(add)
               .catch(error => { if (!signal.aborted) console.error('[flink]', error) })

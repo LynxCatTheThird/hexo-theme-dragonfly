@@ -23,8 +23,15 @@
     try {
       if (typeof window.echarts?.init !== 'function') await dragonfly.getScript(src)
       if (signal.aborted || current !== generation) return
-      elements.forEach(el => {
-        if (!el.isConnected) return
+    } catch (error) {
+      if (signal.aborted || current !== generation) return
+      console.error('[echarts] Failed to load runtime:', error)
+      elements.filter(el => el.isConnected && !charts.has(el)).forEach(el => showRetry(el))
+      return
+    }
+    elements.forEach(el => {
+      if (!el.isConnected) return
+      try {
         const theme = config.theme[document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light']
         const existing = charts.get(el)
         if (existing && existing.theme === theme) {
@@ -46,20 +53,22 @@
         try { chart.setOption(option) } catch (error) { chart.dispose(); throw error }
         charts.set(el, { chart, observer, theme })
         observer.observe(el)
-      })
-    } catch (error) {
-      if (signal.aborted || current !== generation) return
-      console.error('[echarts] Failed to render charts:', error)
-      elements.filter(el => el.isConnected && !charts.has(el)).forEach(el => {
-        if (el.querySelector('.echarts-error')) return
-        const retry = document.createElement('button')
-        retry.type = 'button'
-        retry.className = 'echarts-error'
-        retry.textContent = config.retryText
-        retry.addEventListener('click', init)
-        el.appendChild(retry)
-      })
-    }
+      } catch (error) {
+        if (signal.aborted || current !== generation) return
+        console.error('[echarts] Failed to render chart:', error)
+        showRetry(el)
+      }
+    })
+  }
+
+  const showRetry = el => {
+    if (el.querySelector('.echarts-error')) return
+    const retry = document.createElement('button')
+    retry.type = 'button'
+    retry.className = 'echarts-error'
+    retry.textContent = config.retryText
+    retry.addEventListener('click', init)
+    el.appendChild(retry)
   }
 
   const refresh = () => {
