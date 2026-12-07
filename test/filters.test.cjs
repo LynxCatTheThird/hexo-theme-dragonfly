@@ -289,3 +289,73 @@ test('local search preserves literal title markup and excludes executable links'
   assert.ok(items[0].item.includes('&lt;int&gt; &amp; &quot;example&quot;'))
   assert.ok(!items[0].item.includes('<int>'))
 })
+
+test('series 在禁用标签插件或含草稿时安全处理侧栏卡片与标签输出', () => {
+  const defaults = require('../scripts/common/default_config')
+  const theme = structuredClone(defaults)
+  theme.series.enable = false
+  theme.aside.card_post_series.enable = true
+  const posts = [
+    { title: 'Published <1>', path: 'p1/', series: 'S1', published: true, date: new Date('2026-01-01'), cover: '/img/a.jpg', cover_type: 'img' },
+    { title: 'Draft', path: 'p2/', series: 'S1', published: false, date: new Date('2026-01-02') }
+  ]
+  const hexoMock = {
+    theme: { config: theme },
+    model: () => ({ toArray: () => posts }),
+    log: { warn () {} },
+    extend: {
+      filter: { register: (_, fn) => fn() },
+      tag: { register () {} },
+      helper: { register: (_, fn) => { hexoMock.helperFn = fn } }
+    }
+  }
+  load('scripts/tag/series.js', hexoMock)
+  load('scripts/helpers/series.js', hexoMock)
+  const groups = hexoMock.helperFn.call({ theme, site: { posts } })
+  assert.equal(groups.S1.length, 1)
+  assert.equal(groups.S1[0].cover, '/img/a.jpg')
+  // 空系列在模板中不崩溃。
+  const html = require('pug').renderFile(path.resolve(__dirname, '../layout/includes/widget/card_post_series.pug'), {
+    theme, page: { series: 'Missing' }, config: { date_format: 'YYYY-MM-DD' },
+    groupPosts: () => groups,
+    fragment_cache: (_, fn) => fn(), _p: k => k, url_for: v => v
+  })
+  assert.equal(html, '')
+})
+
+test('tabs、timeline、chartjs 兼容 CRLF 换行，gallery 转义 JSON 内容', () => {
+  const tags = {}
+  const hexoMock = {
+    render: { renderSync: ({ text }) => `<p>${text.trim()}</p>` },
+    log: { warn () {} },
+    extend: { tag: { register: (name, fn) => { tags[name] = fn } } }
+  }
+  load('scripts/tag/tabs.js', hexoMock)
+  load('scripts/tag/timeline.js', hexoMock)
+  load('scripts/tag/chartjs.js', hexoMock)
+  load('scripts/tag/gallery.js', hexoMock)
+
+  const tabsHtml = tags.tabs(['demo'], '<!-- tab A -->\r\nhello\r\n<!-- endtab -->')
+  assert.ok(tabsHtml.includes('hello'))
+  const tlHtml = tags.timeline(['标题'], '<!-- timeline 2026 -->\r\n内容\r\n<!-- endtimeline -->')
+  assert.ok(tlHtml.includes('2026') && tlHtml.includes('内容'))
+  const chartHtml = tags.chartjs(['80, false, c1'], '<!-- chart -->\r\n{}\r\n<!-- endchart -->')
+  assert.ok(!chartHtml.includes('chartjs-abreast'))
+  const galleryHtml = tags.gallery([], '![</div><img src=x>](https://example.test/a.jpg)')
+  assert.ok(!galleryHtml.includes('<img src=x>'))
+  assert.ok(galleryHtml.includes('&lt;img src&#x3D;x&gt;'))
+})
+
+test('inject_head_js 保留 darkmode.start 为 0 并避免未定义颜色', () => {
+  let helper
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  theme.darkmode = { enable: true, button: true, autoChangeMode: 2, start: 0, end: 18 }
+  theme.theme_color = { enable: true }
+  load('scripts/helpers/inject_head_js.js', {
+    theme: { config: theme },
+    extend: { helper: { register: (_, fn) => { helper = fn } } }
+  })
+  const output = helper.call({ theme })
+  assert.ok(output.includes('0 < 18'))
+  assert.ok(!output.includes("'undefined'"))
+})

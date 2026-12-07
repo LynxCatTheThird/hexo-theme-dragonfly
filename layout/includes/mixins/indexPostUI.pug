@@ -53,13 +53,15 @@ mixin indexPostUI()
                     if index < article.categories.data.length - 1
                       i.fas.fa-angle-right.article-meta-link
               if theme.post_meta.page.tags && article.tags.length > 0
-                span.article-meta.tags
-                  span.article-meta-separator |
-                  each item, index in article.tags.data
-                    i.fas.fa-tag
-                    a(href=url_for(item.path)).article-meta__tags #[=item.name]
-                    if index < article.tags.data.length - 1
-                      span.article-meta-link #[='•']
+                - const articleTags = ordered_tags(article)
+                if articleTags.length > 0
+                  span.article-meta.tags
+                    span.article-meta-separator |
+                    each item, index in articleTags
+                      i.fas.fa-tag
+                      a(href=url_for(item.path)).article-meta__tags #[=item.name]
+                      if index < articleTags.length - 1
+                        span.article-meta-link #[='•']
 
               mixin countBlockInIndex
                 - needLoadCountJs = true

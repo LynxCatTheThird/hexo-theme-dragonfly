@@ -3,6 +3,7 @@
 'use strict'
 
 const { stripHTML, unescapeHTML, escapeHTML } = require('hexo-util')
+const { orderPostTags } = require('../common/tags')
 
 const searchablePost = post => {
   // 加密文章只保留索引元信息，正文在生成器读取前清空。
@@ -21,7 +22,7 @@ const searchablePost = post => {
     content,
     _content: content,
     categories: post.categories,
-    tags: post.tags,
+    tags: orderPostTags(post, hexo),
     ...(post.indexing !== undefined ? { indexing: post.indexing } : {})
   }
 }

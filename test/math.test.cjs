@@ -91,3 +91,32 @@ test('MathJax builds SVG including chemistry and macros without KaTeX or runtime
   client.mathjax.render = 'client'
   assert.ok((await render('$x$', client)).content.includes('type="math/tex"'))
 })
+
+test('markdown 配置支持核心参数、插件开关、锚点与公式分隔符定制', () => {
+  let customRender
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
+    require: createRequire(file),
+    hexo: {
+      on: (_, fn) => fn(),
+      config: {
+        theme_config: {
+          markdown: {
+            renderer: 'theme',
+            breaks: true,
+            anchor: { enable: false },
+            tex: { enable: false },
+            plugins: { mark: false, tasklist: { enable: true, disabled: false } }
+          }
+        }
+      },
+      extend: { renderer: { get: () => null, register: (_, __, fn) => { customRender = fn } } }
+    }
+  })
+  const html = customRender({ text: '# Title\n\nline1\nline2\n\n==keep== $x$\n\n- [ ] todo' })
+  assert.ok(html.includes('<br'))
+  assert.ok(!html.includes('id="title"'))
+  assert.ok(html.includes('==keep=='))
+  assert.ok(!html.includes('<mark>'))
+  assert.ok(!html.includes('math-source'))
+  assert.ok(html.includes('type="checkbox"') && !html.includes('disabled=""'))
+})

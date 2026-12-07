@@ -37,6 +37,25 @@ post:
   recommend: 相关推荐
   edit: 编辑
   back_to_home: 返回首页
+  ai_notice:
+    aria_label: AI 参与说明
+    policy_link: 查看标识说明
+    levels:
+      A0:
+        name: 无 AI 参与
+        desc: AI 未参与实质内容创作。
+      A1:
+        name: AI 辅助
+        desc: 文章主体由人类完成，AI 仅参与局部或辅助性工作。
+      A2:
+        name: AI 协作
+        desc: 文章由人类与 AI 共同完成，人类主导核心方向、观点和最终判断。
+      A3:
+        name: AI 代笔
+        desc: 主题、观点或大纲主要由人类提出，正文主体由 AI 完成。
+      A4:
+        name: AI 生成
+        desc: 选题、结构、正文或主要观点由 AI 主导生成，经人类完整审稿。
 
 search:
   close: 关闭搜索
