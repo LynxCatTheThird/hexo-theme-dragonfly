@@ -1,7 +1,8 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 if theme.aside.card_tags.enable
-  if site.tags.length
+  - const visibleSiteTags = visible_tags(site.tags)
+  if visibleSiteTags.length
     .card-widget.card-tags
       .item-headline
         i.fas.fa-tags
@@ -11,6 +12,6 @@ if theme.aside.card_tags.enable
       - limit = limit === 0 ? 0 : limit || 40
 
       if theme.aside.card_tags.color
-        .card-tag-cloud!= cloudTags({source: site.tags, orderby: orderby, order: order, minfontsize: 1.15, maxfontsize: 1.45, limit: limit, unit: 'em', page: 'index', custom_colors: custom_colors})
+        .card-tag-cloud!= cloudTags({source: visibleSiteTags, orderby: orderby, order: order, minfontsize: 1.15, maxfontsize: 1.45, limit: limit, unit: 'em', page: 'index', custom_colors: custom_colors})
       else
-        .card-tag-cloud!= tagcloud({orderby: orderby, order: order, min_font: 1.1, max_font: 1.5, amount: limit, color: true, start_color: '#999', end_color: '#99a9bf', unit: 'em'})
+        .card-tag-cloud!= tagcloud(visibleSiteTags, {orderby: orderby, order: order, min_font: 1.1, max_font: 1.5, amount: limit, color: true, start_color: '#999', end_color: '#99a9bf', unit: 'em'})

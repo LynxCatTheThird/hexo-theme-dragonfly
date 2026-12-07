@@ -257,6 +257,18 @@ module.exports = {
     message_prev: 'It has been',
     message_next: 'days since the last update, the content of the article may be outdated.'
   },
+  ai_notice: {
+    enable: false,
+    style: 'flat',
+    policy_url: '/policy/ai/',
+    hide_tags: true,
+    show_levels: ['A0', 'A1', 'A2', 'A3', 'A4'],
+    meta: {
+      enable: true,
+      producer: null,
+      propagator: null
+    }
+  },
   wordcount: {
     enable: false,
     post_wordcount: true,
@@ -264,7 +276,43 @@ module.exports = {
     total_wordcount: true
   },
   markdown: {
-    renderer: 'auto'
+    renderer: 'auto',
+    html: true,
+    xhtmlOut: true,
+    breaks: false,
+    linkify: true,
+    typographer: true,
+    quotes: '“”‘’',
+    langPrefix: 'language-',
+    maxNesting: 100,
+    anchor: {
+      enable: true,
+      level: 1,
+      uniqueSlugStartIndex: 2,
+      tabIndex: false,
+      permalink: false
+    },
+    tex: {
+      enable: true,
+      delimiters: 'all',
+      mathFence: false,
+      allowInlineWithSpace: false
+    },
+    plugins: {
+      abbr: true,
+      dl: true,
+      footnote: true,
+      ins: true,
+      mark: true,
+      sub: true,
+      sup: true,
+      spoiler: true,
+      tasklist: {
+        enable: true,
+        disabled: true,
+        label: true
+      }
+    }
   },
   code_blocks: {
     theme: 'light',

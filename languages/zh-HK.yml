@@ -36,6 +36,25 @@ post:
   recommend: 相關文章
   edit: 編輯
   back_to_home: 返回首頁
+  ai_notice:
+    aria_label: AI 參與說明
+    policy_link: 查看標示說明
+    levels:
+      A0:
+        name: 無 AI 參與
+        desc: AI 未參與實質內容創作。
+      A1:
+        name: AI 輔助
+        desc: 文章主體由人類完成，AI 僅參與局部或輔助性工作。
+      A2:
+        name: AI 協作
+        desc: 文章由人類與 AI 共同完成，人類主導核心方向、觀點及最終判斷。
+      A3:
+        name: AI 代筆
+        desc: 主題、觀點或大綱主要由人類提出，正文主體由 AI 完成。
+      A4:
+        name: AI 生成
+        desc: 選題、結構、正文或主要觀點由 AI 主導生成，經人類完整審稿。
 
 search:
   close: 關閉搜尋

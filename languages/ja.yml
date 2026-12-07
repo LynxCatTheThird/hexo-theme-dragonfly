@@ -36,6 +36,25 @@ post:
   recommend: 関連記事
   edit: 編集
   back_to_home: ホームに戻る
+  ai_notice:
+    aria_label: AI 関与表示
+    policy_link: 表示ポリシーを見る
+    levels:
+      A0:
+        name: AI 不使用
+        desc: AI は実質的なコンテンツ作成に関与していません。
+      A1:
+        name: AI 補助
+        desc: 本文は人間が執筆し、AI は補助的な作業のみを担当しました。
+      A2:
+        name: AI 協働
+        desc: 人間と AI が共同で作成し、方針と判断は人間が主導しました。
+      A3:
+        name: AI 代筆
+        desc: テーマや構成は人間が提示し、本文の大部分を AI が執筆しました。
+      A4:
+        name: AI 生成
+        desc: 構成・本文の主要部分を AI が生成し、人間が全文を確認しました。
 
 search:
   close: 検索を閉じる

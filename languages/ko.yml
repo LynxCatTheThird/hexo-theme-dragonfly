@@ -36,6 +36,25 @@ post:
   recommend: 관련 글
   edit: 편집
   back_to_home: 홈으로 돌아가기
+  ai_notice:
+    aria_label: AI 참여 표시
+    policy_link: 표시 기준 보기
+    levels:
+      A0:
+        name: AI 미참여
+        desc: AI가 실질적인 콘텐츠 작성에 참여하지 않았습니다.
+      A1:
+        name: AI 보조
+        desc: 글의 주체는 사람이 작성했으며, AI는 보조 작업에만 참여했습니다.
+      A2:
+        name: AI 협업
+        desc: 사람과 AI가 함께 작성했으며, 핵심 방향과 최종 판단은 사람이 주도했습니다.
+      A3:
+        name: AI 대필
+        desc: 주제와 개요는 사람이 제시하고, 본문 대부분을 AI가 작성했습니다.
+      A4:
+        name: AI 생성
+        desc: 주제, 구성 또는 본문의 주요 부분을 AI가 생성하고 사람이 전체 검토했습니다.
 
 search:
   close: 검색 닫기

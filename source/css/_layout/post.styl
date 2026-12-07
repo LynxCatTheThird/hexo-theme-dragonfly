@@ -243,6 +243,82 @@ beautify()
         content: '\f071'
         transform: translateY(-50%)
 
+  #post-ai-notice
+    --ai-notice-border: var(--note-default-border)
+    --ai-notice-bg: var(--note-default-bg)
+    --ai-notice-color: var(--note-default-text)
+    display: flex
+    flex-wrap: wrap
+    align-items: center
+    gap: .5em .85em
+    margin: 0 0 20px
+    padding: .65em 1.1em
+    background-color: var(--ai-notice-bg)
+    color: var(--ai-notice-color)
+    font-size: .92em
+    line-height: 1.6
+    addBorderRadius(3)
+
+    &.ai-style-flat
+      border-left: 5px solid var(--ai-notice-border)
+
+    &.ai-level-a0
+      --ai-notice-border: var(--note-success-border)
+      --ai-notice-bg: var(--note-success-bg)
+      --ai-notice-color: var(--note-success-text)
+
+    &.ai-level-a1
+      --ai-notice-border: var(--note-info-border)
+      --ai-notice-bg: var(--note-info-bg)
+      --ai-notice-color: var(--note-info-text)
+
+    &.ai-level-a2
+      --ai-notice-border: var(--note-primary-border)
+      --ai-notice-bg: var(--note-primary-bg)
+      --ai-notice-color: var(--note-primary-text)
+
+    &.ai-level-a3
+      --ai-notice-border: var(--note-warning-border)
+      --ai-notice-bg: var(--note-warning-bg)
+      --ai-notice-color: var(--note-warning-text)
+
+    &.ai-level-a4
+      --ai-notice-border: var(--note-danger-border)
+      --ai-notice-bg: var(--note-danger-bg)
+      --ai-notice-color: var(--note-danger-text)
+
+    .ai-notice-badge
+      display: inline-flex
+      flex-shrink: 0
+      align-items: center
+      justify-content: center
+      padding: .1em .5em
+      border-radius: 3px
+      background-color: var(--ai-notice-border)
+      color: #fff
+      font-weight: 700
+      font-size: .85em
+      line-height: 1.4
+
+    .ai-notice-body
+      display: flex
+      flex: 1 1 200px
+      flex-wrap: wrap
+      align-items: baseline
+      gap: .25em .6em
+
+    .ai-notice-title
+      font-weight: 700
+
+    .ai-notice-link
+      margin-left: auto
+      color: var(--ai-notice-border)
+      font-weight: 600
+      white-space: nowrap
+
+      &:hover
+        text-decoration: underline
+
   #article-container span.spoiler
     padding: 1px 4px
     border-radius: 3px

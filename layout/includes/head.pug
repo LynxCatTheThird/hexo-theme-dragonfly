@@ -36,6 +36,9 @@ include ./head/Open_Graph.pug
 //- 结构化数据。
 include ./head/structured_data.pug
 
+//- AI 参与程度隐式标识元数据。
+include ./head/ai_meta.pug
+
 !=favicon_tag(theme.favicon || config.favicon)
 link(rel="canonical" href=urlNoIndex(null,config.pretty_urls.trailing_index,config.pretty_urls.trailing_html))
 

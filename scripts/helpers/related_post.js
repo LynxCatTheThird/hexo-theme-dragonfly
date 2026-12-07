@@ -10,6 +10,7 @@
 'use strict'
 
 const { postDesc } = require('../common/postDesc')
+const { isAiLevelTag, shouldHideAiTags } = require('../common/tags')
 
 hexo.extend.helper.register('related_posts', function (currentPost) {
   const relatedPosts = new Map()
@@ -17,7 +18,10 @@ hexo.extend.helper.register('related_posts', function (currentPost) {
 
   if (!tagsData || !tagsData.length) return ''
 
+  const hideAi = shouldHideAiTags(this.theme || hexo.theme?.config)
+
   tagsData.forEach(tag => {
+    if (hideAi && isAiLevelTag(tag.name)) return
     const posts = tag.posts
     posts.forEach(post => {
       if (currentPost.path === post.path) return
