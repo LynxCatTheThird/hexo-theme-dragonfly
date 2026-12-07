@@ -28,7 +28,7 @@ if page.total !== 1
             .info(class=key === 'prev' ? '' : 'text-right')
               .info-1
                 .info-item-1=_p(`pagination.${key}`)
-                .info-item-2!=direction.title
+                .info-item-2= direction.title
               if getPostDesc
                 .info-2
                   .info-item-1!=getPostDesc

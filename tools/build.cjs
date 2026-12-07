@@ -12,7 +12,10 @@ function build ({ development = false } = {}) {
   const mode = development ? 'development' : 'production'
   const target = path.join(root, 'dist/source/js/build', mode)
   const manifestPath = path.join(root, 'dist', `manifest-${mode}.json`)
-  const sources = fs.readdirSync(path.join(root, 'browser'), { recursive: true }).filter(file => file.endsWith('.js')).sort()
+  const sources = fs.readdirSync(path.join(root, 'browser'), { recursive: true })
+    .map(file => file.split(path.sep).join('/'))
+    .filter(file => file.endsWith('.js'))
+    .sort()
   const notices = ['LICENSE', 'NOTICE', ...fs.readdirSync(path.join(root, 'LICENSES')).sort().map(file => `LICENSES/${file}`)]
   const sourceHash = digest([mode, fs.readFileSync(__filename), fs.readFileSync(path.join(root, 'package.json')), ...notices.flatMap(file => [file, fs.readFileSync(path.join(root, file))]), ...sources.flatMap(file => [file, fs.readFileSync(path.join(root, 'browser', file))])].join('\0'))
   try {

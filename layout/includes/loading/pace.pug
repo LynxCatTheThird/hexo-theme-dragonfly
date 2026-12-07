@@ -6,7 +6,7 @@ script.
   }
 
   dragonfly.addGlobalFn('navigationStart', () => {
-    Pace.restart()
+    if (typeof Pace !== 'undefined') Pace.restart()
   }, 'pace_restart')
 
 

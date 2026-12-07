@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { createSearchDialog } from './dialog.js'
+import { createSearchDialog, escapeHtml, safeSearchUrl, renderSearchPagination } from './dialog.js'
 
 const initAlgolia = () => {
   const { algolia } = GLOBAL_CONFIG
@@ -40,7 +40,8 @@ const initAlgolia = () => {
   })
 
   const searchClickFn = () => {
-    dragonfly.addPageEventListener(document.querySelector('#search-button > .search'), 'click', openSearch)
+    const $searchButton = document.querySelector('#search-button > .search')
+    if ($searchButton) dragonfly.addPageEventListener($searchButton, 'click', openSearch)
   }
 
   const searchFnOnce = () => {
@@ -196,7 +197,8 @@ const initAlgolia = () => {
 
     const hitsHTML = hits.map((hit, index) => {
       const itemNumber = page * hitsPerPage + index + 1
-      const link = hit.permalink || (GLOBAL_CONFIG.root + hit.path)
+      const rawLink = hit.permalink || (GLOBAL_CONFIG.root + (hit.path || ''))
+      const safeLink = safeSearchUrl(rawLink) || '#'
       const result = hit._highlightResult || hit
 
       // 优先读取高亮摘要，其次使用原始正文。
@@ -206,22 +208,21 @@ const initAlgolia = () => {
         if (hit[field]) { content = cutContent(hit[field]); break }
       }
 
-      // 优先读取高亮标题，其次使用原始标题。
+      // 优先读取高亮标题，其次对原始标题做 HTML 转义。
       let title = 'no-title'
-      const titleSource = result.title || hit.title
-      if (titleSource) {
-        title = extractHighlightValue(titleSource) || 'no-title'
+      if (hit._highlightResult?.title) {
+        title = extractHighlightValue(hit._highlightResult.title) || 'no-title'
       }
       if (title === 'no-title') {
         if (typeof hit.title === 'string' && hit.title.trim()) {
-          title = hit.title.trim()
+          title = escapeHtml(hit.title.trim())
         } else if (hit.title?.value) {
-          title = String(hit.title.value).trim() || 'no-title'
+          title = escapeHtml(String(hit.title.value).trim()) || 'no-title'
         }
       }
 
       return `<li class="ais-Hits-item" value="${itemNumber}">
-          <a href="${link}" class="algolia-hit-item-link">
+          <a href="${escapeHtml(safeLink)}" class="algolia-hit-item-link">
             <span class="algolia-hits-item-title">${title}</span>
             ${content ? `<div class="algolia-hit-item-content">${content}</div>` : ''}
           </a>
@@ -236,65 +237,7 @@ const initAlgolia = () => {
     }
   }
 
-  const renderPagination = (page, nbPages) => {
-    if (nbPages <= 1) {
-      $pagination.style.display = 'none'
-      $paginationList.innerHTML = ''
-      return
-    }
-
-    const isFirstPage = page === 0
-    const isLastPage = page === nbPages - 1
-
-    // 按屏幕宽度控制页码数量。
-    const isMobile = window.innerWidth < 768
-    const maxVisiblePages = isMobile ? 3 : 5
-    let startPage = Math.max(0, page - Math.floor(maxVisiblePages / 2))
-    const endPage = Math.min(nbPages - 1, startPage + maxVisiblePages - 1)
-
-    // 调整起始页码，保持可见页数稳定。
-    if (endPage - startPage + 1 < maxVisiblePages) {
-      startPage = Math.max(0, endPage - maxVisiblePages + 1)
-    }
-
-    const parts = []
-
-    // 省略前段页码时保留首页入口。
-    if (nbPages > maxVisiblePages && startPage > 0) {
-      parts.push('<li class="ais-Pagination-item ais-Pagination-item--page"><a class="ais-Pagination-link" aria-label="Page 1" href="#" data-page="0">1</a></li>')
-      if (startPage > 1) {
-        parts.push('<li class="ais-Pagination-item ais-Pagination-item--ellipsis"><span class="ais-Pagination-link">...</span></li>')
-      }
-    }
-
-    // 生成当前页附近的页码。
-    for (let i = startPage; i <= endPage; i++) {
-      if (i === page) {
-        parts.push(`<li class="ais-Pagination-item ais-Pagination-item--page ais-Pagination-item--selected"><span class="ais-Pagination-link" aria-label="Page ${i + 1}">${i + 1}</span></li>`)
-      } else {
-        parts.push(`<li class="ais-Pagination-item ais-Pagination-item--page"><a class="ais-Pagination-link" aria-label="Page ${i + 1}" href="#" data-page="${i}">${i + 1}</a></li>`)
-      }
-    }
-
-    // 省略后段页码时保留末页入口。
-    if (nbPages > maxVisiblePages && endPage < nbPages - 1) {
-      if (endPage < nbPages - 2) {
-        parts.push('<li class="ais-Pagination-item ais-Pagination-item--ellipsis"><span class="ais-Pagination-link">...</span></li>')
-      }
-      parts.push(`<li class="ais-Pagination-item ais-Pagination-item--page"><a class="ais-Pagination-link" aria-label="Page ${nbPages}" href="#" data-page="${nbPages - 1}">${nbPages}</a></li>`)
-    }
-
-    // 生成上一页和下一页入口。
-    const prevLink = isFirstPage
-      ? '<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Previous Page"><i class="fas fa-angle-left"></i></span>'
-      : `<a class="ais-Pagination-link" aria-label="Previous Page" href="#" data-page="${page - 1}"><i class="fas fa-angle-left"></i></a>`
-    const nextLink = isLastPage
-      ? '<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Next Page"><i class="fas fa-angle-right"></i></span>'
-      : `<a class="ais-Pagination-link" aria-label="Next Page" href="#" data-page="${page + 1}"><i class="fas fa-angle-right"></i></a>`
-
-    $paginationList.innerHTML = `<li class="ais-Pagination-item ais-Pagination-item--previousPage ${isFirstPage ? 'ais-Pagination-item--disabled' : ''}">${prevLink}</li>${parts.join('')}<li class="ais-Pagination-item ais-Pagination-item--nextPage ${isLastPage ? 'ais-Pagination-item--disabled' : ''}">${nextLink}</li>`
-    $pagination.style.display = currentQuery ? '' : 'none'
-  }
+  const renderPagination = (page, nbPages) => renderSearchPagination($pagination, $paginationList, page, nbPages, Boolean(currentQuery))
 
   const renderStats = (nbHits, processingTimeMS, query) => {
     if (query) {
@@ -355,8 +298,6 @@ const initAlgolia = () => {
 
       const hasResults = result.hits && result.hits.length > 0
       toggleResultsVisibility(hasResults)
-
-      // 刷新搜索结果链接。
     } catch (error) {
       if (requestId !== searchRequestId) return
       console.error('Algolia search error:', error)

@@ -11,42 +11,37 @@
 
 'use strict'
 
-const urlFor = require('hexo-util').url_for.bind(hexo)
+const { url_for: urlForRaw, escapeHTML } = require('hexo-util')
+const urlFor = urlForRaw.bind(hexo)
 
-// 遍历文章一次，按系列名称分组。
-// 结果存入 hexo._seriesGroups，供标签和辅助函数共用。
+// 遍历文章一次，按系列名称分组，存入 hexo._seriesGroups 供标签和辅助函数共用。
 function buildSeriesGroups () {
   const groups = {}
   const posts = hexo.model('Post').toArray()
   for (let i = 0, len = posts.length; i < len; i++) {
     const p = posts[i]
-    if (p.series) {
-      if (!groups[p.series]) groups[p.series] = []
-      groups[p.series].push({
-        title: p.title,
-        path: p.path,
-        date: p.date.valueOf()
-      })
-    }
+    if (p.published === false || !p.series) continue
+    if (!groups[p.series]) groups[p.series] = []
+    groups[p.series].push({
+      title: p.title,
+      path: p.path,
+      date: p.date.valueOf(),
+      cover: p.cover,
+      cover_type: p.cover_type
+    })
   }
   return groups
 }
 
-// 首次渲染前生成系列分组。
-// before_generate 晚于标签渲染，因此首次读取时也要建立分组。
-hexo.extend.filter.register('before_post_render', data => {
-  if (!hexo.theme.config.series.enable) return data
-  if (!hexo._seriesGroups) {
-    hexo._seriesGroups = buildSeriesGroups()
-  }
-  return data
-})
-
-// 每轮生成后重建分组，供预览服务读取最新文章。
+// 在 Hexo render_post（默认优先级 10）之前、配置初始化（优先级 1）之后重建分组。
 hexo.extend.filter.register('before_generate', () => {
-  if (!hexo.theme.config.series.enable) return
+  const { series, aside } = hexo.theme.config || {}
+  if (!series?.enable && !aside?.card_post_series?.enable) {
+    hexo._seriesGroups = {}
+    return
+  }
   hexo._seriesGroups = buildSeriesGroups()
-})
+}, 5)
 
 function series (args) {
   const { series } = hexo.theme.config
@@ -80,9 +75,10 @@ function series (args) {
     return itemA < itemB ? (isAsc ? -1 : 1) : itemA > itemB ? (isAsc ? 1 : -1) : 0
   })
 
-  const listItems = seriesArr.map(ele =>
-    `<li><a href="${urlFor(ele.path)}" title="${ele.title}">${ele.title}</a></li>`
-  ).join('')
+  const listItems = seriesArr.map(ele => {
+    const title = escapeHTML(ele.title || '')
+    return `<li><a href="${urlFor(ele.path)}" title="${title}">${title}</a></li>`
+  }).join('')
 
   return series.number ? `<ol class="series-items">${listItems}</ol>` : `<ul class="series-items">${listItems}</ul>`
 }

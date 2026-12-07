@@ -1,8 +1,8 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 - const { server, site, option } = theme.artalk
-- const avatarCdn = (option !== null && option.gravatar && option.gravatar.mirror) || ''
-- const avatarDefault = (option !== null && option.gravatar && (option.gravatar.params || option.gravatar.default)) || ''
+- const avatarCdn = (option && option.gravatar && option.gravatar.mirror) || ''
+- const avatarDefault = (option && option.gravatar && (option.gravatar.params || option.gravatar.default)) || ''
 
 != partial("includes/third-party/newest-comments/common.pug", {}, { cache: true })
 

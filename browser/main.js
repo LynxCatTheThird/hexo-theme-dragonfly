@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const menusItems = document.querySelector('#sidebar-menus .menus_items')
-    menusItems && menusItems.addEventListener('click', handleClickOfSubMenu)
+    menusItems && dragonfly.addAppEventListener(menusItems, 'click', handleClickOfSubMenu)
   }
 
   const openMobileMenu = () => {
@@ -226,8 +226,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!toggleMenu) return
     dragonfly.addPageEventListener(toggleMenu, 'click', () => { sidebarFn.open() })
   }
-
-  // 统一处理公式复制和文章署名，切页后继续生效。
 
   const toggleCardCategory = () => {
     const cardCategory = document.querySelector('#aside-cat-list.expandBtn')
@@ -266,6 +264,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const menuMask = document.getElementById('menu-mask')
     menuMask && dragonfly.addAppEventListener(menuMask, 'click', () => { sidebarFn.close() })
+    dragonfly.addAppEventListener(document, 'theme:page-leave', () => {
+      if (mobileSidebarOpen) sidebarFn.close()
+    })
 
     clickFnOfSubMenu()
     GLOBAL_CONFIG.islazyloadPlugin && lazyloadImg()
@@ -291,15 +292,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const mountedArticles = new WeakSet()
-  // 解密和页面挂载都可能进入这里：文章交互只挂载一次，新增媒体可再次扫描。
-  const forPostFn = () => {
+  // 解密和页面挂载都可能进入这里：普通文章只挂载一次，说说翻页替换内容后强制重新挂载。
+  const forPostFn = (eventOrForce = false) => {
+    const force = eventOrForce === true
     const article = document.getElementById('article-container')
     if (!article || article.querySelector('.hbe-container')) return
     window.lazyLoadInstance?.update()
     loadOptionalModules()
     const signal = dragonfly.pageSignal
     let ready
-    if (!mountedArticles.has(article)) {
+    if (force || !mountedArticles.has(article)) {
       mountedArticles.add(article)
       ready = import('./modules/article.js').then(({ mountArticle }) => {
         if (!signal.aborted && article.isConnected) mountArticle(article)
@@ -357,5 +359,5 @@ document.addEventListener('DOMContentLoaded', () => {
     })
   })
 
-  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', forPostFn)
+  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', () => forPostFn(true))
 })

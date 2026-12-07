@@ -1,23 +1,24 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-- const serverURL = theme.waline.serverURL.replace(/\/$/, '')
-script(data-swup-reload-script).
-  (() => {
-    async function loadWaline () {
-      try {
-        const eleGroup = document.querySelectorAll('#recent-posts .waline-comment-count')
-        const keyArray = Array.from(eleGroup).map(i => i.getAttribute('data-path'))
+if theme.waline && theme.waline.serverURL
+  - const serverURL = theme.waline.serverURL.replace(/\/$/, '')
+  script(data-swup-reload-script).
+    (() => {
+      async function loadWaline () {
+        try {
+          const eleGroup = document.querySelectorAll('#recent-posts .waline-comment-count')
+          const keyArray = Array.from(eleGroup).map(i => i.getAttribute('data-path'))
 
-        const res = await fetch(`!{serverURL}/api/comment?type=count&url=${keyArray}`, { method: 'GET' })
-        const result = await res.json()
+          const res = await fetch(`!{serverURL}/api/comment?type=count&url=${keyArray}`, { method: 'GET' })
+          const result = await res.json()
 
-        result.data.forEach((count, index) => {
-          eleGroup[index].textContent = count
-        })
-      } catch (err) {
-        console.error(err)
+          result.data.forEach((count, index) => {
+            if (eleGroup[index]) eleGroup[index].textContent = count
+          })
+        } catch (err) {
+          console.error(err)
+        }
       }
-    }
 
-    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', loadWaline, { once: true }) : loadWaline()
-  })()
+      document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', loadWaline, { once: true }) : loadWaline()
+    })()

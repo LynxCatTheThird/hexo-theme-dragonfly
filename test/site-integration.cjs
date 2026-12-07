@@ -58,6 +58,7 @@ const run = (file, args, env = process.env) => {
     run(process.execPath, [path.join(__dirname, 'site-browser.cjs'), output], { ...process.env, TEST_ROOT: root })
   } finally {
     created.forEach(file => fs.unlinkSync(file))
+    fs.rmSync(path.join(site, '_multiconfig.yml'), { force: true })
     if (process.env.TEST_KEEP_OUTPUT) console.log('Test output:', temp)
     else fs.rmSync(temp, { recursive: true, force: true })
   }

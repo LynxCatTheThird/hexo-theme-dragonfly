@@ -19,8 +19,8 @@ const { escapeHTML } = require('hexo-util')
 const chartjs = (args, content) => {
   if (!content) return
 
-  const chartRegex = /<!--\s*chart\s*-->\n([\w\W\s\S]*?)<!--\s*endchart\s*-->/
-  const descRegex = /<!--\s*desc\s*-->\n([\w\W\s\S]*?)<!--\s*enddesc\s*-->/
+  const chartRegex = /<!--\s*chart\s*-->\r?\n([\w\W\s\S]*?)<!--\s*endchart\s*-->/
+  const descRegex = /<!--\s*desc\s*-->\r?\n([\w\W\s\S]*?)<!--\s*enddesc\s*-->/
   const selfConfig = args.join(' ').trim()
 
   const [width = '', layout = false, chartId = ''] = selfConfig.split(',').map(s => s.trim())
@@ -39,10 +39,10 @@ const chartjs = (args, content) => {
   const renderedDesc = descContent ? hexo.render.renderSync({ text: descContent, engine: 'markdown' }).trim() : ''
 
   const descDOM = renderedDesc ? `<div class="chartjs-desc">${renderedDesc}</div>` : ''
-  const abreastClass = layout ? ' chartjs-abreast' : ''
-  const widthStyle = width ? `data-width="${width}%"` : ''
+  const abreastClass = layout && layout !== 'false' ? ' chartjs-abreast' : ''
+  const widthStyle = width ? `data-width="${escapeHTML(width)}%"` : ''
 
-  return `<div class="chartjs-container${abreastClass}" data-chartjs-id="${chartId}" ${widthStyle}>
+  return `<div class="chartjs-container${abreastClass}" data-chartjs-id="${escapeHTML(chartId)}" ${widthStyle}>
             <pre class="chartjs-src" hidden>${escapeHTML(chartConfig)}</pre>
             ${descDOM}
           </div>`

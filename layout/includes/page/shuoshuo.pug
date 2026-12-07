@@ -34,7 +34,7 @@
               ele.innerHTML = commentDiv
               const key = `${location.pathname.replace(/\/$/, '')}?key=${ele.getAttribute('data-key')}`
               dragonfly.switchComments(ele, key)
-              shuoshuoComment.loadComment && shuoshuoComment.loadComment(ele, key)
+              shuoshuoComment && shuoshuoComment.loadComment && shuoshuoComment.loadComment(ele, key)
             }
           }
         })()
@@ -55,7 +55,7 @@
           const timer = setTimeout(() => { pageSignal.removeEventListener('abort', cancel); if (!pageSignal.aborted) fn() }, ms)
           pageSignal.addEventListener('abort', cancel, { once: true })
         }
-        const limitConfig = !{ JSON.stringify(page.limit || {}) }
+        const limitConfig = !{safeJSON(page.limit || {})}
 
         const escapeHtml = str => String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
 
@@ -232,7 +232,7 @@
         const renderNavigation = () => {
           const container = article
           let nav = container.nextElementSibling
-          const pageInfoTemplate = '#{__('pagination.page_info')}'
+          const pageInfoTemplate = !{safeJSON(__('pagination.page_info'))}
           const pageInfoText = pageInfoTemplate
             .replace(/\$\{current}/g, currentPage)
             .replace(/\$\{total}/g, totalPages)

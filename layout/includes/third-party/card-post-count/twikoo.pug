@@ -12,20 +12,23 @@ script(data-swup-reload-script).
     }
 
     const getCount = () => {
+      const signal = dragonfly.pageSignal
       const runTwikoo = () => {
+        if (signal.aborted) return
         twikoo.getCommentsCount({
           envId: '!{theme.twikoo.envId}',
           region: '!{theme.twikoo.region}',
           urls: getCommentUrl(),
           includeReply: false
         }).then(function (res) {
+          if (signal.aborted) return
           document.querySelectorAll('#recent-posts .twikoo-count').forEach((item,index) => {
             if (res[index]) {
               item.textContent = res[index].count
             }
           })
         }).catch(function (err) {
-          console.log(err)
+          if (!signal.aborted) console.log(err)
         })
       }
 

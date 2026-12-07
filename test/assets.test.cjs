@@ -73,11 +73,38 @@ test('invalid providers, URLs, placeholders and overrides fail with the configur
   ]) assert.throws(() => resolveAssets(config, thirdParty), message)
 })
 
+const loadPluginsYaml = content => {
+  try {
+    return require('js-yaml').load(content)
+  } catch {
+    // 站点以 --omit=dev 安装主题时没有 js-yaml，这里用两层缩进解析 plugins.yml 的简单键值。
+    const result = {}
+    let current = null
+    for (const rawLine of content.split(/\r?\n/)) {
+      const line = rawLine.replace(/\s+#.*$/, '')
+      if (!line.trim() || line.trim().startsWith('#')) continue
+      const top = line.match(/^([A-Za-z0-9_]+):\s*$/)
+      if (top) {
+        current = {}
+        result[top[1]] = current
+        continue
+      }
+      const child = line.match(/^\s+([A-Za-z0-9_]+):\s*(.+?)\s*$/)
+      if (child && current) {
+        let value = child[2].replace(/^['"]|['"]$/g, '')
+        if (value === 'false') value = false
+        else if (value === 'true') value = true
+        current[child[1]] = value
+      }
+    }
+    return result
+  }
+}
+
 test('cdnjs metadata preserves package aliases and explicitly falls back for unsupported packages', () => {
   const fs = require('node:fs')
   const path = require('node:path')
-  const { load: loadYAML } = require('js-yaml')
-  const plugins = loadYAML(fs.readFileSync(path.join(__dirname, '../plugins.yml'), 'utf8'))
+  const plugins = loadPluginsYaml(fs.readFileSync(path.join(__dirname, '../plugins.yml'), 'utf8'))
   const assets = resolveAssets({ third_party_provider: 'cdnjs' }, plugins)
   assert.equal(assets.chartjs, `https://cdnjs.cloudflare.com/ajax/libs/Chart.js/${plugins.chartjs.version}/chart.umd.min.js`)
   assert.equal(assets.swup_head, `https://unpkg.com/@swup/head-plugin@${plugins.swup_head.version}/dist/index.umd.js`)

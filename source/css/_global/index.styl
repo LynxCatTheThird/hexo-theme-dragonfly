@@ -21,7 +21,6 @@
   --sidebar-bg: $sidebar-background
   --sidebar-menu-bg: $white
   --btn-hover-color: $button-hover-color
-  --btn-color: $button-color
   --btn-bg: $button-bg
   --text-bg-hover: rgba($text-bg-hover, .7)
   --light-grey: $light-grey
@@ -219,11 +218,17 @@ table
 
 button
   padding: 0
-  outline: 0
   border: none
   background: none
   cursor: pointer
   touch-action: manipulation
+
+  &:focus:not(:focus-visible)
+    outline: 0
+
+  &:focus-visible
+    outline: 2px solid $theme-color
+    outline-offset: 2px
 
 a
   color: $a-link-color

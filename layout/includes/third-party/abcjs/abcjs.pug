@@ -3,11 +3,14 @@
 script(data-swup-reload-script).
   (() => {
     const abcjsInit = () => {
+      const signal = dragonfly.pageSignal
       const abcjsFn = () => {
+        if (signal.aborted) return
         const $article = document.getElementById("article-container")
         if (!$article || $article.querySelector(".hbe-container")) return
 
-        setTimeout(() => {
+        const timer = setTimeout(() => {
+          if (signal.aborted || !$article.isConnected) return
           const sheets = $article.querySelectorAll(".abc-music-sheet")
           for (let i = 0; i < sheets.length; i++) {
             const ele = sheets[i]
@@ -32,6 +35,7 @@ script(data-swup-reload-script).
             ABCJS.renderAbc(ele, ele.textContent, options)
           }
         }, 100)
+        signal.addEventListener("abort", () => clearTimeout(timer), { once: true })
       }
 
       if (typeof ABCJS === "object" && ABCJS !== null) {

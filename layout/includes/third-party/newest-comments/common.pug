@@ -22,10 +22,10 @@ script.
     changeContent: content => {
       if (!content) return ''
 
-      content = content.replace(/<img[^>]*>/gis, '[!{_p("aside.card_newest_comments.image")}]') // 使用图片提示替代图片。
-      content = content.replace(/<pre><code>[\s\S]*?<\/pre>/gi, '[!{_p("aside.card_newest_comments.code")}]') // 使用代码提示替代代码块。
-      content = content.replace(/<a[^>]+?>[\s\S]*?<\/a>/gi, '[!{_p("aside.card_newest_comments.link")}]') // 使用链接提示替代链接。
-      content = content.replace(/<code[^>]*?>[\s\S]*?<\/code>/gi, '[!{_p("aside.card_newest_comments.code")}]') // 使用代码提示替代行内代码。
+      content = content.replace(/<img[^>]*>/gis, `[${!{JSON.stringify(_p("aside.card_newest_comments.image")).replace(/</g, '\\u003c')}}]`) // 使用图片提示替代图片。
+      content = content.replace(/<pre><code>[\s\S]*?<\/pre>/gi, `[${!{JSON.stringify(_p("aside.card_newest_comments.code")).replace(/</g, '\\u003c')}}]`) // 使用代码提示替代代码块。
+      content = content.replace(/<a[^>]+?>[\s\S]*?<\/a>/gi, `[${!{JSON.stringify(_p("aside.card_newest_comments.link")).replace(/</g, '\\u003c')}}]`) // 使用链接提示替代链接。
+      content = content.replace(/<code[^>]*?>[\s\S]*?<\/code>/gi, `[${!{JSON.stringify(_p("aside.card_newest_comments.code")).replace(/</g, '\\u003c')}}]`) // 使用代码提示替代行内代码。
       content = content.replace(/<[^>]+>/g, '') // 移除 HTML 标签。
 
       if (content.length > 150) {
@@ -57,7 +57,7 @@ script.
           return html
         }).join('')
       } else {
-        result += '!{_p("aside.card_newest_comments.zero")}'
+        result += !{JSON.stringify(_p("aside.card_newest_comments.zero")).replace(/</g, '\\u003c')}
       }
 
       ele.innerHTML = result
@@ -76,7 +76,7 @@ script.
         if (data) {
           newestComments.generateHtml(JSON.parse(data), ele)
         } else {
-          ele.textContent = '!{_p("aside.card_newest_comments.error")}'
+          ele.textContent = !{JSON.stringify(_p("aside.card_newest_comments.error")).replace(/</g, '\\u003c')}
         }
       })
     },

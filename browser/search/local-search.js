@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0 AND MIT
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { createSearchDialog } from './dialog.js'
+import { createSearchDialog, renderSearchPagination } from './dialog.js'
 
 /**
  * 参考 hexo-generator-searchdb。
@@ -86,7 +86,7 @@ class LocalSearch {
 
   // 高亮标题与正文。
   escapeHtml (text) {
-    return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    return String(text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
   }
 
   highlightKeyword (val, slice) {
@@ -186,9 +186,9 @@ class LocalSearch {
         // 读取索引中的正文。
         this.datas = isXml
           ? [...new DOMParser().parseFromString(res, 'text/xml').querySelectorAll('entry')].map(element => ({
-              title: element.querySelector('title').textContent,
-              content: element.querySelector('content').textContent,
-              url: element.querySelector('url').textContent
+              title: element.querySelector('title')?.textContent || '',
+              content: element.querySelector('content')?.textContent || '',
+              url: element.querySelector('url')?.textContent || ''
             }))
           : JSON.parse(res)
         const decoder = document.createElement('textarea')
@@ -271,7 +271,7 @@ const initLocalSearch = () => {
 
   // 分页状态，仅在启用分页时初始化。
   let currentPage = 0
-  const hitsPerPage = pagination.hitsPerPage || 10
+  const hitsPerPage = pagination?.hitsPerPage || 10
 
   let currentResultItems = []
 
@@ -320,73 +320,12 @@ const initLocalSearch = () => {
     // 更新分页状态。
     if (enablePagination) {
       const nbPages = Math.ceil(currentResultItems.length / hitsPerPage)
-      renderPagination(currentPage, nbPages, searchText)
+      renderSearchPagination($pagination, $paginationList, currentPage, nbPages)
     }
 
     const hasResults = resultItems.length > 0
     toggleResultsVisibility(hasResults)
 
-  }
-
-  // 渲染分页按钮。
-  const renderPagination = (page, nbPages) => {
-    if (nbPages <= 1) {
-      $pagination.style.display = 'none'
-      $paginationList.innerHTML = ''
-      return
-    }
-
-    const isFirstPage = page === 0
-    const isLastPage = page === nbPages - 1
-
-    // 按屏幕宽度控制页码数量。
-    const isMobile = window.innerWidth < 768
-    const maxVisiblePages = isMobile ? 3 : 5
-    let startPage = Math.max(0, page - Math.floor(maxVisiblePages / 2))
-    const endPage = Math.min(nbPages - 1, startPage + maxVisiblePages - 1)
-
-    // 调整起始页码，保持可见页数稳定。
-    if (endPage - startPage + 1 < maxVisiblePages) {
-      startPage = Math.max(0, endPage - maxVisiblePages + 1)
-    }
-
-    const parts = []
-
-    // 省略前段页码时保留首页入口。
-    if (nbPages > maxVisiblePages && startPage > 0) {
-      parts.push('<li class="ais-Pagination-item ais-Pagination-item--page"><a class="ais-Pagination-link" aria-label="Page 1" href="#" data-page="0">1</a></li>')
-      if (startPage > 1) {
-        parts.push('<li class="ais-Pagination-item ais-Pagination-item--ellipsis"><span class="ais-Pagination-link">...</span></li>')
-      }
-    }
-
-    // 生成当前页附近的页码。
-    for (let i = startPage; i <= endPage; i++) {
-      if (i === page) {
-        parts.push(`<li class="ais-Pagination-item ais-Pagination-item--page ais-Pagination-item--selected"><span class="ais-Pagination-link" aria-label="Page ${i + 1}">${i + 1}</span></li>`)
-      } else {
-        parts.push(`<li class="ais-Pagination-item ais-Pagination-item--page"><a class="ais-Pagination-link" aria-label="Page ${i + 1}" href="#" data-page="${i}">${i + 1}</a></li>`)
-      }
-    }
-
-    // 省略后段页码时保留末页入口。
-    if (nbPages > maxVisiblePages && endPage < nbPages - 1) {
-      if (endPage < nbPages - 2) {
-        parts.push('<li class="ais-Pagination-item ais-Pagination-item--ellipsis"><span class="ais-Pagination-link">...</span></li>')
-      }
-      parts.push(`<li class="ais-Pagination-item ais-Pagination-item--page"><a class="ais-Pagination-link" aria-label="Page ${nbPages}" href="#" data-page="${nbPages - 1}">${nbPages}</a></li>`)
-    }
-
-    // 生成上一页和下一页入口。
-    const prevLink = isFirstPage
-      ? '<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Previous Page"><i class="fas fa-angle-left"></i></span>'
-      : `<a class="ais-Pagination-link" aria-label="Previous Page" href="#" data-page="${page - 1}"><i class="fas fa-angle-left"></i></a>`
-    const nextLink = isLastPage
-      ? '<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Next Page"><i class="fas fa-angle-right"></i></span>'
-      : `<a class="ais-Pagination-link" aria-label="Next Page" href="#" data-page="${page + 1}"><i class="fas fa-angle-right"></i></a>`
-
-    $paginationList.innerHTML = `<li class="ais-Pagination-item ais-Pagination-item--previousPage ${isFirstPage ? 'ais-Pagination-item--disabled' : ''}">${prevLink}</li>${parts.join('')}<li class="ais-Pagination-item ais-Pagination-item--nextPage ${isLastPage ? 'ais-Pagination-item--disabled' : ''}">${nextLink}</li>`
-    $pagination.style.display = ''
   }
 
   // 清空结果与计数。
@@ -470,7 +409,8 @@ const initLocalSearch = () => {
   })
 
   const searchClickFn = () => {
-    dragonfly.addPageEventListener(document.querySelector('#search-button > .search'), 'click', openSearch)
+    const $searchButton = document.querySelector('#search-button > .search')
+    if ($searchButton) dragonfly.addPageEventListener($searchButton, 'click', openSearch)
   }
 
   const searchFnOnce = () => {

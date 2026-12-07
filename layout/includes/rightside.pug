@@ -29,7 +29,7 @@ mixin rightsideItem(array)
 - const { enable, hide, show } = theme.rightside_item_order
 - const hideArray = enable && hide ? hide.split(',') : ['readmode','darkmode','hideAside']
 - const showArray = enable && show ? show.split(',') : ['toc','comment']
-- const needCogBtn = (enable && hide) || (!enable && ((globalPageType === 'post' && readmode) || (darkmode.enable && darkmode.button)))
+- const needCogBtn = (enable && hide) || (!enable && ((globalPageType === 'post' && readmode) || (darkmode.enable && darkmode.button) || (aside.enable && aside.button && page.aside !== false)))
 
 #rightside
   #rightside-config-hide

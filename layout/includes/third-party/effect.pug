@@ -14,7 +14,7 @@ if (theme.canvas_fluttering_ribbon && theme.canvas_fluttering_ribbon.enable)
 if (theme.canvas_nest && theme.canvas_nest.enable)
   script#canvas_nest(defer color=theme.canvas_nest.color opacity=theme.canvas_nest.opacity zIndex=theme.canvas_nest.zIndex count=theme.canvas_nest.count mobile=`${theme.canvas_nest.mobile}` src=url_for(theme.asset.canvas_nest))
 
-if theme.activate_power_mode.enable
+if theme.activate_power_mode && theme.activate_power_mode.enable
   script(src=url_for(theme.asset.activate_power_mode))
   script.
     POWERMODE.colorful = !{theme.activate_power_mode.colorful};
@@ -30,7 +30,7 @@ if theme.clickShowText && theme.clickShowText.enable
   script#click-show-text(
     src= url_for(theme.asset.clickShowText)
     data-mobile= `${theme.clickShowText.mobile}`
-    data-text= theme.clickShowText.text.join(",")
+    data-text= (theme.clickShowText.text || []).join(',')
     data-fontsize= theme.clickShowText.fontSize
     data-random= `${theme.clickShowText.random}`
     async

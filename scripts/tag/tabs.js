@@ -9,10 +9,11 @@
 'use strict'
 
 const { createHash } = require('node:crypto')
+const { escapeHTML } = require('hexo-util')
 let sequence = 0
 
 const postTabs = (args, content) => {
-  const tabBlock = /<!--\s*tab (.*?)\s*-->\n([\w\W\s\S]*?)<!--\s*endtab\s*-->/g
+  const tabBlock = /<!--\s*tab (.*?)\s*-->\r?\n([\w\W\s\S]*?)<!--\s*endtab\s*-->/g
   args = args.join(' ').split(',')
   const tabName = args[0] || 'tab'
   const tabActive = Number(args[1]) || 0
@@ -36,12 +37,12 @@ const postTabs = (args, content) => {
     tabId += 1
 
     const caption = (tabCaption || tabIcon) ? tabCaption : `${tabName} ${tabId}`
-    const iconHtml = tabIcon ? `<i class="${tabIcon.trim()}"></i>` : ''
+    const iconHtml = tabIcon ? `<i class="${escapeHTML(tabIcon.trim())}"></i>` : ''
     const isActive = (tabActive > 0 && tabActive === tabId) || (tabActive === 0 && tabId === 1) ? ' active' : ''
 
     if (isActive) noDefault = false
 
-    tabNav += `<button type="button" class="tab${isActive}" role="tab" id="${group}-tab-${tabId}" aria-controls="${group}-panel-${tabId}" aria-selected="${Boolean(isActive)}" tabindex="${isActive ? 0 : -1}">${iconHtml}${caption.trim()}</button>`
+    tabNav += `<button type="button" class="tab${isActive}" role="tab" id="${group}-tab-${tabId}" aria-controls="${group}-panel-${tabId}" aria-selected="${Boolean(isActive)}" tabindex="${isActive ? 0 : -1}">${iconHtml}${escapeHTML(caption.trim())}</button>`
     tabContent += `<div class="tab-item-content${isActive}" role="tabpanel" id="${group}-panel-${tabId}" aria-labelledby="${group}-tab-${tabId}"${isActive ? '' : ' hidden'}>${postContent}</div>`
   }
 

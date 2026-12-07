@@ -71,12 +71,16 @@ const addHighlightTool = $article => {
   }
 
   const copy = async (text, ctx) => {
+    if (!navigator.clipboard?.writeText) {
+      alertInfo(ctx, GLOBAL_CONFIG.copy.noSupport)
+      return
+    }
     try {
       await navigator.clipboard.writeText(text)
       alertInfo(ctx, GLOBAL_CONFIG.copy.success)
     } catch (err) {
       console.error('Failed to copy: ', err)
-      alertInfo(ctx, GLOBAL_CONFIG.copy.noSupport)
+      alertInfo(ctx, GLOBAL_CONFIG.copy.error)
     }
   }
 
@@ -95,9 +99,11 @@ const addHighlightTool = $article => {
 
   const codeFullpage = (item, clickEle) => {
     const wrapEle = item.closest('figure.highlight')
+    if (!wrapEle) return
     const isFullpage = wrapEle.classList.toggle('code-fullpage')
 
     document.body.style.overflow = isFullpage ? 'hidden' : ''
+    if (isFullpage) dragonfly.addGlobalFn('pageCleanup', () => { document.body.style.overflow = '' }, 'codeFullpage')
     clickEle.classList.toggle('fa-down-left-and-up-right-to-center', isFullpage)
     clickEle.classList.toggle('fa-up-right-and-down-left-from-center', !isFullpage)
   }
@@ -179,7 +185,15 @@ const addHighlightTool = $article => {
   })
 }
 
-const scrollFnToDo = $article => {
+const safeDecodeURI = value => {
+  try {
+    return decodeURI(value)
+  } catch {
+    return value
+  }
+}
+
+const scrollFnToDo = ($article, mountSignal) => {
   const isToc = GLOBAL_CONFIG_SITE.isToc
   const isAnchor = GLOBAL_CONFIG.isAnchor
 
@@ -189,6 +203,7 @@ const scrollFnToDo = $article => {
 
   if (isToc) {
     const $cardTocLayout = document.getElementById('card-toc')
+    if (!$cardTocLayout) return
     $cardToc = $cardTocLayout.querySelector('.toc-content')
     $tocLink = $cardToc.querySelectorAll('.toc-link')
     $tocPercentage = $cardTocLayout.querySelector('.toc-percentage')
@@ -199,13 +214,16 @@ const scrollFnToDo = $article => {
       if (!target) return
 
       e.preventDefault()
-      dragonfly.scrollToDest(dragonfly.getEleTop(document.getElementById(decodeURI(target.getAttribute('href')).replace('#', ''))), 300)
+      const href = target.getAttribute('href')
+      if (!href) return
+      const targetEl = document.getElementById(safeDecodeURI(href).replace(/^#/, ''))
+      if (targetEl) dragonfly.scrollToDest(dragonfly.getEleTop(targetEl), 300)
       if (window.innerWidth < 900) {
         $cardTocLayout.classList.remove('open')
       }
     }
 
-    dragonfly.addPageEventListener($cardToc, 'click', tocItemClickFn)
+    dragonfly.addPageEventListener($cardToc, 'click', tocItemClickFn, { signal: mountSignal })
 
     autoScrollToc = item => {
       const sidebarHeight = $cardToc.clientHeight
@@ -230,7 +248,7 @@ const scrollFnToDo = $article => {
   let activeParentItems = []
 
   const updateTocUI = currentId => {
-    const encodedAnchor = currentId ? '#' + encodeURI(decodeURI(currentId)) : ''
+    const encodedAnchor = currentId ? '#' + encodeURI(safeDecodeURI(currentId)) : ''
     if (isAnchor) dragonfly.updateAnchor(encodedAnchor)
 
     if (!isToc) return
@@ -244,10 +262,11 @@ const scrollFnToDo = $article => {
       return
     }
 
+    const decodedCurrentId = safeDecodeURI(currentId)
     const targetLink = Array.from($tocLink).find(link => {
       const href = link.getAttribute('href')
       if (!href) return false
-      return decodeURI(href).replace('#', '') === decodeURI(currentId)
+      return safeDecodeURI(href).replace(/^#/, '') === decodedCurrentId
     })
 
     if (!targetLink) return
@@ -258,7 +277,7 @@ const scrollFnToDo = $article => {
 
     if (!isExpand) {
       let parent = targetLink.parentNode
-      while (!parent.matches('.toc')) {
+      while (parent && parent.nodeType === 1 && !parent.matches('.toc')) {
         if (parent.matches('li')) {
           parent.classList.add('active')
           activeParentItems.push(parent)
@@ -299,11 +318,11 @@ const scrollFnToDo = $article => {
     }
   })
 
-  dragonfly.addPageEventListener(window, 'scroll', scrollHandler, { passive: true })
+  dragonfly.addPageEventListener(window, 'scroll', scrollHandler, { passive: true, signal: mountSignal })
 
-  dragonfly.addGlobalFn('pageCleanup', () => {
-    observer.disconnect()
-  })
+  const disconnectObserver = () => observer.disconnect()
+  mountSignal.addEventListener('abort', disconnectObserver, { once: true })
+  dragonfly.addGlobalFn('pageCleanup', disconnectObserver)
 }
 
 const addTableWrap = $article => {
@@ -317,7 +336,7 @@ const addTableWrap = $article => {
   })
 }
 
-const clickFnOfTagHide = $article => {
+const clickFnOfTagHide = ($article, mountSignal) => {
   const hideButtons = $article.querySelectorAll('.hide-button')
   if (!hideButtons.length) return
 
@@ -325,13 +344,18 @@ const clickFnOfTagHide = $article => {
     const button = e.target.closest('.hide-button')
     if (!button) return
     button.classList.add('open')
-    addJustifiedGallery(button.nextElementSibling.querySelectorAll('.gallery-container'))
+    const galleries = button.nextElementSibling?.querySelectorAll('.gallery-container')
+    if (galleries?.length) {
+      import('./gallery.js').then(({ addJustifiedGallery }) => {
+        if (button.isConnected) addJustifiedGallery(galleries)
+      })
+    }
   }
 
-  dragonfly.addPageEventListener($article, 'click', handleClickOfTagHide)
+  dragonfly.addPageEventListener($article, 'click', handleClickOfTagHide, { signal: mountSignal })
 }
 
-const tabsFn = $article => {
+const tabsFn = ($article, mountSignal) => {
   if (!$article.querySelector('.tabs')) return
 
   const setActiveClass = (elements, activeIndex) => {
@@ -374,7 +398,7 @@ const tabsFn = $article => {
     }
   }
 
-  dragonfly.addPageEventListener($article, 'click', handleClick)
+  dragonfly.addPageEventListener($article, 'click', handleClick, { signal: mountSignal })
   dragonfly.addPageEventListener($article, 'keydown', event => {
     const tab = event.target.closest('.nav-tabs > button')
     if (!tab) return
@@ -386,13 +410,19 @@ const tabsFn = $article => {
     const next = tabs[(index + offsets[event.key] + tabs.length) % tabs.length]
     next.focus()
     next.click()
-  })
+  }, { signal: mountSignal })
 }
 
+const articleControllers = new WeakMap()
+
 export const mountArticle = article => {
+  articleControllers.get(article)?.abort()
+  const controller = new AbortController()
+  articleControllers.set(article, controller)
+  const { signal } = controller
   addHighlightTool(article)
-  scrollFnToDo(article)
+  scrollFnToDo(article, signal)
   addTableWrap(article)
-  clickFnOfTagHide(article)
-  tabsFn(article)
+  clickFnOfTagHide(article, signal)
+  tabsFn(article, signal)
 }
