@@ -87,9 +87,9 @@ social:
 
 `font` 设置字体名称和字号，`blog_title_font.font_link` 可加载标题字体的样式表。正文自定义字体可通过 `inject.head` 引入自己的 CSS，并在 `font.font_family` 中填写对应名称。
 
-自定义配色的完整 `theme_color` 示例位于配置文件的“外观与布局”部分。需要时取消整个配置块的注释，设置 `enable: true`；十六进制颜色保留引号，并同时填写浅色和深色的浏览器栏颜色。
+自定义配色的完整 `theme_color` 示例位于配置文件的“主题配色与视觉基础”部分。需要时取消整个配置块的注释，设置 `enable: true`；十六进制颜色保留引号，并同时填写浅色和深色的浏览器栏颜色。
 
-`display_mode` 指定初始配色。`darkmode.autoChangeMode: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18；当前实现中值为 `0` 时也回退到默认值。手动选择的配色会优先使用。
+`display_mode` 指定初始配色。`darkmode.autoChangeMode: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。
 
 侧栏卡片通过各自的 `enable` 开关控制。`aside.card_categories.expand` 为 `none` 时显示完整层级，为 `true` 或 `false` 时提供默认展开或折叠的分组。当前 `sort_order` 是保留字段，卡片位置由模板决定。
 
@@ -146,11 +146,14 @@ footer:
 | `theme`             | 由主题处理 `.md` 和 `.markdown`                      |
 | `external`          | 使用站点渲染器，由站点负责 Markdown 扩展和公式解析   |
 
-内置实现提供脚注、任务列表、上下标等扩展，并在文章渲染阶段处理公式。以下组合适合需要公式的站点：
+内置实现提供脚注、任务列表、上下标等扩展，并在文章渲染阶段处理公式；可通过 `markdown` 下的 `html`、`breaks`、`linkify`、`typographer`、`anchor`、`tex` 与 `plugins` 细粒度定制或单独开关。以下组合适合需要公式的站点：
 
 ```yaml
 markdown:
   renderer: theme
+  breaks: false
+  tex:
+    delimiters: all
 math:
   use: katex
   per_page: true
@@ -158,6 +161,25 @@ math:
     mhchem: true
     copy_tex: true
 ```
+
+## 标签排序与 AI 标识
+
+主题默认保持文章 Front matter 中 `tags` 的书写顺序渲染文章底部标签、首页卡片标签和本地搜索索引标签，不受全局标签集合插入顺序影响。
+
+开启 `ai_notice` 后，可在文章正文顶部显示 AI 参与等级提示块，并在 `<head>` 输出语义化标签及符合 GB 45438-2025 附录 E 结构的隐式元数据（仅 `A1`–`A4` 输出 `AIGC` JSON，`A0` 不输出）：
+
+```yaml
+ai_notice:
+  enable: true
+  style: flat
+  policy_url: /policy/ai/
+  hide_tags: true
+  show_levels: [A0, A1, A2, A3, A4]
+  meta:
+    enable: true
+```
+
+主题会优先读取文章 Front matter 的 `ai` 字段；未填写时自动回退读取文章标签中的 `A0`–`A4`。开启 `hide_tags: true` 可避免将 `A0`–`A4` 等级标签渲染进文章标签列表、标签云、标签计数和相关推荐匹配。
 
 `math.per_page: true` 将默认引擎用于文章和页面；为 `false` 时，由文章 front matter 的 `math: katex` 或 `math: mathjax` 选择。`math: false` 始终关闭该文章的公式处理。同一篇文章选择一个引擎。
 
@@ -226,7 +248,7 @@ waline:
 
 `comments.count` 与 `card_post_count` 分别控制文章页和首页的评论数。需要立即显示数量时使用 `lazyload: false`；懒加载会推迟评论服务初始化。访问量通常由 Vercount 提供，默认评论服务启用自己的 `visitor` 或 `pageview` 时，文章阅读量优先使用该服务。
 
-`wordcount.enable` 需要站点安装 `hexo-wordcount`。Vercount 的 `api_url` 接受兼容接口：POST JSON `{"url":"https://example.com/post/","isNewUv":true}`，成功响应形如 `{"status":"success","data":{"site_uv":1,"site_pv":1,"page_pv":1}}`。请求失败时显示 `—`，`timeout` 单位为毫秒。
+`wordcount.enable` 使用主题内置统计（无需额外安装 `hexo-wordcount`）。Vercount 的 `api_url` 接受兼容接口：POST JSON `{"url":"https://example.com/post/","isNewUv":true}`，成功响应形如 `{"status":"success","data":{"site_uv":1,"site_pv":1,"page_pv":1}}`。请求失败时显示 `—`，`timeout` 单位为毫秒。
 
 ## CDN、子路径与开发模式
 

@@ -2,18 +2,11 @@
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 /**
  * 上游：Butterfly（Jerry 及贡献者）。
- * @example
- * hideInline
- * {% hideInline content,display,bg,color %}
- * content不能包含当引号，可用 &apos;
- * hideBlock
- * {% hideBlock display,bg,color %}
- * content
- * {% endhideBlock %}
- * hideToggle
- * {% hideToggle display,bg,color %}
- * content
- * {% endhideToggle %}
+ * 折叠与隐藏内容标签。
+ * 示例：
+ * - 行内隐藏：{% hideInline content,display,bg,color %}（content 不能包含单引号，可用 &apos; 替代）
+ * - 块级隐藏：{% hideBlock display,bg,color %} ... {% endhideBlock %}
+ * - 原生折叠：{% hideToggle display,bg,color %} ... {% endhideToggle %}
  */
 
 'use strict'

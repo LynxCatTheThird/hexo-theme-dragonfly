@@ -14,8 +14,7 @@ function checkHexoEnvironment (hexo) {
   const requiredMinor = 3
 
   if (major < requiredMajor || (major === requiredMajor && minor < requiredMinor)) {
-    log.error('Please update Hexo to V5.3.0 or higher!')
-    log.error('請把 Hexo 升級到 V5.3.0 或更高的版本！')
+    log.error('请将 Hexo 升级到 V5.3.0 或更高版本。')
     throw new Error('Hexo version too old')
   }
 

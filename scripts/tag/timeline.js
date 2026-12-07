@@ -5,10 +5,7 @@
  * 语法：
  * {% timeline [headline],[color] %}
  * <!-- timeline [title] -->
- * [content]
- * <!-- endtimeline -->
- * <!-- timeline [title] -->
- * [content]
+ * [内容]
  * <!-- endtimeline -->
  * {% endtimeline %}
  */

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-// Dragonfly 默认配置，与 _config.yml 的分组顺序一致。
+// Dragonfly 默认配置，与 _config.yml 的 10 个分组顺序保持一致。
 module.exports = {
+  // 1. 站点标识与导航
   favicon: '/img/favicon.svg',
   avatar: {
     img: '/img/dragonfly.svg',
@@ -15,6 +16,8 @@ module.exports = {
   },
   menu: null,
   social: null,
+
+  // 2. 主题配色与视觉基础
   display_mode: 'light',
   darkmode: {
     enable: true,
@@ -22,6 +25,24 @@ module.exports = {
     autoChangeMode: false,
     start: null,
     end: null
+  },
+  theme_color: {
+    enable: false,
+    main: '#49b1f5',
+    paginator: '#00c4b6',
+    button_hover: '#ff7242',
+    text_selection: '#00c4b6',
+    link_color: '#99a9bf',
+    meta_color: '#858585',
+    hr_color: '#a4d8fa',
+    code_foreground: '#f47466',
+    code_background: 'rgba(27, 31, 35, .05)',
+    toc_color: '#00c4b6',
+    blockquote_padding_color: '#49b1f5',
+    blockquote_background_color: '#49b1f5',
+    scrollbar_color: '#49b1f5',
+    meta_theme_color_light: '#ffffff',
+    meta_theme_color_dark: '#0d0d0d'
   },
   background: null,
   font: {
@@ -45,6 +66,8 @@ module.exports = {
     icon: null,
     icon_top: null
   },
+
+  // 3. 页面结构：侧栏、页脚与工具栏
   aside: {
     enable: true,
     hide: false,
@@ -140,6 +163,8 @@ module.exports = {
     show: null
   },
   rightside_config_animation: true,
+
+  // 4. 封面、图片与灯箱
   disable_top_img: false,
   default_top_img: null,
   index_img: null,
@@ -174,6 +199,8 @@ module.exports = {
   },
   lightbox: null,
   lightbox_options: {},
+
+  // 5. 首页与列表页
   index_site_info_top: null,
   index_top_img_height: null,
   index_layout: 3,
@@ -190,6 +217,8 @@ module.exports = {
   },
   category_ui: null,
   tag_ui: null,
+
+  // 6. 文章阅读与元数据
   post_meta: {
     page: {
       date_type: 'created',
@@ -219,6 +248,12 @@ module.exports = {
   anchor: {
     auto_update: false,
     click_to_scroll: false
+  },
+  wordcount: {
+    enable: false,
+    post_wordcount: true,
+    min2read: true,
+    total_wordcount: true
   },
   copy: {
     enable: true,
@@ -269,12 +304,8 @@ module.exports = {
       propagator: null
     }
   },
-  wordcount: {
-    enable: false,
-    post_wordcount: true,
-    min2read: true,
-    total_wordcount: true
-  },
+
+  // 7. Markdown、公式与图表渲染
   markdown: {
     renderer: 'auto',
     html: true,
@@ -367,10 +398,6 @@ module.exports = {
     border_radius: 3,
     light_bg_offset: 0
   },
-  abcjs: {
-    enable: false,
-    per_page: true
-  },
   mermaid: {
     enable: false,
     code_write: false,
@@ -412,6 +439,12 @@ module.exports = {
       dark: 'transparent'
     }
   },
+  abcjs: {
+    enable: false,
+    per_page: true
+  },
+
+  // 8. 搜索、评论与访问统计
   search: {
     use: null,
     placeholder: null,
@@ -477,6 +510,8 @@ module.exports = {
       page_pv: null
     }
   },
+
+  // 9. SEO、PWA 与站长集成
   site_verification: null,
   Open_Graph_meta: {
     enable: true,
@@ -486,12 +521,40 @@ module.exports = {
     enable: false,
     alternate_name: null
   },
+  pwa: {
+    enable: false,
+    manifest: null,
+    theme_color: null,
+    apple_touch_icon: null,
+    favicon_32_32: null,
+    favicon_16_16: null,
+    mask_icon: null
+  },
+
+  // 10. 导航性能、资源托管与交互动效
+  navigation: {
+    enable: false,
+    cache: true,
+    preload: false,
+    timeout: 10000,
+    exclude: null
+  },
+  CDN: {
+    internal_provider: 'local',
+    third_party_provider: 'npmmirror',
+    version: false,
+    development: false,
+    custom_format: null,
+    internal_custom_format: null,
+    option: null
+  },
+  css_prefix: true,
+  enter_transitions: true,
   preloader: {
     enable: false,
     source: 1,
     pace_css_url: null
   },
-  enter_transitions: true,
   activate_power_mode: {
     enable: false,
     colorful: true,
@@ -533,31 +596,6 @@ module.exports = {
     fontSize: '15px',
     random: false,
     mobile: false
-  },
-  navigation: {
-    enable: false,
-    cache: true,
-    preload: false,
-    timeout: 10000,
-    exclude: null
-  },
-  CDN: {
-    internal_provider: 'local',
-    third_party_provider: 'jsdelivr',
-    version: true,
-    development: false,
-    custom_format: null,
-    internal_custom_format: null,
-    option: null
-  },
-  css_prefix: true,
-  pwa: {
-    enable: false,
-    manifest: null,
-    apple_touch_icon: null,
-    favicon_32_32: null,
-    favicon_16_16: null,
-    mask_icon: null
   },
   inject: {
     head: null,

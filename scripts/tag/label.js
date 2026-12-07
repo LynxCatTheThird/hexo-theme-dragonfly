@@ -2,8 +2,8 @@
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 /**
  * 上游：Butterfly（Jerry 及贡献者）。
- * label
- * {% label text color %}
+ * 行内高亮标签。
+ * 用法：{% label text color %}
  */
 
 'use strict'

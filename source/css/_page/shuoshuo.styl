@@ -136,16 +136,16 @@
       &::placeholder
         color: transparent
 
-    /* 隐藏 number 输入框的上下箭头 */
+    // 隐藏数字输入框的上下调节按钮。
     &::-webkit-outer-spin-button,
     &::-webkit-inner-spin-button
       margin: 0
       -webkit-appearance: none
 
-    /* Firefox */
+    // 兼容 Firefox。
     -moz-appearance: textfield
 
-    /* 当作为页码按钮时的样式 */
+    // 作为页码输入状态时的样式。
     &.shuoshuo-page-num
       min-width: 40px
       width: 40px
@@ -160,14 +160,14 @@
         background: var(--white)
         color: #333
 
-    /* 超出范围时的红色样式 */
+    // 输入超出页码范围时的错误提示样式。
     &.invalid
       border-color: #ff4757
       background-color: #ffeaea
       color: #ff4757
       animation: shake .5s ease-in-out
 
-  /* 震动动画 */
+  // 错误提示抖动动画。
   @keyframes shake
     0%,
     100%
