@@ -4,7 +4,7 @@
 if theme.structured_data && theme.structured_data.enable
   if page.layout === 'post'
     -
-      // https://developers.google.com/search/docs/appearance/structured-data/article
+      // 文章结构化数据说明：https://developers.google.com/search/docs/appearance/structured-data/article
 
       const title = page.title
       const url = page.permalink
@@ -36,7 +36,7 @@ if theme.structured_data && theme.structured_data.enable
 
   else if is_home() && (!page.current || page.current === 1)
     -
-      // https://developers.google.com/search/docs/appearance/site-names#website
+      // 站点名称结构化数据说明：https://developers.google.com/search/docs/appearance/site-names#website
 
       const baseUrl = config.url;
       const currentPath = url_for('/');

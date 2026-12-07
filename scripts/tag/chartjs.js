@@ -2,8 +2,9 @@
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 /**
  * 上游：Butterfly（Jerry 及贡献者）。
- * chartjs
- * https://www.chartjs.org/
+ * Chart.js 图表标签。
+ * 文档：https://www.chartjs.org/
+ * 用法：
  * {% chartjs [width, abreast, chartId] %}
  * <!-- chart -->
  * <!-- endchart -->

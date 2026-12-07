@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
-# Dragonfly 项目修改；来源与署名见主题 NOTICE。
-# 配置指南：主题目录中的 docs/configuration.md
-# 示例配置行可取消注释，保留缩进；分组标题和说明保持注释。
+# Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+# 配置指南：docs/configuration.md
+# 站点覆盖请写入根目录的 _config.dragonfly.yml；示例行可取消注释并保留缩进。
 
-# 站点标识与菜单
+# 1. 站点标识与导航
 # ────────────────────────────────
 
 # 站点图标；主题内置 SVG 与 ICO。
@@ -24,18 +24,22 @@ nav:
   # 固定导航栏。
   fixed: false
 
-# 格式：名称: 路径 || Font Awesome 图标；子菜单可使用嵌套对象。
+# 格式：名称: 路径 || Font Awesome 图标；子菜单使用嵌套对象。
+# 注意：菜单只生成链接，目标页面（如 /archives/、/tags/、/categories/）需站点存在对应页面或生成器。
 menu:
   # 首页: / || fas fa-home
-  # 内容 || fas fa-list:
+  # 列表 || fas fa-list:
   #   归档: /archives/ || fas fa-archive
+  #   标签: /tags/ || fas fa-tags
+  #   分类: /categories/ || fas fa-folder-open
+  # 关于: /about/ || fas fa-user
 
-# 格式：图标: 链接 || 描述 || 颜色。
+# 格式：图标: 链接 || 描述 || 颜色（可省略）。
 social:
   # fab fa-github: https://github.com/你的账号 || GitHub || '#24292e'
-  # fas fa-envelope: mailto:hello@example.com || 联系邮箱
+  # fas fa-envelope: mailto:hello@example.com || Email || '#4a7dbe'
 
-# 外观与布局
+# 2. 主题配色与视觉基础
 # ────────────────────────────────
 
 # 初始配色：light / dark。
@@ -48,12 +52,12 @@ darkmode:
   button: true
   # 1 跟随系统偏好（无结果时按时间）；2 按进入页面时的本地时间；false 关闭自动判断。
   autoChangeMode: false
-  # 日间开始小时，留空按 6 处理；当前实现中 0 也使用默认值。
+  # 日间开始小时（0–23，留空按 6 处理）与结束小时（留空按 18 处理）。
+  # 仅在 autoChangeMode 为 2（或 1 且系统无偏好）时生效；用户手动切换结果优先。
   start: null
-  # 日间结束小时，留空按 18 处理；手动选择的配色优先于自动判断。
   end: null
 
-# 自定义主题配色：需要时取消下列整个配置块的注释；颜色值保留引号。
+# 自定义主题配色：取消注释后修改，十六进制颜色 #... 务必保留引号（否则会被 YAML 视为注释）。
 # theme_color:
 #   enable: true
 #   main: '#49b1f5'
@@ -72,7 +76,7 @@ darkmode:
 #   meta_theme_color_light: '#ffffff'
 #   meta_theme_color_dark: '#0d0d0d'
 
-# 支持颜色、图片地址或数组；数组每次随机选择一项。
+# 页面背景：支持颜色值、图片地址或数组（数组每次随机选择一项）。
 background:
   # - '#f5f7fa'
   # - /img/background.jpg
@@ -83,7 +87,7 @@ font:
   global_font_size: null
   # 代码字号，如 13px；留空跟随正文基准字号。
   code_font_size: null
-  # 正文 font-family 列表；字体资源需另行加载。
+  # 正文 font-family 列表；第三方字体需通过 inject.head 自行引入 CSS。
   font_family: null
   # 代码 font-family 列表，建议包含等宽字体。
   code_font_family: null
@@ -111,6 +115,9 @@ hr_icon:
   icon: null
   # 分隔线图标的垂直偏移，如 -10px。
   icon_top: null
+
+# 3. 页面结构：侧栏、页脚与工具栏
+# ────────────────────────────────
 
 # 侧栏位置、显示范围与卡片。
 aside:
@@ -159,7 +166,7 @@ aside:
     enable: true
     # 分类条目上限，含子分类；0 显示全部。
     limit: 8
-    # none 展示完整层级；true 默认展开可折叠分组；false 默认折叠。
+    # 三态选项：none 展示完整层级（不折叠）；true 可折叠且默认展开；false 可折叠且默认折叠。
     expand: none
     # 保留字段；当前卡片顺序由模板决定。
     sort_order: null
@@ -172,7 +179,7 @@ aside:
     custom_colors:
       # - '#49b1f5'
       # - '#00c4b6'
-    # 标签排序：random / name / length。
+    # 标签云排序：random / name / length。
     orderby: random
     # 1 升序，-1 降序。
     order: 1
@@ -182,7 +189,7 @@ aside:
     enable: true
     # 归档粒度：monthly / yearly。
     type: monthly
-    # 归档日期格式，如 YYYY年MM月。
+    # 归档日期格式，如 YYYY 年 MM 月。
     format: MMMM YYYY
     order: -1
     # 归档条目上限，0 显示全部。
@@ -234,37 +241,38 @@ rightside_scroll_percent: false
 # 工具栏排序；hide 与 show 使用逗号分隔名称，项目不重复。
 rightside_item_order:
   enable: false
-  # 折叠组：readmode、darkmode、hideAside；留空沿用默认顺序。
-  hide: null
+  # 折叠组（点击齿轮展开）：readmode、darkmode、hideAside；留空沿用默认顺序。
+  hide:
   # 常显组：toc、comment；留空沿用默认顺序。
-  show: null
+  show:
 
 # 右侧设置按钮的旋转动效。
 rightside_config_animation: true
 
-# 封面与图片
+# 4. 封面、图片与灯箱
 # ────────────────────────────────
 
-# 关闭页面顶部封面。
+# 全局关闭页面顶部封面。
 disable_top_img: false
 
-# 页面未指定封面时使用的图片。
+# 页面未指定封面时的回退图片。
+# 优先级：文章 top_img -> 文章 cover -> default_top_img；设 false 表示隐藏对应区域，null 表示沿用回退。
 default_top_img: null
 
-# 首页顶部封面；留空继承 default_top_img，false 隐藏该封面区域。
+# 首页顶部封面；null 继承 default_top_img，false 隐藏该封面区域。
 index_img: null
 
-# 归档页顶部封面；留空继承 default_top_img，false 隐藏。
+# 归档页顶部封面；null 继承 default_top_img，false 隐藏。
 archive_img: null
 
-# 标签详情页的默认封面。
+# 标签详情页的默认封面；null 继承 default_top_img，false 隐藏。
 tag_img: null
 
 # 标签名到图片地址的映射，优先于 tag_img。
 tag_per_img:
   # 笔记: /img/tags/notes.jpg
 
-# 分类详情页的默认封面。
+# 分类详情页的默认封面；null 继承 default_top_img，false 隐藏。
 category_img: null
 
 # 分类名到图片地址的映射，优先于 category_img。
@@ -281,7 +289,7 @@ cover:
   aside_enable: true
   # 在归档列表显示封面。
   archives_enable: true
-  # 文章未设置 cover 时使用的封面列表。
+  # 文章未设置 cover 时随机选取的默认封面列表。
   default_cover:
     # - /img/cover-1.jpg
     # - /img/cover-2.jpg
@@ -303,7 +311,7 @@ photofigcaption: false
 # 普通文章图默认保留真实地址并使用浏览器原生懒加载。
 lazyload:
   enable: true
-  # false 切换到 vanilla-lazyload。loading=eager 或 fetchpriority=high 保留关键图片。
+  # false 切换到 vanilla-lazyload（需加载外部脚本）；loading=eager 或 fetchpriority=high 保留关键图片。
   native: true
   # 作用范围：post / site。
   field: post
@@ -318,7 +326,7 @@ lightbox: null
 # 传给所选图片查看器的参数。
 lightbox_options: {}
 
-# 首页与归档
+# 5. 首页与列表页
 # ────────────────────────────────
 
 # 首页标题区域的位置，如 30% 或 300px。
@@ -357,7 +365,7 @@ category_ui: null
 # 标签页样式：index 使用首页布局，留空使用归档布局。
 tag_ui: null
 
-# 文章阅读
+# 6. 文章阅读与元数据
 # ────────────────────────────────
 
 post_meta:
@@ -370,7 +378,7 @@ post_meta:
     categories: true
     tags: false
     label: true
-  # 文章页顶部的元信息。
+  # 文章页顶部的元信息；标签严格按 Front-matter 书写顺序渲染。
   post:
     # 文章元信息对齐方式：left / center。
     position: left
@@ -403,6 +411,13 @@ anchor:
   auto_update: false
   # 点击标题时滚动到该标题并更新锚点。
   click_to_scroll: false
+
+# 字数与阅读时间统计（主题已内置实现，无需站点安装 hexo-wordcount）。
+wordcount:
+  enable: false
+  post_wordcount: true
+  min2read: true
+  total_wordcount: true
 
 # 复制功能及达到指定字数后附加的署名。
 copy:
@@ -457,19 +472,76 @@ noticeOutdate:
   message_prev: It has been
   message_next: days since the last update, the content of the article may be outdated.
 
-# 字数与阅读时间统计，需要站点安装 hexo-wordcount。
-wordcount:
+# 文章 AI 参与程度标识（支持 Front-matter ai 字段，未填写时回退读取 A0–A4 标签）。
+ai_notice:
   enable: false
-  post_wordcount: true
-  min2read: true
-  total_wordcount: true
+  # 提示外观：flat / simple。
+  style: flat
+  # 标识分级说明页地址，留空不输出链接。
+  policy_url: /policy/ai/
+  # 从标签列表、标签云、标签计数和相关文章匹配中隐藏 A0–A4 等级标签。
+  hide_tags: true
+  # 正文顶部渲染显式提示块的等级列表；设为空数组 [] 时仅输出 head 隐式标识。
+  show_levels:
+    - A0
+    - A1
+    - A2
+    - A3
+    - A4
+  # 在文章 <head> 输出隐式标识（对应《人工智能生成合成内容标识办法》/ GB 45438-2025）。
+  meta:
+    enable: true
+    # A1–A4 输出 GB 45438-2025 附录 E 的 AIGC JSON；以下两项留空时分别回退站点 author 与 url 域名。
+    producer: null
+    propagator: null
 
-# 内容渲染
+# 7. Markdown、公式与图表渲染
 # ────────────────────────────────
 
+# 仅在使用内置渲染器（auto 且无站点渲染器，或 theme）时应用以下 Markdown 参数。
+# 与 math 联动：主题公式预渲染仅消费内置渲染器产生的 math-source 占位节点。
 markdown:
-  # auto 保留已安装的渲染器；theme 使用内置渲染器；external 使用站点渲染器。
+  # auto 保留已安装的站点渲染器；theme 使用内置渲染器；external 仅使用站点渲染器。
   renderer: auto
+  html: true
+  xhtmlOut: true
+  breaks: false
+  linkify: true
+  typographer: true
+  quotes: '“”‘’'
+  langPrefix: language-
+  maxNesting: 100
+  # 标题锚点（markdown-it-anchor）；目录与滚动锚点依赖标题 id，建议保持启用。
+  anchor:
+    enable: true
+    level: 1
+    uniqueSlugStartIndex: 2
+    tabIndex: false
+    # false 关闭；或设为 headerLink / linkInsideHeader / linkAfterHeader / ariaHidden。
+    permalink: false
+  # 公式分隔符提取（@mdit/plugin-tex），由下方 math 配置决定渲染引擎。
+  tex:
+    enable: true
+    # all 同时匹配 $/$$ 与 \(/\[；dollars 仅匹配 $/$$；brackets 仅匹配 \(/\[。
+    delimiters: all
+    # 将 ```math 围栏解析为块级公式。
+    mathFence: false
+    # 允许行内 $...$ 首尾带空格（不推荐，易误匹配货币符号）。
+    allowInlineWithSpace: false
+  # 扩展语法插件：布尔值开关；支持选项的插件（footnote/spoiler/tasklist）可改写为对象。
+  plugins:
+    abbr: true
+    dl: true
+    footnote: true
+    ins: true
+    mark: true
+    sub: true
+    sup: true
+    spoiler: true
+    tasklist:
+      enable: true
+      disabled: true
+      label: true
 
 code_blocks:
   # 代码配色：darker / pale night / light / ocean / false。
@@ -487,7 +559,7 @@ code_blocks:
 math:
   # 默认公式引擎：katex / mathjax；留空关闭。
   use: null
-  # true 应用于所有页面；false 由文章 math 字段选择。
+  # true 应用于所有页面；false 由文章 Front-matter 的 math 字段按页启用。
   per_page: true
   hide_scrollbar: false
   mathjax:
@@ -501,9 +573,9 @@ math:
     tags: none
     # 客户端模式的扩展加载配置。
     loader: {}
-    # 客户端模式的输出参数。
+    # 输出参数；SVG 与客户端模式均可使用。
     output: {}
-    # TeX 参数；两种渲染模式均可使用，例如 macros。
+    # TeX 参数；两种渲染模式均可使用，例如 macros、packages。
     tex: {}
     # 客户端 CHTML 参数，构建时 SVG 模式不使用此项。
     chtml:
@@ -516,7 +588,7 @@ math:
     mhchem: false
     # 传给 KaTeX 的构建参数，例如 macros、strict。
     options: {}
-    # 复制公式时保留 TeX 源码。
+    # 复制公式时保留 TeX 源码（同时依赖 copy.enable: true）。
     copy_tex: false
 
 beautify:
@@ -543,14 +615,9 @@ note:
   # 背景亮度偏移百分比，同时作用于 label 标签。
   light_bg_offset: 0
 
-abcjs:
-  enable: false
-  # true 为文章和独立页面注入乐谱初始化；false 时由页面 abcjs: true 开启。
-  per_page: true
-
 mermaid:
   enable: false
-  # 适配输出为 pre > code.mermaid 的围栏；内置渲染建议使用 mermaid 标签。
+  # 适配输出为 pre > code.mermaid 的围栏；若站点开启 highlight.js，需将其加入 exclude_languages。
   code_write: false
   # 浅色和深色模式的图表主题。
   theme:
@@ -594,7 +661,12 @@ chartjs:
     light: transparent
     dark: transparent
 
-# 搜索与评论
+abcjs:
+  enable: false
+  # true 为文章和独立页面注入乐谱初始化；false 时由页面 abcjs: true 开启。
+  per_page: true
+
+# 8. 搜索、评论与访问统计
 # ────────────────────────────────
 
 search:
@@ -631,7 +703,7 @@ comments:
     # - Waline
   # 在双评论系统切换按钮旁显示服务名称。
   text: true
-  # 评论区域进入视口时加载；文章头部计数需要提前加载。
+  # 评论区域进入视口时加载；若同时开启下方 count/card_post_count，建议关闭懒加载以立即计数。
   lazyload: false
   # 在文章页元信息中显示评论数量。
   count: false
@@ -665,9 +737,6 @@ waline:
   pageview: false
   option: null
 
-# 统计与搜索引擎
-# ────────────────────────────────
-
 # 默认使用 Vercount；UV 为独立访客，PV 为浏览次数。
 visitor_counter:
   site_uv: true
@@ -687,6 +756,9 @@ visitor_counter:
     site_pv: null
     page_pv: null
 
+# 9. SEO、PWA 与站长集成
+# ────────────────────────────────
+
 # 验证标签列表，每项包含 name 与 content。
 site_verification:
   # - name: google-site-verification
@@ -696,9 +768,7 @@ site_verification:
 Open_Graph_meta:
   enable: true
   option:
-    # twitter_card: summary_large_image
     # twitter_image: /img/share.jpg
-    # twitter_id: your_account
     # twitter_site: '@your_account'
     # fb_admins:
     # fb_app_id:
@@ -709,78 +779,19 @@ structured_data:
   alternate_name:
     # - 我的博客
 
-# 动效与加载
-# ────────────────────────────────
-
-preloader:
+# 配合站点的离线插件提供 manifest 与图标。
+pwa:
   enable: false
-  # 加载提示：1 全屏动画，2 Pace 进度条。
-  source: 1
-  # Pace 自定义样式表地址。
-  pace_css_url: null
+  # 站点 manifest 地址；离线缓存与 Service Worker 由站点插件生成。
+  manifest: null
+  # Windows 磁贴颜色（msapplication-TileColor），如 '#49b1f5'。
+  theme_color: null
+  apple_touch_icon: null
+  favicon_32_32: null
+  favicon_16_16: null
+  mask_icon: null
 
-# 页面进入动画；系统减少动态效果偏好优先。
-enter_transitions: true
-
-# 输入时的粒子与抖动效果。
-activate_power_mode:
-  enable: false
-  colorful: true
-  shake: true
-  mobile: false
-
-# 静态背景彩带。
-canvas_ribbon:
-  enable: false
-  size: 150
-  # 彩带不透明度，范围：0–1。
-  alpha: 0.6
-  zIndex: -1
-  click_to_change: false
-  mobile: false
-
-# 动态飘带。
-canvas_fluttering_ribbon:
-  enable: false
-  mobile: false
-
-# 粒子连线背景。
-canvas_nest:
-  enable: false
-  # 线条 RGB 值，用逗号分隔，如 0,0,255。
-  color: 0,0,255
-  # 线条不透明度，范围：0–1。
-  opacity: 0.7
-  zIndex: -1
-  # 背景粒子数量。
-  count: 99
-  mobile: false
-
-# 点击烟花效果。
-fireworks:
-  enable: false
-  zIndex: 9999
-  mobile: false
-
-# 点击爱心效果。
-click_heart:
-  enable: false
-  mobile: false
-
-# 点击时显示自定义文字。
-clickShowText:
-  enable: false
-  # 待显示文字的数组，如 [欢迎, 阅读]。
-  text:
-    # - 欢迎
-    # - 阅读
-  # 文字大小，单位：px。
-  fontSize: 15px
-  # 随机选择文字；false 按数组顺序显示。
-  random: false
-  mobile: false
-
-# 导航与资源
+# 10. 导航性能、资源托管与交互动效
 # ────────────────────────────────
 
 # Swup 导航、页面缓存与预加载。
@@ -792,7 +803,7 @@ navigation:
   preload: false
   # 页面和脚本加载超时，单位：毫秒。
   timeout: 10000
-  # 精确匹配 pathname，子路径部署需含 root，如 /blog/policy/；查询参数与片段不参与比较。
+  # 精确匹配 pathname，子路径部署务必含 root，如 /blog/policy/；查询参数与片段不参与比较。
   exclude:
     # - /policy/
 
@@ -802,12 +813,12 @@ CDN:
   internal_provider: local
   # 第三方资源：local / jsdelivr / unpkg / cdnjs / npmmirror / zstatic / custom。
   third_party_provider: npmmirror
-  # 控制 local/jsdelivr/unpkg 的版本标记；cdnjs/npmmirror/zstatic 主地址固定包含版本。
+  # 仅控制 local/jsdelivr/unpkg 的版本标记；cdnjs/npmmirror/zstatic 主地址固定包含版本。
   version: false
   # 开发构建始终使用本地主题代码。
   development: false
   # npmmirror 和 zstatic 已内置地址规则，直接选择 provider 即可。
-  # 自定义 CDN URL 模板；对应 provider 设为 custom 时使用。
+  # 自定义 CDN URL 模板；仅当对应 provider 设为 custom 时读取。
   # 占位符：name、version、file、min_file、cdnjs_name、cdnjs_file、min_cdnjs_file。
   # 示例：https://registry.npmmirror.com/${name}/${version}/files/${file}
   # 示例：https://s4.zstatic.net/ajax/libs/${cdnjs_name}/${version}/${min_cdnjs_file}
@@ -815,8 +826,7 @@ CDN:
   # 主题代码的独立 URL 模板，配合 internal_provider: custom 使用。
   # 示例：https://cdn.example.com/dragonfly/${version}/${file}
   internal_custom_format: null
-  # 单项 URL 覆盖：移除配置行的“# ”并保留缩进，地址填写在冒号后。
-  # 分组空行不影响解析；地址保持单行，空值继续沿用 provider。
+  # 单项 URL 覆盖：移除配置行的“# ”并保留缩进，地址保持单行写在冒号后，留空沿用 provider。
   # 开发模式忽略内部资源覆盖；第三方组件仍按这里的地址加载。
   option:
     # 主题内部脚本与样式
@@ -864,7 +874,7 @@ CDN:
     # prismjs_autoloader:
     # prismjs_lineNumber_js:
 
-    # 装饰与加载效果
+    # 装饰动效与加载效果（其中前 7 项对应外部可选包 butterfly-extsrc，无核心功能依赖）
     # typed:
     # activate_power_mode:
     # canvas_ribbon:
@@ -879,18 +889,73 @@ CDN:
 # 通过 Stylus 添加浏览器样式前缀。
 css_prefix: true
 
-# 应用与扩展
-# ────────────────────────────────
+# 页面进入动画；系统减少动态效果偏好优先。
+enter_transitions: true
 
-# 配合站点的离线插件提供 manifest 与图标。
-pwa:
+preloader:
   enable: false
-  # 站点 manifest 地址；离线缓存与 Service Worker 由站点插件生成。
-  manifest: null
-  apple_touch_icon: null
-  favicon_32_32: null
-  favicon_16_16: null
-  mask_icon: null
+  # 加载提示：1 全屏动画，2 Pace 进度条。
+  source: 1
+  # Pace 自定义样式表地址。
+  pace_css_url: null
+
+# 输入时的粒子与抖动效果（依赖 butterfly-extsrc）。
+activate_power_mode:
+  enable: false
+  colorful: true
+  shake: true
+  mobile: false
+
+# 静态背景彩带（依赖 butterfly-extsrc）。
+canvas_ribbon:
+  enable: false
+  size: 150
+  # 彩带不透明度，范围：0–1。
+  alpha: 0.6
+  zIndex: -1
+  click_to_change: false
+  mobile: false
+
+# 动态飘带（依赖 butterfly-extsrc）。
+canvas_fluttering_ribbon:
+  enable: false
+  mobile: false
+
+# 粒子连线背景（依赖 butterfly-extsrc）。
+canvas_nest:
+  enable: false
+  # 线条 RGB 值，用逗号分隔，如 0,0,255。
+  color: 0,0,255
+  # 线条不透明度，范围：0–1。
+  opacity: 0.7
+  zIndex: -1
+  # 背景粒子数量。
+  count: 99
+  mobile: false
+
+# 点击烟花效果（依赖 butterfly-extsrc）。
+fireworks:
+  enable: false
+  zIndex: 9999
+  mobile: false
+
+# 点击爱心效果（依赖 butterfly-extsrc）。
+click_heart:
+  enable: false
+  mobile: false
+
+# 点击时显示自定义文字（依赖 butterfly-extsrc）。
+clickShowText:
+  enable: false
+  # 待显示文字的数组，如 [欢迎, 阅读]。
+  text:
+    # - 欢迎
+    # - 阅读
+  # 文字大小，单位：px。
+  fontSize: 15px
+  # 随机选择文字；false 按数组顺序显示。
+  random: false
+  mobile: false
 
 # head 在 </head> 前注入，bottom 在 </body> 前注入。
 inject:

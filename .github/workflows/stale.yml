@@ -15,7 +15,7 @@ jobs:
           days-before-pr-stale: -1
           days-before-close: 7
           stale-issue-message: '此问题已长期没有更新。若仍可复现，请补充版本与复现信息；7 天后仍无更新将自动关闭。'
-          close-pr-message: '此问题标记为待更新后仍无新进展，现自动关闭。'
+          close-issue-message: '此问题标记为待更新后仍无新进展，现自动关闭。'
           stale-issue-label: 'Stale'
           exempt-issue-labels: 'pinned,bug,enhancement,documentation,Plan'
           operations-per-run: 1000

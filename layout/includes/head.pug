@@ -42,10 +42,10 @@ include ./head/ai_meta.pug
 !=favicon_tag(theme.favicon || config.favicon)
 link(rel="canonical" href=urlNoIndex(null,config.pretty_urls.trailing_index,config.pretty_urls.trailing_html))
 
-//- 网站验证
+//- 网站验证。
 !=partial('includes/head/site_verification', {}, {cache: true})
 
-//- PWA
+//- PWA 图标与清单。
 if (theme.pwa && theme.pwa.enable)
   !=partial('includes/head/pwa', {}, {cache: true})
 
