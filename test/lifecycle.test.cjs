@@ -174,3 +174,22 @@ test('mountEncryptedArticle loads hexo-blog-encrypt on Swup navigation and preve
   await new Promise(resolve => setImmediate(resolve))
   assert.equal(initCalls, 2, 'Aborted page must not initialize late hbe script')
 })
+
+test('subtitle with effect: true and source: false does not duplicate sub strings', async () => {
+  const { createSubtitleController } = await import('../browser/subtitle.js')
+  const controller = new AbortController()
+  let receivedStrings = null
+  const win = {
+    Typed: function (_, opts) {
+      receivedStrings = opts.strings
+      this.destroy = () => {}
+    }
+  }
+  const sub = createSubtitleController({
+    win,
+    doc: { getElementById: () => ({ textContent: '' }) },
+    dragonfly: { get pageSignal () { return controller.signal } }
+  })
+  sub.mount({ effect: true, source: false, sub: ['One', 'Two'], typed_option: {} }, '/typed.js')
+  assert.deepEqual(receivedStrings, ['One', 'Two'])
+})

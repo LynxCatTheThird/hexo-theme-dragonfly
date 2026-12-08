@@ -93,7 +93,7 @@
 
     scrollToDest: pos => {
       const currentPos = window.scrollY
-      const isNavFixed = document.getElementById('page-header').classList.contains('fixed')
+      const isNavFixed = document.getElementById('page-header')?.classList.contains('fixed')
       if (currentPos > pos || isNavFixed) pos = pos - 70
 
       const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'

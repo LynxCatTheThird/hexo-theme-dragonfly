@@ -162,6 +162,12 @@ math:
     copy_tex: true
 ```
 
+`math.per_page: true` 将默认引擎用于文章和页面；为 `false` 时，由文章 front matter 的 `math: katex` 或 `math: mathjax` 选择。`math: false` 始终关闭该文章的公式处理。同一篇文章选择一个引擎。
+
+KaTeX 在构建时生成 HTML；MathJax 的 `server` 模式在构建时生成 SVG。这两种方式的公开文章公式均可在关闭 JavaScript 后阅读。MathJax 的 `client` 模式在浏览器渲染，适合需要其客户端扩展的场景。
+
+KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX 处理，`loader`、`output`、`chtml`、`options` 及菜单设置用于客户端模式。两种引擎的 `mhchem` 分别启用化学公式支持。TeX 复制功能还需要 `copy.enable: true`。
+
 ## 标签排序与 AI 标识
 
 主题默认保持文章 Front matter 中 `tags` 的书写顺序渲染文章底部标签、首页卡片标签和本地搜索索引标签，不受全局标签集合插入顺序影响。
@@ -179,13 +185,7 @@ ai_notice:
     enable: true
 ```
 
-主题会优先读取文章 Front matter 的 `ai` 字段；未填写时自动回退读取文章标签中的 `A0`–`A4`。开启 `hide_tags: true` 可避免将 `A0`–`A4` 等级标签渲染进文章标签列表、标签云、标签计数和相关推荐匹配。
-
-`math.per_page: true` 将默认引擎用于文章和页面；为 `false` 时，由文章 front matter 的 `math: katex` 或 `math: mathjax` 选择。`math: false` 始终关闭该文章的公式处理。同一篇文章选择一个引擎。
-
-KaTeX 在构建时生成 HTML；MathJax 的 `server` 模式在构建时生成 SVG。这两种方式的公开文章公式均可在关闭 JavaScript 后阅读。MathJax 的 `client` 模式在浏览器渲染，适合需要其客户端扩展的场景。
-
-KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX 处理，`loader`、`output`、`chtml`、`options` 及菜单设置用于客户端模式。两种引擎的 `mhchem` 分别启用化学公式支持。TeX 复制功能还需要 `copy.enable: true`。
+主题会优先读取文章 Front matter 的 `ai` 字段；未填写时自动回退读取文章标签中的 `A0`–`A4`。开启 `hide_tags: true` 可避免将 `A0`–`A4` 等级标签渲染进文章标签列表、标签云、标签计数、搜索索引和相关推荐匹配。
 
 ## 搜索与导航
 

@@ -79,6 +79,7 @@
   // 统一注册清理函数，切页时也能取消尚未完成的下载。
   dragonfly.addAppEventListener(document, 'theme:page-leave', dispose)
   dragonfly.addAppEventListener(document, 'theme:page-load', refresh)
+  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', refresh)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, { once: true })
   else refresh()
 })()

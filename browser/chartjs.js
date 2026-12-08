@@ -105,6 +105,7 @@
 
   dragonfly.addAppEventListener(document, 'theme:page-leave', cleanup)
   dragonfly.addAppEventListener(document, 'theme:page-load', refresh)
+  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', refresh)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, { once: true })
   else refresh()
 })()

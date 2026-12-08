@@ -88,11 +88,36 @@ test('resolveAiNotice 支持 Front-matter 字段、对象覆盖、显式关闭�
   })
 })
 
-test('filterVisibleTags 根据 ai_notice.hide_tags 开关隐藏或保留 A0–A4 标签', () => {
+test('filterVisibleTags 根据 ai_notice.hide_tags 开关隐藏或保留 A0–A4 标签，并保留 Query 对象', () => {
   const tags = [{ name: '前端' }, { name: 'A1' }, { name: 'a0' }, { name: '随感' }]
   assert.deepEqual(filterVisibleTags(tags, { ai_notice: { enable: true, hide_tags: true } }).map(t => t.name), ['前端', '随感'])
   assert.deepEqual(filterVisibleTags(tags, { ai_notice: { enable: true, hide_tags: false } }).map(t => t.name), ['前端', 'A1', 'a0', '随感'])
   assert.deepEqual(filterVisibleTags(tags, { ai_notice: { enable: false, hide_tags: true } }).map(t => t.name), ['前端', 'A1', 'a0', '随感'])
+
+  // 非隐藏模式下必须原样保留 Hexo Warehouse Query，避免 tagcloud(site.tags) 调用 toArray() 崩溃。
+  const mockQuery = {
+    length: tags.length,
+    toArray: () => tags,
+    filter: fn => ({ toArray: () => tags.filter(fn), length: tags.filter(fn).length })
+  }
+  const unchanged = filterVisibleTags(mockQuery, { ai_notice: { enable: false, hide_tags: true } })
+  assert.equal(unchanged, mockQuery)
+  assert.equal(typeof unchanged.toArray, 'function')
+  const filtered = filterVisibleTags(mockQuery, { ai_notice: { enable: true, hide_tags: true } })
+  assert.equal(typeof filtered.toArray, 'function')
+  assert.deepEqual(filtered.toArray().map(t => t.name), ['前端', '随感'])
+
+  // 回退解析器支持零缩进 YAML 列表与内联行尾注释。
+  const zeroIndentPost = {
+    raw: '---\ntags:\n- Rust\n- A1 # level\n---\n',
+    tags: { data: [{ name: 'A1' }, { name: 'Rust' }] }
+  }
+  assert.deepEqual(orderPostTags(zeroIndentPost).map(t => t.name), ['Rust', 'A1'])
+  const inlineCommentPost = {
+    raw: '---\ntags: [Go, C++] # comment\n---\n',
+    tags: { data: [{ name: 'C++' }, { name: 'Go' }] }
+  }
+  assert.deepEqual(orderPostTags(inlineCommentPost).map(t => t.name), ['Go', 'C++'])
 })
 
 test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 隐式标识', () => {
@@ -141,6 +166,12 @@ test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 �
   assert.ok(noticeHtml.includes('ai-level-a2'))
   assert.ok(noticeHtml.includes('讨论整理成文'))
   assert.ok(noticeHtml.includes('href="/policy/ai/"'))
+
+  // show_levels 支持大小写不敏感匹配。
+  const lowerTheme = structuredClone(theme)
+  lowerTheme.ai_notice.show_levels = ['a2']
+  const lowerNoticeHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/ai-notice.pug'), { ...commonLocals, theme: lowerTheme, page: postA2 })
+  assert.ok(lowerNoticeHtml.includes('id="post-ai-notice"'))
 })
 
 test('全部语言文件的 i18n 键集合严格一致', () => {

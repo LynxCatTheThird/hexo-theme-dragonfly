@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { escapeHtml } from './shared/html.js'
+import { escapeHtml, safeUrl } from './shared/html.js'
 
 (() => {
   const sortDataByDate = data => data.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -27,8 +27,10 @@ import { escapeHtml } from './shared/html.js'
       hour12: false
     })
     return date => {
-      const fullDate = String(date).length === 10 ? `${date} 00:00:00` : date
-      const [day, month, year, hour, minute, second] = formatter.format(new Date(fullDate)).match(/\d+/g)
+      const fullDate = String(date ?? '').length === 10 ? `${date} 00:00:00` : date
+      const parsed = new Date(fullDate)
+      if (Number.isNaN(parsed.getTime())) return String(date ?? '')
+      const [day, month, year, hour, minute, second] = formatter.format(parsed).match(/\d+/g)
       return `${year}-${month}-${day} ${hour}:${minute}:${second}`
     }
   }
@@ -66,8 +68,9 @@ import { escapeHtml } from './shared/html.js'
       const ele = btn.closest('.container')?.nextElementSibling
       if (!ele) return
       const { shuoshuoComment } = window
+      const shouldOpen = ele.classList.contains('no-comment')
       runDestroy(shuoshuoComment)
-      if (ele.classList.contains('no-comment')) {
+      if (shouldOpen) {
         ele.classList.remove('no-comment')
         ele.innerHTML = commentDiv
         const key = `${location.pathname.replace(/\/$/, '')}?key=${ele.getAttribute('data-key')}`
@@ -110,19 +113,21 @@ import { escapeHtml } from './shared/html.js'
       const content = dataSlice.map(item => {
         const formattedDate = formatToTimeZone(item.date)
         const tags = item.tags?.map(tag => `<span class="shuoshuo-tag">${escapeHtml(tag)}</span>`).join('') || ''
+        const commentLabel = escapeHtml(config.commentLabel || 'Comment')
         const commentButton = item.key && config.commentsEnabled
-          ? '<button type="button" class="shuoshuo-comment-btn" aria-label="评论"><i class="fa-solid fa-comments"></i></button>'
+          ? `<button type="button" class="shuoshuo-comment-btn" aria-label="${commentLabel}"><i class="fa-solid fa-comments"></i></button>`
           : ''
         const commentContainer = item.key
           ? `<div class="shuoshuo-comment no-comment" data-key="${escapeHtml(item.key)}"></div>`
           : ''
+        const avatarSrc = escapeHtml(safeUrl(item.avatar || config.avatar, ''))
 
         return `
           <div class="shuoshuo-item">
             <div class="container">
               <div class="shuoshuo-item-header">
                 <div class="shuoshuo-avatar">
-                  <img class="no-lightbox" src="${escapeHtml(item.avatar || config.avatar)}">
+                  <img class="no-lightbox" src="${avatarSrc}">
                 </div>
                 <div class="shuoshuo-info">
                   <div class="shuoshuo-author">${escapeHtml(item.author || config.author)}</div>
@@ -262,6 +267,7 @@ import { escapeHtml } from './shared/html.js'
   }
 
   const cleanup = () => {
+    runDestroy(window.shuoshuoComment)
     const article = document.getElementById('article-container')
     const nav = article?.nextElementSibling
     if (nav?.classList.contains('shuoshuo-navigation')) nav.remove()

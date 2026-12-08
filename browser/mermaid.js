@@ -353,7 +353,6 @@
     if (!$mermaid.length) return
 
     const runMermaidFn = () => { if (!pageSignal.aborted) runMermaid($mermaid, config, pageSignal) }
-    dragonfly.addPageFn('themeChange', runMermaidFn, 'mermaid')
     if (typeof window.mermaid?.render === 'function') {
       runMermaidFn()
     } else {
@@ -364,6 +363,7 @@
   }
 
   const refresh = () => {
+    dragonfly.addPageFn('themeChange', init, 'mermaid')
     dragonfly.addPageFn('encrypt', init, 'mermaid')
     init()
   }
@@ -374,6 +374,7 @@
 
   dragonfly.addAppEventListener(document, 'theme:page-leave', cleanup)
   dragonfly.addAppEventListener(document, 'theme:page-load', refresh)
+  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', refresh)
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', refresh, { once: true })
   else refresh()
 })()
