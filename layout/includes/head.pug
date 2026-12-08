@@ -56,7 +56,8 @@ noscript
   link(rel='stylesheet' href=url_for(theme.asset.fontawesome))
 
 if needs_katex_css(page)
-  link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.katex))
+  //- 按页动态加载的样式禁止带 data-swup-theme，否则 SwupHeadPlugin 会在切页时忽略注入。
+  link(rel='stylesheet' href=url_for(theme.asset.katex))
 
 if theme.lightbox === 'fancybox'
   link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fancybox_css) media="print" onload="this.media='all'")

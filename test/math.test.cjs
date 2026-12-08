@@ -136,3 +136,10 @@ test('needsKatexCss 按页面内容与摘要按需判断是否加载 KaTeX 样�
   assert.equal(needsKatexCss(rendered, math), true)
   assert.equal(needsKatexCss({ math: false, _hasKatex: true }, math), false)
 })
+
+test('head.pug 中的按需 KaTeX 样式表不带 data-swup-theme，以免 Swup 切页时跳过注入', () => {
+  const headSrc = fs.readFileSync(path.resolve(__dirname, '../layout/includes/head.pug'), 'utf8')
+  const match = headSrc.match(/if needs_katex_css\(page\)[\s\S]*?(link\([^\r\n]*theme\.asset\.katex[^\r\n]*\))/)
+  assert.ok(match)
+  assert.ok(!match[1].includes('data-swup-theme'))
+})
