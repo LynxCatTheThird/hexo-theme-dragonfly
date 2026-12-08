@@ -25,10 +25,11 @@ document.addEventListener('DOMContentLoaded', () => {
     $nav.classList.toggle('hide-menu', hideMenuIndex)
   }
 
-  // 初始化页头。
+  // 初始化页头：先加 .show 再测宽度，避免触发 opacity 0 -> 1 的过渡闪烁。
   const initAdjust = () => {
+    $nav = document.getElementById('nav')
+    $nav?.classList.add('show')
     adjustMenu(true)
-    $nav.classList.add('show')
   }
 
   // 移动端侧栏菜单。
@@ -59,7 +60,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  const scrollFn = () => {
+  const scrollFn = (isSwup = false) => {
     const $rightside = document.getElementById('rightside')
     let initTop = window.scrollY || document.documentElement.scrollTop
     const $header = document.getElementById('page-header')
@@ -110,7 +111,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const scrollTask = dragonfly.rafThrottle(() => syncScrollUI(false))
     measureDocHeight()
-    syncScrollUI(true)
+    if (isSwup) {
+      // Swup 在 content:replace 后才重置或恢复滚动条位置，等 page:view 再同步页头与工具栏状态。
+      dragonfly.addPageEventListener(document, 'theme:page-load', () => {
+        initTop = window.scrollY || document.documentElement.scrollTop
+        measureDocHeight()
+        syncScrollUI(true)
+      }, { once: true })
+    } else {
+      syncScrollUI(true)
+    }
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(measureDocHeight)
       observer.observe(document.body)
@@ -334,7 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return ready
   }
 
-  const refreshFn = () => {
+  const refreshFn = (isSwup = false) => {
     initAdjust()
     goUpElement = document.getElementById('go-up')
     scrollPercentElement = goUpElement?.querySelector('.scroll-percent')
@@ -352,7 +362,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     GLOBAL_CONFIG_SITE.pageType === 'home' && scrollDownInIndex()
-    scrollFn()
+    scrollFn(isSwup)
 
     let articleReady
     if (GLOBAL_CONFIG_SITE.pageType !== 'shuoshuo') {
@@ -364,9 +374,9 @@ document.addEventListener('DOMContentLoaded', () => {
     return articleReady
   }
 
-  dragonfly.addGlobalFn('pageLoad', refreshFn, 'refreshFn')
+  dragonfly.addGlobalFn('pageLoad', () => refreshFn(true), 'refreshFn')
   dragonfly.addAppEventListener(document, 'theme:page-load', loadOptionalModules)
-  refreshFn()
+  refreshFn(false)
   unRefreshFn()
   loadOptionalModules()
 
