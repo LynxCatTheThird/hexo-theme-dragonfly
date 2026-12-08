@@ -4,13 +4,53 @@
 
 if use
   -
-    let { limit:newestCommentsLimit } = theme.aside.card_newest_comments
+    let { limit: newestCommentsLimit, storage, avatar } = theme.aside.card_newest_comments
     if (newestCommentsLimit > 10 || newestCommentsLimit < 1) newestCommentsLimit = 6
+    const provider = use[0]
+    let providerConfig = null
+    if (provider === 'Waline') {
+      providerConfig = {
+        type: 'waline',
+        serverURL: theme.waline.serverURL ? theme.waline.serverURL.replace(/\/$/, '') : ''
+      }
+    } else if (provider === 'Twikoo') {
+      providerConfig = {
+        type: 'twikoo',
+        envId: theme.twikoo.envId || '',
+        region: theme.twikoo.region || '',
+        scriptSrc: url_for(theme.asset.twikoo)
+      }
+    } else if (provider === 'Artalk') {
+      const opt = theme.artalk.option
+      providerConfig = {
+        type: 'artalk',
+        server: theme.artalk.server || '',
+        site: theme.artalk.site || '',
+        avatarCdn: (opt && opt.gravatar && opt.gravatar.mirror) || '',
+        avatarDefault: (opt && opt.gravatar && (opt.gravatar.params || opt.gravatar.default)) || ''
+      }
+    }
 
-  case use[0]
-    when 'Waline'
-      include ./waline.pug
-    when 'Twikoo'
-      include ./twikoo-comment.pug
-    when 'Artalk'
-      include ./artalk.pug
+  if providerConfig
+    -
+      const newestConfig = {
+        provider: providerConfig,
+        limit: newestCommentsLimit,
+        storage,
+        avatar: Boolean(avatar),
+        lazyloadPlugin: Boolean(theme.lazyload.enable && !theme.lazyload.native),
+        lazyloadNative: Boolean(theme.lazyload.enable && theme.lazyload.native),
+        labels: {
+          image: _p('aside.card_newest_comments.image'),
+          code: _p('aside.card_newest_comments.code'),
+          link: _p('aside.card_newest_comments.link'),
+          zero: _p('aside.card_newest_comments.zero'),
+          error: _p('aside.card_newest_comments.error')
+        }
+      }
+    script(
+      type="application/json"
+      data-dragonfly-module="newest_comments"
+      data-src=url_for(theme.asset.newest_comments)
+      data-newest-comments-config=JSON.stringify(newestConfig)
+    )

@@ -359,3 +359,31 @@ test('inject_head_js 保留 darkmode.start 为 0 并避免未定义颜色', () =
   assert.ok(output.includes('0 < 18'))
   assert.ok(!output.includes("'undefined'"))
 })
+
+test('mermaid、chartjs 与 newest-comments 模板输出按需 ESM 挂载配置而非内联脚本', () => {
+  const pug = require('pug')
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  theme.asset = {
+    mermaid_runtime: '/js/mermaid.js', mermaid: '/mermaid.min.js',
+    chartjs_runtime: '/js/chartjs.js', chartjs: '/chart.umd.js',
+    newest_comments: '/js/newest-comments.js', twikoo: '/twikoo.js'
+  }
+  theme.comments.use = ['Artalk']
+  theme.artalk = { server: 'https://atk.test', site: 'Blog', option: { gravatar: { mirror: 'https://cravatar.cn/avatar/', params: 'mp' } } }
+
+  const mermaidHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/math/mermaid.pug'), { theme, url_for: v => v })
+  assert.ok(mermaidHtml.includes('data-dragonfly-module="mermaid_runtime"'))
+  assert.ok(mermaidHtml.includes('data-mermaid-src="/mermaid.min.js"'))
+  assert.ok(!mermaidHtml.includes('attachMermaidViewerButton'))
+
+  const chartjsHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/math/chartjs.pug'), { theme, url_for: v => v })
+  assert.ok(chartjsHtml.includes('data-dragonfly-module="chartjs_runtime"'))
+  assert.ok(chartjsHtml.includes('data-chartjs-src="/chart.umd.js"'))
+  assert.ok(!chartjsHtml.includes('applyThemeDefaultsConfig'))
+
+  const newestHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/newest-comments/index.pug'), { theme, url_for: v => v, _p: k => k })
+  assert.ok(newestHtml.includes('data-dragonfly-module="newest_comments"'))
+  const cfg = JSON.parse(newestHtml.match(/data-newest-comments-config="([^"]+)"/)[1].replace(/&quot;/g, '"'))
+  assert.equal(cfg.provider.type, 'artalk')
+  assert.equal(cfg.provider.avatarCdn, 'https://cravatar.cn/avatar/')
+})
