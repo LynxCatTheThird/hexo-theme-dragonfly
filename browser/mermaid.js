@@ -78,7 +78,7 @@
       wrap.appendChild(btn)
     }
 
-    btn.innerHTML = '<i class="fa fa-search fa-fw" aria-hidden="true"></i>'
+    btn.innerHTML = '<i class="fas fa-search fa-fw" aria-hidden="true"></i>'
 
     if (!btn.__mermaidViewerBound) {
       btn.addEventListener('click', e => {

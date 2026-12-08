@@ -51,7 +51,9 @@ if (theme.pwa && theme.pwa.enable)
 
 //- 主题样式。
 link(data-swup-theme rel='stylesheet', href=url_for(theme.asset.main_css))
-link(data-swup-theme rel='stylesheet', href=url_for(theme.asset.fontawesome))
+link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
+noscript
+  link(rel='stylesheet' href=url_for(theme.asset.fontawesome))
 
 if needs_katex_css(page)
   link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.katex))

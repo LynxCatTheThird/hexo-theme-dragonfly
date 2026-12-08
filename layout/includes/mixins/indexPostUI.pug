@@ -29,7 +29,7 @@ mixin indexPostUI()
               if theme.post_meta.page.date_type
                 span.post-meta-date
                   if theme.post_meta.page.date_type === 'both'
-                    i.far.fa-calendar-alt
+                    i.fas.fa-calendar-alt
                     span.article-meta-label=_p('post.created')
                     time.post-meta-date-created(datetime=date_xml(article.date) title=_p('post.created') + ' ' + full_date(article.date))= date(article.date, config.date_format)
                     span.article-meta-separator |
@@ -39,7 +39,7 @@ mixin indexPostUI()
                   else
                     - const isUpdatedType = theme.post_meta.page.date_type === 'updated'
                     - const dateType = isUpdatedType ? 'updated' : 'date'
-                    - const dateIcon = isUpdatedType ? 'fas fa-history' : 'far fa-calendar-alt'
+                    - const dateIcon = isUpdatedType ? 'fas fa-history' : 'fas fa-calendar-alt'
                     - const dateTitle = isUpdatedType ? _p('post.updated') : _p('post.created')
                     i(class=dateIcon)
                     span.article-meta-label= dateTitle
