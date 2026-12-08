@@ -82,7 +82,7 @@ hexo.extend.helper.register('related_posts', function (currentPost) {
       result += `<div class="cover" style="background: ${cover}"></div>`
     }
     if (dateType === 'created') {
-      result += `<div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> ${date(created, hexoConfig.date_format)}</div>`
+      result += `<div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-calendar-alt fa-fw"></i> ${date(created, hexoConfig.date_format)}</div>`
     } else {
       result += `<div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="fas fa-history fa-fw"></i> ${date(updated, hexoConfig.date_format)}</div>`
     }

@@ -17,9 +17,12 @@ hexo.extend.filter.register('stylus:renderer', style => {
     prismjsEnable = syntaxHighlighter === 'prismjs'
   }
 
+  const rawLang = Array.isArray(hexo.config.language) ? hexo.config.language[0] : hexo.config.language
+  const language = String(rawLang || '').toLowerCase()
+
   style.define('$highlight_enable', highlightEnable)
     .define('$highlight_line_number', highlightLineNumber)
     .define('$prismjs_enable', prismjsEnable)
     .define('$prismjs_line_number', prismjsLineNumber)
-    .define('$language', hexo.config.language)
+    .define('$language', language)
 })
