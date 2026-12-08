@@ -387,3 +387,49 @@ test('mermaid、chartjs 与 newest-comments 模板输出按需 ESM 挂载配置�
   assert.equal(cfg.provider.type, 'artalk')
   assert.equal(cfg.provider.avatarCdn, 'https://cravatar.cn/avatar/')
 })
+
+test('preconnect 滤波器将预连接插在 viewport 之后并排在样式表前', () => {
+  let filterFn
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  theme.asset = { main_css: '/css/index.css', fontawesome: 'https://cdn.test/fa.css' }
+  load('scripts/filters/preconnect.js', {
+    config: { url: 'https://blog.test' },
+    theme: { config: theme },
+    extend: { filter: { register: (_, fn) => { filterFn = fn } } }
+  })
+  const input = '<html><head><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="https://cdn.test/fa.css"></head></html>'
+  const out = filterFn(input)
+  const preIdx = out.indexOf('<link rel="preconnect" href="https://cdn.test" crossorigin>')
+  const vpIdx = out.indexOf('<meta name="viewport"')
+  const cssIdx = out.indexOf('<link rel="stylesheet" href="https://cdn.test/fa.css">')
+  assert.ok(preIdx > vpIdx && preIdx < cssIdx)
+})
+
+test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncThemeColor 与 setTheme 同步', () => {
+  let helper
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  theme.darkmode = { enable: true, button: true, autoChangeMode: 0 }
+  theme.theme_color = { enable: true, meta_theme_color_light: '#ffffff', meta_theme_color_dark: '#0d0d0d' }
+  load('scripts/helpers/inject_head_js.js', {
+    theme: { config: theme },
+    extend: { helper: { register: (_, fn) => { helper = fn } } }
+  })
+  let meta = { attrs: { content: '#ffffff' }, setAttribute (k, v) { this.attrs[k] = v } }
+  const context = {
+    addEventListener () {}, AbortController, AbortSignal, console,
+    navigator: { userAgent: 'Linux' },
+    localStorage: { getItem: key => key === 'theme' ? JSON.stringify({ value: 'dark' }) : null, setItem () {}, removeItem () {} },
+    document: {
+      documentElement: { dataset: {} },
+      querySelector: selector => selector === 'meta[name="theme-color"]' ? meta : null
+    }
+  }
+  context.window = context
+  vm.runInNewContext(helper.call({ theme }).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''), context)
+  assert.equal(meta.attrs.content, '#0d0d0d')
+  meta = { attrs: { content: '#ffffff' }, setAttribute (k, v) { this.attrs[k] = v } }
+  context.dragonfly.syncThemeColor()
+  assert.equal(meta.attrs.content, '#0d0d0d')
+  context.dragonfly.activateLightMode()
+  assert.equal(meta.attrs.content, '#ffffff')
+})

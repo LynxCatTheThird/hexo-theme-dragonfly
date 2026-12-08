@@ -58,6 +58,7 @@ const renderMath = async (data, math) => {
   const matches = [...data.content.matchAll(pattern)]
   if (!matches.length) return data
   const engine = engineFor(data, math)
+  if (engine === 'katex') data._hasKatex = true
   const sources = matches.map(match => ({ source: decodeURIComponent(match[2]), display: match[1] === '1' }))
   let render, rendered
   if (engine === 'katex') {
@@ -81,4 +82,17 @@ const renderMath = async (data, math) => {
   return data
 }
 
-module.exports = { engineFor, renderMath }
+const katexClassPattern = /class=["'][^"']*\bkatex\b/
+
+const needsKatexCss = (page, math) => {
+  if (engineFor(page, math) !== 'katex') return false
+  if (page.math === 'katex' || page.katex === true || page._hasKatex === true || page.encrypt === true) return true
+  if (typeof page.content === 'string' && katexClassPattern.test(page.content)) return true
+  if (page.posts) {
+    const posts = typeof page.posts.toArray === 'function' ? page.posts.toArray() : Array.from(page.posts)
+    if (posts.some(post => typeof post?.excerpt === 'string' && katexClassPattern.test(post.excerpt))) return true
+  }
+  return false
+}
+
+module.exports = { engineFor, renderMath, needsKatexCss }

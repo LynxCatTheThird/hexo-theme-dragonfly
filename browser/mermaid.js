@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 (() => {
+  let mermaidRenderSeq = 0
   const parseViewBox = viewBox => {
     if (!viewBox) return null
     const parts = viewBox.trim().split(/[\s,]+/).map(Number)
@@ -124,7 +125,7 @@
     let rectDirty = false
     const markRectDirty = () => { rectDirty = true }
     window.addEventListener('resize', markRectDirty, { signal: ac.signal })
-    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true })
+    window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true, passive: true })
     const getRect = () => {
       if (rectDirty) {
         cachedRect = svg.getBoundingClientRect()
@@ -304,7 +305,7 @@
       if (!blockConfig.theme) blockConfig.theme = theme
 
       const mermaidDefinition = `%%{init: ${JSON.stringify(blockConfig)}}%%\n${mermaidSrc.textContent}`
-      const mermaidID = `mermaid-${index}`
+      const mermaidID = `mermaid-${++mermaidRenderSeq}`
 
       const renderMermaid = svg => {
         if (pageSignal.aborted || !item.isConnected || item.__mermaidRenderId !== renderId) return

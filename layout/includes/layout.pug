@@ -26,17 +26,21 @@ html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside
             const webBgDiv = document.getElementById('web_bg')
 
             const setRandomBg = () => {
+              if (!webBgDiv) return
               webBgDiv.style = arr[Math.floor(Math.random() * arr.length)]
               requestAnimationFrame(() => webBgDiv.classList.add('bg-animation'))
             }
 
-            document.addEventListener('theme:page-leave', () => {
+            const clearRandomBg = () => {
+              if (!webBgDiv) return
               webBgDiv.style = ''
               webBgDiv.classList.remove('bg-animation')
-            })
+            }
 
-            document.addEventListener('theme:page-load', setRandomBg)
-            document.addEventListener('DOMContentLoaded', setRandomBg)
+            const signal = window.dragonfly?.appSignal
+            document.addEventListener('theme:page-leave', clearRandomBg, signal ? { signal } : undefined)
+            document.addEventListener('theme:page-load', setRandomBg, signal ? { signal } : undefined)
+            document.addEventListener('DOMContentLoaded', setRandomBg, { once: true, ...(signal ? { signal } : {}) })
           })()
 
     !=partial('includes/sidebar', {}, {cache: true})

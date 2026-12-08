@@ -199,7 +199,7 @@ const scrollFnToDo = ($article, mountSignal) => {
 
   if (!($article && (isToc || isAnchor))) return
 
-  let $tocLink, $cardToc, autoScrollToc, $tocPercentage, isExpand
+  let $tocLink, $cardToc, autoScrollToc, $tocPercentage, isExpand, tocLinkMap
 
   if (isToc) {
     const $cardTocLayout = document.getElementById('card-toc')
@@ -208,6 +208,11 @@ const scrollFnToDo = ($article, mountSignal) => {
     $tocLink = $cardToc.querySelectorAll('.toc-link')
     $tocPercentage = $cardTocLayout.querySelector('.toc-percentage')
     isExpand = $cardToc.classList.contains('is-expand')
+    tocLinkMap = new Map()
+    $tocLink.forEach(link => {
+      const href = link.getAttribute('href')
+      if (href) tocLinkMap.set(safeDecodeURI(href).replace(/^#/, ''), link)
+    })
 
     const tocItemClickFn = e => {
       const target = e.target.closest('.toc-link')
@@ -262,18 +267,13 @@ const scrollFnToDo = ($article, mountSignal) => {
       return
     }
 
-    const decodedCurrentId = safeDecodeURI(currentId)
-    const targetLink = Array.from($tocLink).find(link => {
-      const href = link.getAttribute('href')
-      if (!href) return false
-      return safeDecodeURI(href).replace(/^#/, '') === decodedCurrentId
-    })
+    const targetLink = tocLinkMap.get(safeDecodeURI(currentId))
 
     if (!targetLink) return
 
     targetLink.classList.add('active')
     activeTocItem = targetLink
-    setTimeout(() => autoScrollToc(targetLink), 0)
+    setTimeout(() => { if (!mountSignal.aborted && targetLink.isConnected) autoScrollToc(targetLink) }, 0)
 
     if (!isExpand) {
       let parent = targetLink.parentNode
@@ -303,6 +303,15 @@ const scrollFnToDo = ($article, mountSignal) => {
 
   $articleList.forEach(ele => observer.observe(ele))
 
+  let bottomThreshold = document.documentElement.scrollHeight - 10
+  const updateBottomThreshold = () => { bottomThreshold = document.documentElement.scrollHeight - 10 }
+  if (typeof ResizeObserver === 'function') {
+    const articleResizeObserver = new ResizeObserver(updateBottomThreshold)
+    articleResizeObserver.observe($article)
+    mountSignal.addEventListener('abort', () => articleResizeObserver.disconnect(), { once: true })
+  }
+  dragonfly.addPageEventListener(window, 'resize', updateBottomThreshold, { passive: true, signal: mountSignal })
+
   const scrollHandler = dragonfly.rafThrottle(() => {
     const currentTop = window.scrollY || document.documentElement.scrollTop
 
@@ -312,7 +321,7 @@ const scrollFnToDo = ($article, mountSignal) => {
 
     if (currentTop === 0) {
       updateTocUI('')
-    } else if (currentTop + window.innerHeight >= document.documentElement.scrollHeight - 10) {
+    } else if (currentTop + window.innerHeight >= bottomThreshold) {
       const lastHeader = $articleList[$articleList.length - 1]
       updateTocUI(lastHeader.id)
     }
@@ -322,7 +331,7 @@ const scrollFnToDo = ($article, mountSignal) => {
 
   const disconnectObserver = () => observer.disconnect()
   mountSignal.addEventListener('abort', disconnectObserver, { once: true })
-  dragonfly.addGlobalFn('pageCleanup', disconnectObserver)
+  dragonfly.addPageFn('pageCleanup', disconnectObserver, 'articleToc')
 }
 
 const addTableWrap = $article => {

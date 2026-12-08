@@ -11,20 +11,17 @@ document.addEventListener('DOMContentLoaded', () => {
   let scrollPercentElement = null
 
   const adjustMenu = init => {
-    let hideMenuIndex = false
-
     if (init) {
-      const blogInfoWidth = Array.from(document.querySelector('#blog-info > a').children).reduce((w, i) => w + i.offsetWidth, 0)
-      const menusWidth = Array.from(document.getElementById('menus').children).reduce((w, i) => w + i.offsetWidth, 0)
+      const blogInfo = document.querySelector('#blog-info > a')
+      const menus = document.getElementById('menus')
+      const blogInfoWidth = blogInfo ? Array.from(blogInfo.children).reduce((w, i) => w + i.offsetWidth, 0) : 0
+      const menusWidth = menus ? Array.from(menus.children).reduce((w, i) => w + i.offsetWidth, 0) : 0
       headerContentWidth = blogInfoWidth + menusWidth
       $nav = document.getElementById('nav')
     }
-
-    hideMenuIndex = window.innerWidth <= 768 || headerContentWidth > $nav.offsetWidth - 120
-
-    requestAnimationFrame(() => {
-      $nav.classList.toggle('hide-menu', hideMenuIndex)
-    })
+    if (!$nav) return
+    const hideMenuIndex = window.innerWidth <= 768 || headerContentWidth > $nav.offsetWidth - 120
+    $nav.classList.toggle('hide-menu', hideMenuIndex)
   }
 
   // 初始化页头。
@@ -63,61 +60,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const scrollFn = () => {
     const $rightside = document.getElementById('rightside')
-    let initTop = 0
+    let initTop = window.scrollY || document.documentElement.scrollTop
     const $header = document.getElementById('page-header')
     const isShowPercent = GLOBAL_CONFIG.percent.rightside
+    let isShortDoc = false
 
-    // 检查文档高度是否小于视窗高度
-    const checkDocumentHeight = () => {
-      if (document.body.scrollHeight <= window.innerHeight + 56) {
-        $rightside.classList.add('rightside-show')
-        return true
+    // 仅在文档尺寸变化时重测高度，避免滚动帧反复触发重排。
+    const measureDocHeight = () => {
+      isShortDoc = document.body.scrollHeight <= window.innerHeight + 56
+      if (isShortDoc) {
+        $rightside?.classList.add('rightside-show')
+        $header?.classList.remove('nav-fixed', 'nav-visible')
       }
-      return false
-    }
-
-    // 判断滚动方向。
-    const scrollDirection = currentTop => {
-      const result = currentTop > initTop // true 向下，false 向上。
-      initTop = currentTop
-      return result
     }
 
     let flag = ''
-    const scrollTask = dragonfly.rafThrottle(() => {
-      if (checkDocumentHeight()) return
+    const syncScrollUI = isInitial => {
+      if (isShortDoc) return
 
       const currentTop = window.scrollY || document.documentElement.scrollTop
-      const isDown = scrollDirection(currentTop)
+      const isDown = isInitial ? false : currentTop > initTop
+      initTop = currentTop
       if (currentTop > 56) {
         if (flag === '') {
-          $header.classList.add('nav-fixed')
-          $rightside.classList.add('rightside-show')
+          $header?.classList.add('nav-fixed')
+          $rightside?.classList.add('rightside-show')
         }
 
         if (isDown) {
           if (flag !== 'down') {
-            $header.classList.remove('nav-visible')
+            $header?.classList.remove('nav-visible')
             flag = 'down'
           }
-        } else {
-          if (flag !== 'up') {
-            $header.classList.add('nav-visible')
-            flag = 'up'
-          }
+        } else if (flag !== 'up') {
+          $header?.classList.add('nav-visible')
+          flag = 'up'
         }
       } else {
         flag = ''
         if (currentTop === 0) {
-          $header.classList.remove('nav-fixed', 'nav-visible')
+          $header?.classList.remove('nav-fixed', 'nav-visible')
         }
-        $rightside.classList.remove('rightside-show')
+        $rightside?.classList.remove('rightside-show')
       }
 
       isShowPercent && rightsideScrollPercent(currentTop)
-    })
+    }
 
-    checkDocumentHeight()
+    const scrollTask = dragonfly.rafThrottle(() => syncScrollUI(false))
+    measureDocHeight()
+    syncScrollUI(true)
+    if (typeof ResizeObserver === 'function') {
+      const observer = new ResizeObserver(measureDocHeight)
+      observer.observe(document.body)
+      dragonfly.pageSignal.addEventListener('abort', () => observer.disconnect(), { once: true })
+    }
+    dragonfly.addPageEventListener(window, 'resize', measureDocHeight, { passive: true })
     dragonfly.addPageEventListener(window, 'scroll', scrollTask, { passive: true })
   }
 
@@ -186,6 +184,11 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     'mobile-toc-button': (p, item) => { // 显示移动端目录。
       const tocEle = document.getElementById('card-toc')
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        tocEle.style.cssText = ''
+        tocEle.classList.toggle('open')
+        return
+      }
       tocEle.style.transition = 'transform 0.3s ease-in-out'
 
       const tocEleHeight = tocEle.clientHeight
@@ -293,11 +296,17 @@ document.addEventListener('DOMContentLoaded', () => {
     newest_comments: () => Boolean(document.querySelector('#card-newest-comments .aside-list'))
   }
 
+  const loadedModules = new Set()
   const loadOptionalModules = () => {
     document.querySelectorAll('script[data-dragonfly-module]').forEach(script => {
-      const check = optionalModuleMatches[script.dataset.dragonflyModule]
-      if (check && !check()) return
-      import(script.dataset.src).catch(error => console.error('[module]', error))
+      const name = script.dataset.dragonflyModule
+      const check = optionalModuleMatches[name]
+      if (loadedModules.has(name) || (check && !check())) return
+      loadedModules.add(name)
+      import(script.dataset.src).catch(error => {
+        loadedModules.delete(name)
+        console.error('[module]', error)
+      })
     })
   }
 
@@ -308,7 +317,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const article = document.getElementById('article-container')
     if (!article || article.querySelector('.hbe-container')) return
     window.lazyLoadInstance?.update()
-    loadOptionalModules()
     const signal = dragonfly.pageSignal
     let ready
     if (force || !mountedArticles.has(article)) {
@@ -352,11 +360,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     openMobileMenu()
-    loadOptionalModules()
     return articleReady
   }
 
   dragonfly.addGlobalFn('pageLoad', refreshFn, 'refreshFn')
+  dragonfly.addAppEventListener(document, 'theme:page-load', loadOptionalModules)
   refreshFn()
   unRefreshFn()
   loadOptionalModules()
@@ -364,11 +372,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // 处理 hexo-blog-encrypt 事件
   dragonfly.addAppEventListener(window, 'hexo-blog-decrypt', e => {
     forPostFn()
+    loadOptionalModules()
     const encryptFn = window.globalFn && window.globalFn.encrypt ? window.globalFn.encrypt : {}
     Object.values(encryptFn).forEach(fn => {
       fn()
     })
   })
 
-  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', () => forPostFn(true))
+  dragonfly.addAppEventListener(document, 'shuoshuo:rendered', () => {
+    forPostFn(true)
+    loadOptionalModules()
+  })
 })

@@ -17,8 +17,10 @@ import { createPageScriptsPlugin } from './page-scripts.js'
   const init = async () => {
     let preloadPlugin
     try {
-      await dragonfly.getScript(settings.assets.swup)
-      const pending = ['head', 'a11y', 'scripts'].map(key => dragonfly.getScript(settings.assets[key]))
+      const pending = [
+        dragonfly.getScript(settings.assets.swup),
+        ...['head', 'a11y', 'scripts'].map(key => dragonfly.getScript(settings.assets[key]))
+      ]
       if (settings.preload && settings.cache) {
         pending.push(dragonfly.getScript(settings.assets.preload)
           .then(() => { preloadPlugin = new SwupPreloadPlugin({ throttle: 2, preloadVisibleLinks: false }) })
@@ -64,11 +66,14 @@ import { createPageScriptsPlugin } from './page-scripts.js'
       dragonfly.resetPageScope()
       document.body.classList.remove('read-mode')
     })
+    swup.hooks.on('head:update', () => dragonfly.syncThemeColor?.())
     swup.hooks.on('content:replace', visit => {
+      dragonfly.syncThemeColor?.()
       if (visit.done) return
       return run('pageLoad', false, visit)
     })
     swup.hooks.on('page:view', () => {
+      dragonfly.syncThemeColor?.()
       emit('theme:page-load')
       // hexo-blog-encrypt 在页面替换完成后通过此事件重新挂载。
       emit('swup:contentReplaced')
