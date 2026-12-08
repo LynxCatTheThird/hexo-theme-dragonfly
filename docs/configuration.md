@@ -318,7 +318,7 @@ CDN:
 
 `CDN.internal_custom_format` 为内部资源单独设置模板。内部 JS 的 `${file}` 形如 `dist/source/js/build/production/main-….js`；上传时保留资源包的目录层级。`${version}` 对内部 JS 是源码摘要，不等同于 npm 版本号。`version` 开关控制内置 provider 的版本标记，自定义模板按自身内容展开。
 
-子路径部署要同时设置站点 `url` 与 `root`，例如 `https://example.com/blog` 与 `/blog/`。导航排除路径、手写脚本地址和自定义注入资源都要按实际部署路径填写。外部包 `butterfly-extsrc` 保留其真实名称。
+子路径部署要同时设置站点 `url` 与 `root`，例如 `https://example.com/blog` 与 `/blog/`。导航排除路径、手写脚本地址和自定义注入资源都要按实际部署路径填写。
 
 ## 扩展与常见排查
 

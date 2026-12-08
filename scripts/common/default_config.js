@@ -555,48 +555,6 @@ module.exports = {
     source: 1,
     pace_css_url: null
   },
-  activate_power_mode: {
-    enable: false,
-    colorful: true,
-    shake: true,
-    mobile: false
-  },
-  canvas_ribbon: {
-    enable: false,
-    size: 150,
-    alpha: 0.6,
-    zIndex: -1,
-    click_to_change: false,
-    mobile: false
-  },
-  canvas_fluttering_ribbon: {
-    enable: false,
-    mobile: false
-  },
-  canvas_nest: {
-    enable: false,
-    color: '0,0,255',
-    opacity: 0.7,
-    zIndex: -1,
-    count: 99,
-    mobile: false
-  },
-  fireworks: {
-    enable: false,
-    zIndex: 9999,
-    mobile: false
-  },
-  click_heart: {
-    enable: false,
-    mobile: false
-  },
-  clickShowText: {
-    enable: false,
-    text: null,
-    fontSize: '15px',
-    random: false,
-    mobile: false
-  },
   inject: {
     head: null,
     bottom: null

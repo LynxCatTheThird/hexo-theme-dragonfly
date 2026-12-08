@@ -73,33 +73,7 @@ test('invalid providers, URLs, placeholders and overrides fail with the configur
   ]) assert.throws(() => resolveAssets(config, thirdParty), message)
 })
 
-const loadPluginsYaml = content => {
-  try {
-    return require('js-yaml').load(content)
-  } catch {
-    // 站点以 --omit=dev 安装主题时没有 js-yaml，这里用两层缩进解析 plugins.yml 的简单键值。
-    const result = {}
-    let current = null
-    for (const rawLine of content.split(/\r?\n/)) {
-      const line = rawLine.replace(/\s+#.*$/, '')
-      if (!line.trim() || line.trim().startsWith('#')) continue
-      const top = line.match(/^([A-Za-z0-9_]+):\s*$/)
-      if (top) {
-        current = {}
-        result[top[1]] = current
-        continue
-      }
-      const child = line.match(/^\s+([A-Za-z0-9_]+):\s*(.+?)\s*$/)
-      if (child && current) {
-        let value = child[2].replace(/^['"]|['"]$/g, '')
-        if (value === 'false') value = false
-        else if (value === 'true') value = true
-        current[child[1]] = value
-      }
-    }
-    return result
-  }
-}
+const { loadPluginsYaml, checkOrSync } = require('../tools/sync-vendors.cjs')
 
 test('cdnjs metadata preserves package aliases and explicitly falls back for unsupported packages', () => {
   const fs = require('node:fs')
@@ -131,4 +105,9 @@ test('预连接跟随注入资源和导航配置，保留手动提示并跳过�
     <a href="https://other.test/plugin.js">示例</a>`
   assert.equal(preconnect(html, ['https://nav.test/core.js', 'https://other.test/plugin.js'], 'https://blog.test'),
     '<link rel="preconnect" href="https://custom.test" crossorigin><link rel="preconnect" href="https://nav.test" crossorigin>')
+})
+
+test('plugins.yml 与 package.json 的重叠依赖版本完全同步且不含 butterfly-extsrc', () => {
+  const { mismatches } = checkOrSync({ write: false })
+  assert.deepEqual(mismatches, [])
 })
