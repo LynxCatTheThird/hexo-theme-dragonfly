@@ -123,13 +123,13 @@ hexo.extend.helper.register('inject_head_js', function () {
     ` : autoMode === 2 ? timeFallback : ''
 
     return `
-      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
       const setTheme = theme => {
         document.documentElement.dataset.theme = theme
-        metaThemeColor?.setAttribute('content', theme === 'dark' ? '${themeColorDark}' : '${themeColorLight}')
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '${themeColorDark}' : '${themeColorLight}')
       }
       const activateDarkMode = dragonfly.activateDarkMode = () => setTheme('dark')
       const activateLightMode = dragonfly.activateLightMode = () => setTheme('light')
+      dragonfly.syncThemeColor = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
       const theme = saveToLocal.get('theme')
       if (theme === undefined) { ${automatic} }
       else {
