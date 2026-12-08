@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+import { escapeHtml } from '../shared/html.js'
+
 const loading = new WeakSet()
 const indexGrids = new WeakMap()
 
@@ -36,17 +38,10 @@ const runJustifiedGallery = (container, data, config, signal) => {
   let isLayoutHidden = false
 
   // 图片节点工具。
-  const sanitizeString = str => String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-
   const createImageItem = item => {
-    const alt = item.alt ? `alt="${sanitizeString(item.alt)}"` : ''
-    const title = item.title ? `title="${sanitizeString(item.title)}"` : ''
-    const url = item.url ? sanitizeString(item.url) : ''
+    const alt = item.alt ? `alt="${escapeHtml(item.alt)}"` : ''
+    const title = item.title ? `title="${escapeHtml(item.title)}"` : ''
+    const url = item.url ? escapeHtml(item.url) : ''
     return `<div class="item">
       <img src="${url}" data-grid-maintained-target="true" ${alt} ${title} />
     </div>`

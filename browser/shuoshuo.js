@@ -1,13 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-(() => {
-  const escapeHtml = str => String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
+import { escapeHtml } from './shared/html.js'
 
+(() => {
   const sortDataByDate = data => data.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
 
   const filterDataByLimit = (data, limit) => {

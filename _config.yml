@@ -884,9 +884,6 @@ CDN:
     # pace_js:
     # pace_default_css:
 
-# 通过 Stylus 添加浏览器样式前缀。
-css_prefix: true
-
 # 页面进入动画；系统减少动态效果偏好优先。
 enter_transitions: true
 

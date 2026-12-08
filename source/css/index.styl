@@ -1,17 +1,47 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-if hexo-config('css_prefix')
-  @import 'nib'
-
 @import '_third-party/normalize.min.css'
 // 主题基础样式。
-@import 'var'
+@import '_var'
 @import '_global/*'
 @import '_highlight/highlight'
 @import '_page/*'
-@import '_layout/*'
-@import '_tags/*'
-@import '_mode/*'
+@import '_layout/aside'
+@import '_layout/footer'
+@import '_layout/head'
+@import '_layout/pagination'
+@import '_layout/post'
+@import '_layout/rightside'
+@import '_layout/sidebar'
+@import '_layout/third-party'
+if hexo-config('comments.use')
+  @import '_layout/comments'
+if hexo-config('echarts.enable')
+  @import '_layout/echarts'
+if hexo-config('preloader.enable')
+  @import '_layout/loading'
+if hexo-config('related_post.enable')
+  @import '_layout/relatedposts'
+if hexo-config('reward.enable')
+  @import '_layout/reward'
+
+@import '_tags/hexo'
+if hexo-config('tag_plugins.enable') != false
+  @import '_tags/button'
+  @import '_tags/gallery'
+  @import '_tags/hide'
+  @import '_tags/inlineImg'
+  @import '_tags/label'
+  @import '_tags/note'
+  @import '_tags/series'
+  @import '_tags/tabs'
+  @import '_tags/timeline'
+
+if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
+  @import '_mode/darkmode'
+if hexo-config('readmode')
+  @import '_mode/readmode'
 
 // 搜索。
-@import '_search/index'
+if hexo-config('search.use')
+  @import '_search/index'
