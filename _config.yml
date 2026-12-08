@@ -874,15 +874,8 @@ CDN:
     # prismjs_autoloader:
     # prismjs_lineNumber_js:
 
-    # 装饰动效与加载效果（其中前 7 项对应外部可选包 butterfly-extsrc，无核心功能依赖）
+    # 副标题打字与加载效果
     # typed:
-    # activate_power_mode:
-    # canvas_ribbon:
-    # canvas_fluttering_ribbon:
-    # canvas_nest:
-    # fireworks:
-    # click_heart:
-    # clickShowText:
     # pace_js:
     # pace_default_css:
 
@@ -898,64 +891,6 @@ preloader:
   source: 1
   # Pace 自定义样式表地址。
   pace_css_url: null
-
-# 输入时的粒子与抖动效果（依赖 butterfly-extsrc）。
-activate_power_mode:
-  enable: false
-  colorful: true
-  shake: true
-  mobile: false
-
-# 静态背景彩带（依赖 butterfly-extsrc）。
-canvas_ribbon:
-  enable: false
-  size: 150
-  # 彩带不透明度，范围：0–1。
-  alpha: 0.6
-  zIndex: -1
-  click_to_change: false
-  mobile: false
-
-# 动态飘带（依赖 butterfly-extsrc）。
-canvas_fluttering_ribbon:
-  enable: false
-  mobile: false
-
-# 粒子连线背景（依赖 butterfly-extsrc）。
-canvas_nest:
-  enable: false
-  # 线条 RGB 值，用逗号分隔，如 0,0,255。
-  color: 0,0,255
-  # 线条不透明度，范围：0–1。
-  opacity: 0.7
-  zIndex: -1
-  # 背景粒子数量。
-  count: 99
-  mobile: false
-
-# 点击烟花效果（依赖 butterfly-extsrc）。
-fireworks:
-  enable: false
-  zIndex: 9999
-  mobile: false
-
-# 点击爱心效果（依赖 butterfly-extsrc）。
-click_heart:
-  enable: false
-  mobile: false
-
-# 点击时显示自定义文字（依赖 butterfly-extsrc）。
-clickShowText:
-  enable: false
-  # 待显示文字的数组，如 [欢迎, 阅读]。
-  text:
-    # - 欢迎
-    # - 阅读
-  # 文字大小，单位：px。
-  fontSize: 15px
-  # 随机选择文字；false 按数组顺序显示。
-  random: false
-  mobile: false
 
 # head 在 </head> 前注入，bottom 在 </body> 前注入。
 inject:

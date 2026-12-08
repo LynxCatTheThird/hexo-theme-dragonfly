@@ -37,5 +37,5 @@ Dragonfly 项目调整了配色和显示尺寸，并从 SVG 生成 ICO；保留�
 许可正文见 LICENSES/lorc-CC-BY-3.0.txt，文件说明见图像旁的 .license 文件。
 
 外部组件的名称、许可与作者归各自项目所有；依赖版本和文件路径见
-package.json 与 plugins.yml。butterfly-extsrc 是外部组件包的真实名称。
+package.json 与 plugins.yml。
 本文件用于说明来源与署名，不改变任何许可证条款，也不表示上游为本分支背书。

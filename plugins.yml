@@ -3,15 +3,11 @@
 abcjs_basic_js:
   name: abcjs
   file: dist/abcjs-basic-min.js
-  version: 6.7.2
-activate_power_mode:
-  name: butterfly-extsrc
-  file: dist/activate-power-mode.min.js
-  version: 1.1.6
+  version: 6.7.3
 algolia_search:
   name: algoliasearch
   file: dist/lite/builds/browser.umd.js
-  version: 5.61.0
+  version: 5.65.1
 artalk_css:
   name: artalk
   file: dist/Artalk.css
@@ -20,31 +16,11 @@ artalk_js:
   name: artalk
   file: dist/Artalk.js
   version: 2.10.1
-canvas_fluttering_ribbon:
-  name: butterfly-extsrc
-  file: dist/canvas-fluttering-ribbon.min.js
-  version: 1.1.6
-canvas_nest:
-  name: butterfly-extsrc
-  file: dist/canvas-nest.min.js
-  version: 1.1.6
-canvas_ribbon:
-  name: butterfly-extsrc
-  file: dist/canvas-ribbon.min.js
-  version: 1.1.6
 chartjs:
   name: chart.js
   other_name: Chart.js
   file: dist/chart.umd.js
-  version: 4.6.1
-clickShowText:
-  name: butterfly-extsrc
-  file: dist/click-show-text.min.js
-  version: 1.1.6
-click_heart:
-  name: butterfly-extsrc
-  file: dist/click-heart.min.js
-  version: 1.1.6
+  version: 4.6.3
 docsearch_css:
   name: '@docsearch/css'
   other_name: docsearch-css
@@ -74,10 +50,6 @@ fancybox_css:
   file: dist/fancybox/fancybox.css
   other_name: fancyapps-ui
   version: 6.1.15
-fireworks:
-  name: butterfly-extsrc
-  file: dist/fireworks.min.js
-  version: 1.1.6
 fontawesome:
   name: '@fortawesome/fontawesome-free'
   file: css/all.min.css
@@ -103,7 +75,7 @@ medium_zoom:
 mermaid:
   name: mermaid
   file: dist/mermaid.min.js
-  version: 12.3.0
+  version: 12.4.1
 pace_default_css:
   name: pace-js
   other_name: pace
@@ -132,7 +104,7 @@ prismjs_lineNumber_js:
 twikoo:
   name: twikoo
   file: dist/twikoo.all.min.js
-  version: 2.0.17
+  version: 2.0.20
 typed:
   name: typed.js
   file: dist/typed.umd.js
@@ -141,12 +113,12 @@ waline_css:
   name: '@waline/client'
   file: dist/waline.css
   other_name: waline
-  version: 3.16.2
+  version: 3.16.3
 waline_js:
   name: '@waline/client'
   file: dist/waline.js
   other_name: waline
-  version: 3.16.2
+  version: 3.16.3
 swup:
   name: swup
   file: dist/Swup.umd.js
@@ -165,7 +137,7 @@ swup_a11y:
   cdnjs: false
   name: '@swup/a11y-plugin'
   file: dist/index.umd.js
-  version: 5.2.1
+  version: 5.3.0
 swup_scripts:
   name: '@swup/scripts-plugin'
   file: dist/index.umd.js
