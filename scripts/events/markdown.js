@@ -10,11 +10,12 @@ const PLUGIN_NAMES = ['abbr', 'dl', 'footnote', 'ins', 'mark', 'sub', 'sup', 'ta
 const resolveAnchorOptions = (anchorConfig, anchorPlugin) => {
   const { enable: _enable, permalink, ...rest } = anchorConfig || {}
   const options = { ...rest }
-  if (typeof permalink === 'string' && typeof anchorPlugin.permalink?.[permalink] === 'function') {
-    options.permalink = anchorPlugin.permalink[permalink]()
-  } else if (permalink && typeof permalink === 'object' && typeof anchorPlugin.permalink?.[permalink.type] === 'function') {
+  const permalinkMap = anchorPlugin.permalink
+  if (typeof permalink === 'string' && permalinkMap && Object.hasOwn(permalinkMap, permalink) && typeof permalinkMap[permalink] === 'function') {
+    options.permalink = permalinkMap[permalink]()
+  } else if (permalink && typeof permalink === 'object' && permalinkMap && Object.hasOwn(permalinkMap, permalink.type) && typeof permalinkMap[permalink.type] === 'function') {
     const { type, ...permalinkOpts } = permalink
-    options.permalink = anchorPlugin.permalink[type](permalinkOpts)
+    options.permalink = permalinkMap[type](permalinkOpts)
   } else {
     options.permalink = false
   }
@@ -33,25 +34,27 @@ const createRenderer = mdConfig => {
     maxNesting: mdConfig.maxNesting
   })
 
-  for (const name of PLUGIN_NAMES) {
-    const setting = mdConfig.plugins?.[name]
-    if (setting === false) continue
-    const plugin = require(`@mdit/plugin-${name}`)[name]
-    if (setting && typeof setting === 'object') {
-      if (setting.enable === false) continue
-      const { enable: _enable, ...opts } = setting
-      md.use(plugin, opts)
-    } else {
-      md.use(plugin)
+  if (mdConfig.plugins !== false) {
+    for (const name of PLUGIN_NAMES) {
+      const setting = mdConfig.plugins?.[name]
+      if (setting === false) continue
+      const plugin = require(`@mdit/plugin-${name}`)[name]
+      if (setting && typeof setting === 'object') {
+        if (setting.enable === false) continue
+        const { enable: _enable, ...opts } = setting
+        md.use(plugin, opts)
+      } else {
+        md.use(plugin)
+      }
     }
   }
 
-  if (mdConfig.anchor?.enable !== false) {
+  if (mdConfig.anchor !== false && mdConfig.anchor?.enable !== false) {
     const anchorPlugin = require('markdown-it-anchor')
     md.use(anchorPlugin, resolveAnchorOptions(mdConfig.anchor, anchorPlugin))
   }
 
-  if (mdConfig.tex?.enable !== false) {
+  if (mdConfig.tex !== false && mdConfig.tex?.enable !== false) {
     const { delimiters = 'all', mathFence = false, allowInlineWithSpace = false } = mdConfig.tex || {}
     md.use(tex, {
       // Markdown 阶段尚未选择文章引擎，先保留 TeX 与行内/块级信息。

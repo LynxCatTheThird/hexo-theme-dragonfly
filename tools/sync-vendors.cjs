@@ -58,11 +58,12 @@ function checkOrSync ({ write = false } = {}) {
     if (entry.name === 'butterfly-extsrc') {
       mismatches.push(`plugins.yml.${key}: 不应继续引用 butterfly-extsrc`)
     }
+    const version = String(entry.version)
     const prev = pluginVersions.get(entry.name)
-    if (prev && prev !== entry.version) {
-      mismatches.push(`plugins.yml.${entry.name}: 同包存在多个版本 ${prev} vs ${entry.version}`)
+    if (prev && prev !== version) {
+      mismatches.push(`plugins.yml.${entry.name}: 同包存在多个版本 ${prev} vs ${version}`)
     }
-    pluginVersions.set(entry.name, String(entry.version))
+    pluginVersions.set(entry.name, version)
   }
 
   for (const [name, expected] of pluginVersions.entries()) {

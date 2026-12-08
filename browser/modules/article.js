@@ -307,7 +307,7 @@ const scrollFnToDo = ($article, mountSignal) => {
   const updateBottomThreshold = () => { bottomThreshold = document.documentElement.scrollHeight - 10 }
   if (typeof ResizeObserver === 'function') {
     const articleResizeObserver = new ResizeObserver(updateBottomThreshold)
-    articleResizeObserver.observe($article)
+    articleResizeObserver.observe(document.body)
     mountSignal.addEventListener('abort', () => articleResizeObserver.disconnect(), { once: true })
   }
   dragonfly.addPageEventListener(window, 'resize', updateBottomThreshold, { passive: true, signal: mountSignal })

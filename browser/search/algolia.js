@@ -179,8 +179,8 @@ const initAlgolia = () => {
   let currentQuery = ''
   let searchRequestId = 0 // 查询序号，用于忽略过期响应。
 
-  const toggleResultsVisibility = hasResults => {
-    $pagination.style.display = hasResults ? '' : 'none'
+  const toggleResultsVisibility = (hasResults, showPagination = hasResults) => {
+    $pagination.style.display = (hasResults && showPagination) ? '' : 'none'
     $stats.style.display = hasResults ? '' : 'none'
   }
 
@@ -205,7 +205,7 @@ const initAlgolia = () => {
       let content = ''
       for (const field of CONTENT_FIELDS) {
         if (result[field]) { content = cutContent(result[field]); break }
-        if (hit[field]) { content = cutContent(hit[field]); break }
+        if (hit[field]) { content = cutContent(escapeHtml(extractContentStr(hit[field]))); break }
       }
 
       // 优先读取高亮标题，其次对原始标题做 HTML 转义。
@@ -297,7 +297,7 @@ const initAlgolia = () => {
       renderStats(result.nbHits || 0, result.processingTimeMS || 0, trimmedQuery)
 
       const hasResults = result.hits && result.hits.length > 0
-      toggleResultsVisibility(hasResults)
+      toggleResultsVisibility(hasResults, actualNbPages > 1)
     } catch (error) {
       if (requestId !== searchRequestId) return
       console.error('Algolia search error:', error)

@@ -282,7 +282,9 @@ test('local search preserves literal title markup and excludes executable links'
   const search = new context.Search({})
   search.datas = [
     { title: 'vector<int> & "example"', content: 'vector', url: '/post/' },
-    { title: 'vector', content: '', url: 'javascript:alert(1)' }
+    { title: 'vector', content: '', url: 'javascript:alert(1)' },
+    { title: 'vector empty', content: '', url: '   ' },
+    { title: 'vector bad', content: '', url: 'http://[' }
   ]
   const items = search.getResultItems(['vector'])
   assert.equal(items.length, 1)
@@ -434,8 +436,128 @@ test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncT
   assert.equal(meta.attrs.content, '#ffffff')
 })
 
-test('index.styl 无条件引入 _tags/*，不依赖未定义配置开关', () => {
+test('index.styl 无条件引入 _tags/*，post.styl 剧透样式覆盖独立页面', () => {
   const indexStyl = fs.readFileSync(path.resolve(__dirname, '../source/css/index.styl'), 'utf8')
   assert.ok(indexStyl.includes("@import '_tags/*'"))
   assert.ok(!indexStyl.includes("hexo-config('tag_plugins"))
+
+  const postStyl = fs.readFileSync(path.resolve(__dirname, '../source/css/_layout/post.styl'), 'utf8')
+  assert.ok(/^#article-container span\.spoiler$/m.test(postStyl))
+})
+
+test('safeUrl 对空串/空白与危险协议返回回退值', async () => {
+  const { safeUrl } = await import('../browser/shared/html.js')
+  const prevLocation = globalThis.location
+  globalThis.location = { origin: 'https://example.test' }
+  try {
+    assert.equal(safeUrl('', '#'), '#')
+    assert.equal(safeUrl('   ', ''), '')
+    assert.equal(safeUrl(null, '#'), '#')
+    assert.equal(safeUrl('javascript:alert(1)', '#'), '#')
+    assert.equal(safeUrl('/post/', '#'), 'https://example.test/post/')
+    assert.equal(safeUrl('https://other.test/a', '#'), 'https://other.test/a')
+  } finally {
+    if (prevLocation === undefined) delete globalThis.location
+    else globalThis.location = prevLocation
+  }
+})
+
+test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', () => {
+  const pug = require('pug')
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  theme.asset = { shuoshuo_runtime: '/shuoshuo.js', newest_comments: '/newest.js' }
+  theme.comments.use = ['Artalk']
+  theme.artalk = { server: 'https://artalk.test/', site: 'blog', option: null }
+  theme.lazyload = { enable: true, native: false, field: 'site', placeholder: null }
+  theme.avatar.img = '/img/avatar.png'
+
+  // shuoshuo.pug 在 placeholder 为 null 时不输出 "/null"，且传递 i18n 评论标签。
+  const shuoshuoHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/shuoshuo.pug'), {
+    theme,
+    config: { timezone: 'Asia/Shanghai', author: 'Test' },
+    page: { shuoshuo_url: '/shuoshuo.json', comments: true },
+    site: { data: {} },
+    url_for: v => (v == null ? '/null' : v),
+    _p: k => k === 'comment' ? 'Comment' : k,
+    __: k => k,
+    partial: () => '<div>comment</div>',
+    shuoshuoFN: () => [],
+    safeJSON: JSON.stringify
+  })
+  const ssCfg = JSON.parse(shuoshuoHtml.match(/data-shuoshuo-config="([^"]+)"/)[1].replace(/&quot;/g, '"'))
+  assert.equal(ssCfg.lazyload.placeholder, '')
+  assert.equal(ssCfg.commentLabel, 'Comment')
+
+  // newest-comments 去除 Artalk server 末尾斜杠。
+  const newestHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/newest-comments/index.pug'), {
+    theme, url_for: v => v, _p: k => k
+  })
+  const ncCfg = JSON.parse(newestHtml.match(/data-newest-comments-config="([^"]+)"/)[1].replace(/&quot;/g, '"'))
+  assert.equal(ncCfg.provider.server, 'https://artalk.test')
+
+  // flink 静态分支转义 HTML 并拒绝 javascript: 协议与空值回退。
+  const flinkHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/flink.pug'), {
+    theme,
+    page: { content: '', random: false, flink_url: false },
+    site: {
+      data: {
+        link: [{
+          class_name: 'Friends',
+          class_desc: '<script>x</script>',
+          link_list: [{ name: '<b>Bob</b>', link: 'javascript:alert(1)', avatar: '', descr: '"hi"' }]
+        }]
+      }
+    },
+    markdown: s => `<h2>${s}</h2>`,
+    url_for: v => v,
+    safeJSON: JSON.stringify
+  })
+  assert.ok(!flinkHtml.includes('<script>x</script>'))
+  assert.ok(!flinkHtml.includes('javascript:alert'))
+  assert.ok(flinkHtml.includes('href="#"'))
+  assert.ok(flinkHtml.includes('&lt;b&gt;Bob&lt;/b&gt;'))
+  assert.ok(flinkHtml.includes(`src="${theme.error_img.flink}"`))
+
+  // cloudTags 支持 order: 'desc' 且先排序再 limit。
+  let cloudTagsHelper
+  load('scripts/helpers/page.js', {
+    config: { archive_dir: 'archives' },
+    theme: { config: theme },
+    extend: { helper: { register: (name, fn) => { if (name === 'cloudTags') cloudTagsHelper = fn } } }
+  })
+  const cloudHtml = cloudTagsHelper.call({ url_for: v => v }, {
+    source: [
+      { name: 'Small', path: '/t/s', length: 1 },
+      { name: 'Mid', path: '/t/m', length: 5 },
+      { name: 'Big', path: '/t/b', length: 10 }
+    ],
+    orderby: 'length',
+    order: 'desc',
+    limit: 2,
+    minfontsize: 1,
+    maxfontsize: 2,
+    unit: 'em'
+  })
+  assert.ok(cloudHtml.indexOf('Big') !== -1 && cloudHtml.indexOf('Mid') !== -1 && !cloudHtml.includes('Small'))
+  assert.ok(cloudHtml.indexOf('Big') < cloudHtml.indexOf('Mid'))
+
+  // series 标签在无 before_generate 预构建且含无标题/无日期文章时不崩溃。
+  let seriesTag
+  load('scripts/tag/series.js', {
+    config: { url: 'https://example.test', root: '/' },
+    theme: { config: { series: { enable: true, orderBy: 'title', order: 1, number: false }, aside: { card_post_series: { enable: false } } } },
+    model: () => ({
+      toArray: () => [
+        { series: 'Guide', title: undefined, path: 'a/', date: null },
+        { series: 'Guide', title: 'Alpha', path: 'b/', date: new Date('2026-01-01') }
+      ]
+    }),
+    log: { warn () {} },
+    extend: {
+      filter: { register () {} },
+      tag: { register: (name, fn) => { if (name === 'series') seriesTag = fn } }
+    }
+  })
+  const seriesHtml = seriesTag.call({ series: 'Guide' }, [])
+  assert.ok(seriesHtml.includes('Alpha'))
 })

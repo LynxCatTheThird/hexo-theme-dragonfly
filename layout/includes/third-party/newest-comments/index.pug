@@ -24,7 +24,7 @@ if use
       const opt = theme.artalk.option
       providerConfig = {
         type: 'artalk',
-        server: theme.artalk.server || '',
+        server: theme.artalk.server ? theme.artalk.server.replace(/\/$/, '') : '',
         site: theme.artalk.site || '',
         avatarCdn: (opt && opt.gravatar && opt.gravatar.mirror) || '',
         avatarDefault: (opt && opt.gravatar && (opt.gravatar.params || opt.gravatar.default)) || ''

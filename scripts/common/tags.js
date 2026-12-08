@@ -26,12 +26,20 @@ const stripYamlScalar = value => {
 }
 
 // 在轻量测试 mock 缺少 hexo.render 时，解析基础 YAML 的 tags/tag 列表。
+const stripInlineComment = value => {
+  const trimmed = value.trim()
+  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+    return trimmed
+  }
+  return trimmed.replace(/\s+#.*$/, '').trim()
+}
+
 const parseTagsFallback = fmText => {
   const lines = fmText.split(/\r?\n/)
   for (let i = 0; i < lines.length; i++) {
     const match = lines[i].match(/^tags?:\s*(.*)$/)
     if (!match) continue
-    const inline = match[1].trim()
+    const inline = stripInlineComment(match[1])
     if (inline.startsWith('[') && inline.endsWith(']')) {
       return inline.slice(1, -1).split(',').map(stripYamlScalar).filter(Boolean)
     }
@@ -40,9 +48,9 @@ const parseTagsFallback = fmText => {
     }
     const items = []
     for (let j = i + 1; j < lines.length; j++) {
-      const itemMatch = lines[j].match(/^\s+-\s+(.+?)\s*$/)
+      const itemMatch = lines[j].match(/^\s*-\s+(.+?)\s*$/)
       if (itemMatch) {
-        items.push(stripYamlScalar(itemMatch[1]))
+        items.push(stripYamlScalar(stripInlineComment(itemMatch[1])))
       } else if (/^\s*#/.test(lines[j]) || !lines[j].trim()) {
         continue
       } else {
@@ -68,7 +76,7 @@ const extractFrontMatterTags = (raw, hexo) => {
   if (!fmText) return null
 
   const useHexoYaml = typeof hexo?.render?.renderSync === 'function'
-  const cacheKey = `${useHexoYaml ? '1' : '0'}:${raw}`
+  const cacheKey = `${useHexoYaml ? '1' : '0'}:${fmText}`
   if (rawTagsCache.has(cacheKey)) return rawTagsCache.get(cacheKey)
 
   let parsedNames = null
@@ -127,16 +135,16 @@ const orderPostTags = (post, hexo) => {
 const shouldHideAiTags = themeConfig => Boolean(themeConfig?.ai_notice?.enable && themeConfig?.ai_notice?.hide_tags)
 
 const filterVisibleTags = (tags, themeConfig) => {
-  const hideAi = shouldHideAiTags(themeConfig)
   if (!tags) return []
+  const hideAi = shouldHideAiTags(themeConfig)
+  if (!hideAi) return tags
   if (Array.isArray(tags)) {
-    return hideAi ? tags.filter(tag => !isAiLevelTag(tag?.name)) : tags
-  }
-  if (hideAi && typeof tags.filter === 'function') {
     return tags.filter(tag => !isAiLevelTag(tag?.name))
   }
-  const arr = toTagArray(tags)
-  return hideAi ? arr.filter(tag => !isAiLevelTag(tag?.name)) : arr
+  if (typeof tags.filter === 'function') {
+    return tags.filter(tag => !isAiLevelTag(tag?.name))
+  }
+  return toTagArray(tags).filter(tag => !isAiLevelTag(tag?.name))
 }
 
 module.exports = {

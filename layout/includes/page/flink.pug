@@ -17,12 +17,14 @@
             .replace(/>/g, '&gt;')
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;')
-          const safeUrl = raw => {
+          const safeUrl = (raw, fallback = '#') => {
+            const trimmed = String(raw ?? '').trim()
+            if (!trimmed) return fallback
             try {
-              const resolved = new URL(String(raw || ''), location.origin)
-              return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : '#'
+              const resolved = new URL(trimmed, location.origin)
+              return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : fallback
             } catch {
-              return '#'
+              return fallback
             }
           }
           const replaceSymbol = (str) => {
@@ -45,9 +47,9 @@
                 lists.sort(() => Math.random() - 0.5)
               }
               for(let j = 0; j < lists.length; j++){
-                const itemLink = escapeHtml(safeUrl(lists[j].link))
+                const itemLink = escapeHtml(safeUrl(lists[j].link, '#'))
                 const itemName = escapeHtml(lists[j].name || '')
-                const itemAvatar = escapeHtml(safeUrl(lists[j].avatar))
+                const itemAvatar = escapeHtml(safeUrl(lists[j].avatar, '!{url_for(theme.error_img.flink)}'))
                 const itemDescr = escapeHtml(lists[j].descr || '')
                 listResult += `
                   <div class="flink-list-item">
@@ -81,23 +83,41 @@
 
     else
       if site.data.link
+        -
+          const escapeStaticHtml = value => String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;')
+          const safeStaticUrl = (raw, fallback) => {
+            const trimmed = String(raw ?? '').trim()
+            if (!trimmed) return fallback
+            if (/^[\w+.-]+:/i.test(trimmed) && !/^https?:/i.test(trimmed)) return fallback
+            return trimmed
+          }
+          const flinkErrorImg = escapeStaticHtml(url_for(theme.error_img.flink))
         - let result = ""
         each i in site.data.link
           - let className = i.class_name ? markdown(`## ${i.class_name}`) : ""
-          - let classDesc = i.class_desc ? `<div class="flink-desc">${i.class_desc}</div>` : ""
+          - let classDesc = i.class_desc ? `<div class="flink-desc">${escapeStaticHtml(i.class_desc)}</div>` : ""
 
           - let listResult = ""
 
-          each j in i.link_list
+          each j in (Array.isArray(i.link_list) ? i.link_list : [])
             -
+              const itemLink = escapeStaticHtml(safeStaticUrl(j.link, '#'))
+              const itemName = escapeStaticHtml(j.name || '')
+              const itemAvatar = escapeStaticHtml(safeStaticUrl(j.avatar, url_for(theme.error_img.flink)))
+              const itemDescr = escapeStaticHtml(j.descr || '')
               listResult += `
                 <div class="flink-list-item">
-                  <a href="${j.link}" title="${j.name}" target="_blank">
+                  <a href="${itemLink}" title="${itemName}" target="_blank">
                     <div class="flink-item-icon">
-                      <img class="no-lightbox" src="${j.avatar}" onerror='this.onerror=null;this.src="${url_for(theme.error_img.flink)}"' alt="${j.name}" />
+                      <img class="no-lightbox" src="${itemAvatar}" onerror='this.onerror=null;this.src="${flinkErrorImg}"' alt="${itemName}" />
                     </div>
-                    <div class="flink-item-name">${j.name}</div>
-                    <div class="flink-item-desc" title="${j.descr}">${j.descr}</div>
+                    <div class="flink-item-name">${itemName}</div>
+                    <div class="flink-item-desc" title="${itemDescr}">${itemDescr}</div>
                   </a>
                 </div>`
             -

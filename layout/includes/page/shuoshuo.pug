@@ -23,11 +23,12 @@
           enable: Boolean(enable),
           native: Boolean(native),
           field: field || '',
-          placeholder: url_for(placeholder) || ''
+          placeholder: placeholder ? url_for(placeholder) : ''
         },
-        avatar: url_for(theme.avatar.img),
+        avatar: theme.avatar.img ? url_for(theme.avatar.img) : '',
         author: config.author || '',
         commentsEnabled: Boolean(commentsJsLoad),
+        commentLabel: _p('comment'),
         pageInfoTemplate: __('pagination.page_info'),
         shuoshuoUrl: page.shuoshuo_url ? url_for(page.shuoshuo_url) : ''
       }

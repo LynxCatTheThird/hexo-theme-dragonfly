@@ -8,8 +8,10 @@ export const escapeHtml = value => String(value ?? '')
   .replace(/'/g, '&#39;')
 
 export const safeUrl = (raw, fallback = '') => {
+  const trimmed = String(raw ?? '').trim()
+  if (!trimmed) return fallback
   try {
-    const resolved = new URL(String(raw || ''), location.origin)
+    const resolved = new URL(trimmed, location.origin)
     return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : fallback
   } catch {
     return fallback

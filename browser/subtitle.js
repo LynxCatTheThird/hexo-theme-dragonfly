@@ -30,7 +30,7 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
     const processSubtitle = (content, extraContents = []) => {
       if (signal?.aborted) return
       if (effect) {
-        const list = subContent.slice()
+        const list = content === subContent ? [] : subContent.slice()
         if (extraContents.length > 0) list.unshift(...extraContents)
         if (typeof content === 'string') list.unshift(content)
         else if (Array.isArray(content)) list.unshift(...content)
@@ -74,7 +74,10 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
     if (source === 1) {
       fetchSubtitle(
         s => fetchImpl('https://v1.hitokoto.cn', { signal: s }).then(res => res.json()),
-        data => ({ content: data.hitokoto, extra: data.from ? ['出自 ' + data.from] : [] })
+        data => {
+          if (!data?.hitokoto) throw new Error('Failed to parse the return value of Hitokoto API')
+          return { content: data.hitokoto, extra: data.from ? ['出自 ' + data.from] : [] }
+        }
       )
     } else if (source === 2) {
       fetchSubtitle(
@@ -92,6 +95,8 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
             win.jinrishici.load(result => {
               if (result?.data?.content) resolve(result.data.content)
               else reject(new Error('Failed to parse the return value of Jinrishici API'))
+            }, err => {
+              reject(err || new Error('Failed to load Jinrishici API'))
             })
           })
         ),

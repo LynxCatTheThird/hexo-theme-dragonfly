@@ -49,8 +49,10 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
 
   const fetchWaline = async (provider, limit, labels, signal) => {
     const res = await fetch(`${provider.serverURL}/api/comment?type=recent&count=${limit}`, { signal })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const result = await res.json()
-    return (result.data || []).map(e => ({
+    if (!Array.isArray(result?.data)) throw new Error('Invalid Waline response')
+    return result.data.map(e => ({
       content: changeContent(e.comment, labels),
       avatar: e.avatar,
       nick: e.nick,
@@ -63,14 +65,16 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
     if (typeof window.twikoo === 'undefined') {
       await dragonfly.getScript(provider.scriptSrc)
     }
-    if (signal.aborted) return []
+    if (signal.aborted) throw new Error('Aborted')
     const res = await window.twikoo.getRecentComments({
       envId: provider.envId,
       region: provider.region,
       pageSize: limit,
       includeReply: true
     })
-    return (res || []).map(e => ({
+    if (signal.aborted) throw new Error('Aborted')
+    if (!Array.isArray(res)) throw new Error('Invalid Twikoo response')
+    return res.map(e => ({
       content: changeContent(e.comment, labels),
       avatar: e.avatar,
       nick: e.nick,
@@ -87,6 +91,7 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
     if (!avatarCdn || !avatarDefault) {
       try {
         const res = await fetch(`${provider.server}/api/v2/conf`, { signal })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const result = await res.json()
         const { mirror, params, default: defaults } = result.frontend_conf.gravatar
         avatarCdn = avatarCdn || mirror
@@ -102,8 +107,10 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
       limit: String(limit * 2)
     })
     const res = await fetch(`${provider.server}/api/v2/stats/latest_comments?${searchParams}`, { signal })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
     const result = await res.json()
-    return (result.data || [])
+    if (!Array.isArray(result?.data)) throw new Error('Invalid Artalk response')
+    return result.data
       .filter(e => !e.is_pending)
       .slice(0, limit)
       .map(e => ({
@@ -121,6 +128,17 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
     artalk: fetchArtalk
   }
 
+  const readCache = keyName => {
+    const raw = dragonfly.saveToLocal.get(keyName)
+    if (!raw) return null
+    try {
+      const parsed = JSON.parse(raw)
+      return Array.isArray(parsed) ? parsed : null
+    } catch {
+      return null
+    }
+  }
+
   const init = () => {
     const scriptEl = document.querySelector('script[data-dragonfly-module="newest_comments"]')
     const $dom = document.querySelector('#card-newest-comments .aside-list')
@@ -132,23 +150,24 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
     if (!fetcher) return
 
     const keyName = `${provider.type}-newest-comments`
-    const cached = dragonfly.saveToLocal.get(keyName)
+    const cached = readCache(keyName)
     if (cached) {
-      generateHtml(JSON.parse(cached), $dom, config)
+      generateHtml(cached, $dom, config)
       return
     }
 
     const signal = dragonfly.pageSignal
     fetcher(provider, limit, labels, signal)
       .then(array => {
+        if (signal.aborted) return
         dragonfly.saveToLocal.set(keyName, JSON.stringify(array), storage / (60 * 24))
-        if (!signal.aborted && $dom.isConnected) generateHtml(array, $dom, config)
+        if ($dom.isConnected) generateHtml(array, $dom, config)
       })
       .catch(err => {
         if (signal.aborted || !$dom.isConnected) return
         console.error(err)
-        const fallback = dragonfly.saveToLocal.get(keyName)
-        if (fallback) generateHtml(JSON.parse(fallback), $dom, config)
+        const fallback = readCache(keyName)
+        if (fallback) generateHtml(fallback, $dom, config)
         else $dom.textContent = labels.error
       })
   }

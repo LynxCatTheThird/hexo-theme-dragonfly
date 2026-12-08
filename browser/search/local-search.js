@@ -149,14 +149,21 @@ class LocalSearch {
 
       let resultItem = ''
 
-      url = new URL(url, location.origin)
-      if (!['http:', 'https:'].includes(url.protocol)) return
-      url.searchParams.append('highlight', highlightParam)
+      const trimmedUrl = String(url ?? '').trim()
+      if (!trimmedUrl) return
+      let parsedUrl
+      try {
+        parsedUrl = new URL(trimmedUrl, location.origin)
+      } catch {
+        return
+      }
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) return
+      parsedUrl.searchParams.append('highlight', highlightParam)
 
       if (slicesOfTitle.length !== 0) {
-        resultItem += `<li class="local-search-hit-item"><a href="${this.escapeHtml(url.href)}"><span class="search-result-title">${this.highlightKeyword(title, slicesOfTitle[0])}</span>`
+        resultItem += `<li class="local-search-hit-item"><a href="${this.escapeHtml(parsedUrl.href)}"><span class="search-result-title">${this.highlightKeyword(title, slicesOfTitle[0])}</span>`
       } else {
-        resultItem += `<li class="local-search-hit-item"><a href="${this.escapeHtml(url.href)}"><span class="search-result-title">${this.escapeHtml(title)}</span>`
+        resultItem += `<li class="local-search-hit-item"><a href="${this.escapeHtml(parsedUrl.href)}"><span class="search-result-title">${this.escapeHtml(title)}</span>`
       }
 
       slicesOfContent.forEach(slice => {
@@ -197,7 +204,13 @@ class LocalSearch {
           data.title = data.title.trim()
           decoder.innerHTML = data.content ? data.content.trim().replace(/<[^>]+>/g, '') : ''
           data.content = decoder.value
-          data.url = decodeURIComponent(data.url).replace(/\/{2,}/g, '/')
+          let decodedUrl = String(data.url || '')
+          try {
+            decodedUrl = decodeURIComponent(decodedUrl)
+          } catch {}
+          data.url = /^https?:\/\//i.test(decodedUrl)
+            ? decodedUrl.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => proto + rest.replace(/\/{2,}/g, '/'))
+            : decodedUrl.replace(/\/{2,}/g, '/')
           return data
         })
         this.isfetched = true
@@ -318,13 +331,14 @@ const initLocalSearch = () => {
     $statsItem.innerHTML = `<hr><div class="search-result-stats">${stats}</div>`
 
     // 更新分页状态。
+    let nbPages = 0
     if (enablePagination) {
-      const nbPages = Math.ceil(currentResultItems.length / hitsPerPage)
+      nbPages = Math.ceil(currentResultItems.length / hitsPerPage)
       renderSearchPagination($pagination, $paginationList, currentPage, nbPages)
     }
 
     const hasResults = resultItems.length > 0
-    toggleResultsVisibility(hasResults)
+    toggleResultsVisibility(hasResults && (!enablePagination || nbPages > 1))
 
   }
 

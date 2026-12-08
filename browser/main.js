@@ -66,17 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const $header = document.getElementById('page-header')
     const isShowPercent = GLOBAL_CONFIG.percent.rightside
     let isShortDoc = false
-
-    // 仅在文档尺寸变化时重测高度，避免滚动帧反复触发重排。
-    const measureDocHeight = () => {
-      isShortDoc = document.body.scrollHeight <= window.innerHeight + 56
-      if (isShortDoc) {
-        $rightside?.classList.add('rightside-show')
-        $header?.classList.remove('nav-fixed', 'nav-visible')
-      }
-    }
-
     let flag = ''
+
     const syncScrollUI = isInitial => {
       if (isShortDoc) return
 
@@ -109,17 +100,35 @@ document.addEventListener('DOMContentLoaded', () => {
       isShowPercent && rightsideScrollPercent(currentTop)
     }
 
+    // 仅在文档尺寸变化时重测高度，避免滚动帧反复触发重排。
+    const measureDocHeight = () => {
+      const wasShort = isShortDoc
+      isShortDoc = document.body.scrollHeight <= window.innerHeight + 56
+      if (isShortDoc) {
+        flag = ''
+        $rightside?.classList.add('rightside-show')
+        $header?.classList.remove('nav-fixed', 'nav-visible')
+      } else if (wasShort) {
+        syncScrollUI(true)
+      }
+    }
+
     const scrollTask = dragonfly.rafThrottle(() => syncScrollUI(false))
+    const bindScroll = () => {
+      dragonfly.addPageEventListener(window, 'scroll', scrollTask, { passive: true })
+    }
     measureDocHeight()
     if (isSwup) {
-      // Swup 在 content:replace 后才重置或恢复滚动条位置，等 page:view 再同步页头与工具栏状态。
+      // Swup 在 content:replace 后才重置或恢复滚动条位置，等 page:view 再同步页头与绑定滚动监听。
       dragonfly.addPageEventListener(document, 'theme:page-load', () => {
         initTop = window.scrollY || document.documentElement.scrollTop
         measureDocHeight()
         syncScrollUI(true)
+        bindScroll()
       }, { once: true })
     } else {
       syncScrollUI(true)
+      bindScroll()
     }
     if (typeof ResizeObserver === 'function') {
       const observer = new ResizeObserver(measureDocHeight)
@@ -127,7 +136,6 @@ document.addEventListener('DOMContentLoaded', () => {
       dragonfly.pageSignal.addEventListener('abort', () => observer.disconnect(), { once: true })
     }
     dragonfly.addPageEventListener(window, 'resize', measureDocHeight, { passive: true })
-    dragonfly.addPageEventListener(window, 'scroll', scrollTask, { passive: true })
   }
 
   const handleThemeChange = mode => {

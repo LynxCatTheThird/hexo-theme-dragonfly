@@ -16,7 +16,7 @@ const urlFor = urlForRaw.bind(hexo)
 
 // 遍历文章一次，按系列名称分组，存入 hexo._seriesGroups 供标签和辅助函数共用。
 function buildSeriesGroups () {
-  const groups = {}
+  const groups = Object.create(null)
   const posts = hexo.model('Post').toArray()
   for (let i = 0, len = posts.length; i < len; i++) {
     const p = posts[i]
@@ -25,7 +25,7 @@ function buildSeriesGroups () {
     groups[p.series].push({
       title: p.title,
       path: p.path,
-      date: p.date.valueOf(),
+      date: p.date ? p.date.valueOf() : 0,
       cover: p.cover,
       cover_type: p.cover_type
     })
@@ -37,7 +37,7 @@ function buildSeriesGroups () {
 hexo.extend.filter.register('before_generate', () => {
   const { series, aside } = hexo.theme.config || {}
   if (!series?.enable && !aside?.card_post_series?.enable) {
-    hexo._seriesGroups = {}
+    hexo._seriesGroups = Object.create(null)
     return
   }
   hexo._seriesGroups = buildSeriesGroups()
@@ -57,7 +57,7 @@ function series (args) {
     return ''
   }
 
-  const groups = hexo._seriesGroups || {}
+  const groups = hexo._seriesGroups || (hexo._seriesGroups = buildSeriesGroups())
   const source = groups[groupName]
 
   if (!source || !source.length) {
@@ -70,8 +70,8 @@ function series (args) {
 
   // 复制后再排序，保留共享分组的顺序。
   const seriesArr = source.slice().sort((a, b) => {
-    const itemA = isSortByTitle ? a.title.toUpperCase() : a.date
-    const itemB = isSortByTitle ? b.title.toUpperCase() : b.date
+    const itemA = isSortByTitle ? String(a.title || '').toUpperCase() : a.date
+    const itemB = isSortByTitle ? String(b.title || '').toUpperCase() : b.date
     return itemA < itemB ? (isAsc ? -1 : 1) : itemA > itemB ? (isAsc ? 1 : -1) : 0
   })
 

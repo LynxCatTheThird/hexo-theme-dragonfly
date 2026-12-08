@@ -119,6 +119,25 @@ test('markdown 配置支持核心参数、插件开关、锚点与公式分隔�
   assert.ok(!html.includes('<mark>'))
   assert.ok(!html.includes('math-source'))
   assert.ok(html.includes('type="checkbox"') && !html.includes('disabled=""'))
+
+  // 顶层布尔开关 anchor: false / tex: false / plugins: false 应完整关闭对应能力。
+  let boolOffRender
+  vm.runInNewContext(fs.readFileSync(file, 'utf8'), {
+    require: createRequire(file),
+    hexo: {
+      on: (_, fn) => fn(),
+      config: {
+        theme_config: {
+          markdown: { renderer: 'theme', anchor: false, tex: false, plugins: false }
+        }
+      },
+      extend: { renderer: { get: () => null, register: (_, __, fn) => { boolOffRender = fn } } }
+    }
+  })
+  const offHtml = boolOffRender({ text: '# Heading\n\n==raw== $x^2$' })
+  assert.ok(!offHtml.includes('id="heading"') && !offHtml.includes('tabindex'))
+  assert.ok(offHtml.includes('==raw==') && !offHtml.includes('<mark>'))
+  assert.ok(!offHtml.includes('math-source'))
 })
 
 test('needsKatexCss 按页面内容与摘要按需判断是否加载 KaTeX 样式表', async () => {

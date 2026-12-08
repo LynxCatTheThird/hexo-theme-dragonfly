@@ -5,7 +5,7 @@
 // 优先从站点已发布文章读取实时封面信息，必要时回退到 tag/series.js 预先生成的系列分组，
 // 再按侧栏卡片配置排序。
 hexo.extend.helper.register('groupPosts', function () {
-  let groups = {}
+  let groups = Object.create(null)
   const posts = this.site?.posts
   if (posts && typeof posts.forEach === 'function') {
     posts.forEach(p => {
@@ -25,7 +25,7 @@ hexo.extend.helper.register('groupPosts', function () {
 
   const { orderBy = 'date', order = 1 } = this.theme.aside?.card_post_series || {}
 
-  const result = {}
+  const result = Object.create(null)
   Object.keys(groups).forEach(key => {
     const arr = groups[key].slice() // 复制后操作，保留共享分组的顺序。
     if (orderBy === 'title') {
