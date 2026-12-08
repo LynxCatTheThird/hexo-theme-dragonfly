@@ -836,6 +836,11 @@ CDN:
     # local_search:
     # algolia_js:
     # echarts_runtime:
+    # mermaid_runtime:
+    # chartjs_runtime:
+    # subtitle_runtime:
+    # shuoshuo_runtime:
+    # newest_comments:
     # main_css:
 
     # 导航依赖

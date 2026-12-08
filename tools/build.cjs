@@ -6,7 +6,19 @@ const crypto = require('node:crypto')
 const esbuild = require('esbuild')
 const root = path.resolve(__dirname, '..')
 const digest = data => crypto.createHash('sha256').update(data).digest('hex')
-const entries = { main: 'main.js', utils: 'utils.js', navigation: 'navigation.js', echarts_runtime: 'echarts.js', local_search: 'search/local-search.js', algolia_js: 'search/algolia.js' }
+const entries = {
+  main: 'main.js',
+  utils: 'utils.js',
+  navigation: 'navigation.js',
+  echarts_runtime: 'echarts.js',
+  mermaid_runtime: 'mermaid.js',
+  chartjs_runtime: 'chartjs.js',
+  subtitle_runtime: 'subtitle.js',
+  shuoshuo_runtime: 'shuoshuo.js',
+  newest_comments: 'newest-comments.js',
+  local_search: 'search/local-search.js',
+  algolia_js: 'search/algolia.js'
+}
 
 function build ({ development = false } = {}) {
   const mode = development ? 'development' : 'production'

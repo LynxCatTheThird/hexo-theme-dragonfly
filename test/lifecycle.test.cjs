@@ -61,19 +61,30 @@ test('page replacement aborts page listeners and callbacks while app listeners s
 test('a late subtitle response cannot overwrite a newly mounted page', async () => {
   const theme = structuredClone(require('../scripts/common/default_config'))
   Object.assign(theme.subtitle, { effect: false, source: 1, sub: ['Fallback'] })
-  theme.asset = { typed: '/typed.js' }
+  theme.asset = { typed: '/typed.js', subtitle_runtime: '/subtitle.js' }
   const html = require('pug').renderFile(path.join(__dirname, '../layout/includes/third-party/subtitle.pug'), { theme, url_for: value => value })
-  const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map(match => match[1])
+  const configMatch = html.match(/data-subtitle-config="([^"]+)"/)
+  assert.ok(configMatch)
+  const config = JSON.parse(configMatch[1].replace(/&quot;/g, '"'))
+  const typedMatch = html.match(/data-typed-src="([^"]+)"/)
+  assert.equal(typedMatch[1], '/typed.js')
+
+  const { createSubtitleController } = await import('../browser/subtitle.js')
   const target = { textContent: '' }, replies = []
   let controller = new AbortController()
-  const context = { console, document: { getElementById: () => target }, dragonfly: { pageSignal: controller.signal, addGlobalFn () {} }, fetch: () => new Promise(resolve => replies.push(resolve)) }
-  context.window = context
-  for (const script of scripts) vm.runInNewContext(script, context)
+  const mockDragonfly = { get pageSignal () { return controller.signal } }
+  const sub = createSubtitleController({
+    win: {},
+    doc: { getElementById: () => target },
+    dragonfly: mockDragonfly,
+    fetchImpl: () => new Promise(resolve => replies.push(resolve))
+  })
+  sub.mount(config, typedMatch[1])
   await new Promise(resolve => setImmediate(resolve))
   controller.abort()
+  sub.cleanup()
   controller = new AbortController()
-  context.dragonfly.pageSignal = controller.signal
-  for (const script of scripts) vm.runInNewContext(script, context)
+  sub.mount(config, typedMatch[1])
   await new Promise(resolve => setImmediate(resolve))
   replies[1]({ json: async () => ({ hitokoto: 'Fresh' }) })
   await new Promise(resolve => setImmediate(resolve))

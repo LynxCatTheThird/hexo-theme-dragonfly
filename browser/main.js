@@ -284,9 +284,19 @@ document.addEventListener('DOMContentLoaded', () => {
     $scrollDownEle && dragonfly.addPageEventListener($scrollDownEle, 'click', handleScrollToDest)
   }
 
+  const optionalModuleMatches = {
+    echarts_runtime: () => Boolean(document.querySelector('#article-container .echarts-container')),
+    mermaid_runtime: () => Boolean(document.querySelector('#article-container .mermaid-wrap, #article-container pre > code.mermaid')),
+    chartjs_runtime: () => Boolean(document.querySelector('#article-container .chartjs-container')),
+    subtitle_runtime: () => Boolean(document.getElementById('subtitle')),
+    shuoshuo_runtime: () => GLOBAL_CONFIG_SITE.pageType === 'shuoshuo',
+    newest_comments: () => Boolean(document.querySelector('#card-newest-comments .aside-list'))
+  }
+
   const loadOptionalModules = () => {
     document.querySelectorAll('script[data-dragonfly-module]').forEach(script => {
-      if (script.dataset.dragonflyModule === 'echarts_runtime' && !document.querySelector('#article-container .echarts-container')) return
+      const check = optionalModuleMatches[script.dataset.dragonflyModule]
+      if (check && !check()) return
       import(script.dataset.src).catch(error => console.error('[module]', error))
     })
   }
@@ -342,6 +352,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     openMobileMenu()
+    loadOptionalModules()
     return articleReady
   }
 
