@@ -433,3 +433,9 @@ test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncT
   context.dragonfly.activateLightMode()
   assert.equal(meta.attrs.content, '#ffffff')
 })
+
+test('index.styl 无条件引入 _tags/*，不依赖未定义配置开关', () => {
+  const indexStyl = fs.readFileSync(path.resolve(__dirname, '../source/css/index.styl'), 'utf8')
+  assert.ok(indexStyl.includes("@import '_tags/*'"))
+  assert.ok(!indexStyl.includes("hexo-config('tag_plugins"))
+})
