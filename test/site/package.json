@@ -1,5 +1,5 @@
 {
-  "_comment": "Dragonfly 项目修改；采用 Apache-2.0，来源与原作者署名见 NOTICE。",
+  "_comment": "Dragonfly 项目文件；采用 Apache-2.0，来源与署名见 NOTICE。",
   "name": "dragonfly-test-site",
   "private": true,
   "hexo": {

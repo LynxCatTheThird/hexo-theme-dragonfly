@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+// Dragonfly 项目文件；来源与署名见 NOTICE。
 const MarkdownIt = require('markdown-it')
 const { tex } = require('@mdit/plugin-tex')
 const { escapeHTML, deepMerge } = require('hexo-util')

@@ -1,4 +1,5 @@
-# Dragonfly 项目修改；许可与来源见 LICENSE 和 NOTICE。
+# SPDX-License-Identifier: Apache-2.0
+# Dragonfly 项目文件；来源与署名见 NOTICE。
 node_modules/
 /package-lock.json
 /test/

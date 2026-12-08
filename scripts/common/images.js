@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+// Dragonfly 项目文件；来源与署名见 NOTICE。
 const { Parser } = require('htmlparser2')
 const { escapeHTML } = require('hexo-util')
 const escapeAttribute = value => escapeHTML(value).replace(/&#x2F;/g, '/')
