@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 import { addRuntime, addLastPushDate, relativeDate, addPostOutdateNotice } from './dates.js'
+import { mountEncryptedArticle } from './modules/encrypt.js'
 
 document.addEventListener('DOMContentLoaded', () => {
   let headerContentWidth, $nav
@@ -315,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const forPostFn = (eventOrForce = false) => {
     const force = eventOrForce === true
     const article = document.getElementById('article-container')
-    if (!article || article.querySelector('.hbe-container')) return
+    if (!article || mountEncryptedArticle(article)) return
     window.lazyLoadInstance?.update()
     const signal = dragonfly.pageSignal
     let ready

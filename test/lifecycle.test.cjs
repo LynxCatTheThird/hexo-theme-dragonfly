@@ -113,3 +113,64 @@ test('a delayed Twikoo download does not initialize a departed page', async () =
   vm.runInNewContext(script, context)
   assert.equal(initialized, 1)
 })
+
+test('mountEncryptedArticle loads hexo-blog-encrypt on Swup navigation and prevents premature form reload', async () => {
+  const { mountEncryptedArticle } = await import('../browser/modules/encrypt.js')
+  assert.equal(mountEncryptedArticle(null), false)
+  assert.equal(mountEncryptedArticle({ querySelector: () => null }), false)
+
+  const listeners = new Map()
+  const form = {
+    isConnected: true,
+    requestSubmitCount: 0,
+    requestSubmit () { this.requestSubmitCount++ }
+  }
+  const container = {
+    isConnected: true,
+    nextElementSibling: { tagName: 'SCRIPT', getAttribute: attr => attr === 'src' ? '/lib/hbe.test.js' : null },
+    querySelector: sel => sel === 'form' ? form : null
+  }
+  const article = { querySelector: sel => sel === '.hbe-container' ? container : null }
+  let controller = new AbortController()
+  let resolveScript
+  const loadedUrls = []
+  const win = {}
+  const dragonfly = {
+    get pageSignal () { return controller.signal },
+    addPageEventListener (el, event, fn) {
+      listeners.set(event, fn)
+      controller.signal.addEventListener('abort', () => listeners.delete(event), { once: true })
+    },
+    getScript (url) {
+      loadedUrls.push(url)
+      return new Promise(resolve => { resolveScript = resolve })
+    }
+  }
+
+  assert.equal(mountEncryptedArticle(article, { win, dragonfly }), true)
+  assert.deepEqual(loadedUrls, ['/lib/hbe.test.js'])
+
+  let prevented = false
+  listeners.get('submit')({ preventDefault () { prevented = true } })
+  assert.equal(prevented, true, 'Submitting before hbe.js finishes loading must prevent native reload')
+
+  let initCalls = 0
+  win.hexoBlogEncrypt = { init (root) { assert.equal(root, article); initCalls++ } }
+  resolveScript()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(initCalls, 1)
+  assert.equal(form.requestSubmitCount, 1)
+
+  assert.equal(mountEncryptedArticle(article, { win, dragonfly }), true)
+  assert.equal(loadedUrls.length, 1, 'Already-loaded hexoBlogEncrypt reuses existing init without refetching')
+  assert.equal(initCalls, 2)
+
+  delete win.hexoBlogEncrypt
+  controller = new AbortController()
+  assert.equal(mountEncryptedArticle(article, { win, dragonfly }), true)
+  controller.abort()
+  win.hexoBlogEncrypt = { init () { initCalls++ } }
+  resolveScript()
+  await new Promise(resolve => setImmediate(resolve))
+  assert.equal(initCalls, 2, 'Aborted page must not initialize late hbe script')
+})
