@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+// Dragonfly 项目文件；来源与署名见 NOTICE。
 // 保留原生脚本插入行为，按顺序完成页面初始化。
 export const createPageScriptsPlugin = timeout => new class extends SwupScriptsPlugin {
   async runScripts (visit) {

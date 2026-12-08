@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+// Dragonfly 项目文件；来源与署名见 NOTICE。
 // 验证已生成站点：npm run test:browser -- /path/to/public。
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
