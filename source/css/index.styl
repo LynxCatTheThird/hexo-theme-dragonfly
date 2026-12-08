@@ -25,17 +25,7 @@ if hexo-config('related_post.enable')
 if hexo-config('reward.enable')
   @import '_layout/reward'
 
-@import '_tags/hexo'
-if hexo-config('tag_plugins.enable') != false
-  @import '_tags/button'
-  @import '_tags/gallery'
-  @import '_tags/hide'
-  @import '_tags/inlineImg'
-  @import '_tags/label'
-  @import '_tags/note'
-  @import '_tags/series'
-  @import '_tags/tabs'
-  @import '_tags/timeline'
+@import '_tags/*'
 
 if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
   @import '_mode/darkmode'
