@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-#waline-wrap
-  --waline-font-size: 1.1em
-  --waline-theme-color: $button-bg
-  --waline-active-color: $button-hover-color
+if hexo-config('comments.use')
+  #waline-wrap
+    --waline-font-size: 1.1em
+    --waline-theme-color: $button-bg
+    --waline-active-color: $button-hover-color
 
-  .wl-comment-actions > button:not(:last-child)
-    padding-right: 4px
+    .wl-comment-actions > button:not(:last-child)
+      padding-right: 4px
 
 if hexo-config('artalk.vote')
   .artalk-vote
@@ -32,6 +33,7 @@ if hexo-config('artalk.vote')
       font-size: .95em
       cursor: pointer
       transition: all .2s ease
+      -webkit-user-select: none
       user-select: none
 
       i,
@@ -177,6 +179,7 @@ if hexo-config('mermaid.enable')
 
       if hexo-config('mermaid.zoom_pan')
         cursor: grab
+        -webkit-user-select: none
         user-select: none
         touch-action: none
 
@@ -304,4 +307,5 @@ mjx-assistive-mml
   height: 1px !important
   overflow: hidden !important
   clip-path: inset(50%)
+  -webkit-user-select: none
   user-select: none

@@ -548,7 +548,6 @@ module.exports = {
     internal_custom_format: null,
     option: null
   },
-  css_prefix: true,
   enter_transitions: true,
   preloader: {
     enable: false,

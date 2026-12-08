@@ -1,20 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 // 共用原生搜索弹层，各搜索服务负责索引与排序。
-export const escapeHtml = text => String(text ?? '')
-  .replace(/&/g, '&amp;')
-  .replace(/</g, '&lt;')
-  .replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;')
+import { escapeHtml, safeUrl } from '../shared/html.js'
 
-export const safeSearchUrl = raw => {
-  try {
-    const resolved = new URL(String(raw || ''), location.origin)
-    return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : ''
-  } catch {
-    return ''
-  }
-}
+export { escapeHtml }
+export const safeSearchUrl = raw => safeUrl(raw, '')
 
 export const renderSearchPagination = ($pagination, $paginationList, page, nbPages, visible = true) => {
   if (!$pagination || !$paginationList) return

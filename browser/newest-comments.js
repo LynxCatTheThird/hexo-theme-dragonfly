@@ -1,21 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-(() => {
-  const escapeHtml = str => String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
+import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
 
-  const safeUrl = raw => {
-    try {
-      const resolved = new URL(String(raw || ''), location.origin)
-      return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : '#'
-    } catch {
-      return '#'
-    }
-  }
+(() => {
+  const safeUrl = raw => resolveSafeUrl(raw, '#')
 
   const changeContent = (content, labels) => {
     if (!content) return ''

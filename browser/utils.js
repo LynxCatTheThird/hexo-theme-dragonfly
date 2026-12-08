@@ -18,37 +18,6 @@
       return debounced
     },
 
-    throttle: (func, wait, options = {}) => {
-      let timeout, args
-      let previous = 0
-
-      const later = () => {
-        previous = options.leading === false ? 0 : new Date().getTime()
-        timeout = null
-        func(...args)
-        if (!timeout) args = null
-      }
-
-      return (...params) => {
-        const now = new Date().getTime()
-        if (!previous && options.leading === false) previous = now
-        const remaining = wait - (now - previous)
-        args = params
-
-        if (remaining <= 0 || remaining > wait) {
-          if (timeout) {
-            clearTimeout(timeout)
-            timeout = null
-          }
-          previous = now
-          func(...args)
-          if (!timeout) args = null
-        } else if (!timeout && options.trailing !== false) {
-          timeout = setTimeout(later, remaining)
-        }
-      }
-    },
-
     rafThrottle: fn => {
       let rafId = null
       const throttled = (...args) => {
@@ -79,11 +48,8 @@
       remove: () => {
         document.body.style.paddingRight = ''
         document.body.style.overflow = ''
-        const header = document.getElementById('page-header')
         const menu = document.getElementById('menus')
-        if (header && menu && header.classList.contains('nav-fixed')) {
-          menu.style.paddingRight = ''
-        }
+        if (menu) menu.style.paddingRight = ''
       }
     },
 
@@ -125,35 +91,13 @@
       }
     },
 
-    scrollToDest: (pos, time = 500) => {
+    scrollToDest: pos => {
       const currentPos = window.scrollY
       const isNavFixed = document.getElementById('page-header').classList.contains('fixed')
       if (currentPos > pos || isNavFixed) pos = pos - 70
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        window.scrollTo({ top: pos, behavior: 'instant' })
-        return
-      }
-
-      if ('scrollBehavior' in document.documentElement.style) {
-        window.scrollTo({
-          top: pos,
-          behavior: 'smooth'
-        })
-        return
-      }
-
-      const startTime = performance.now()
-      const animate = currentTime => {
-        const timeElapsed = currentTime - startTime
-        const progress = Math.min(timeElapsed / time, 1)
-        const easedProgress = 1 - Math.pow(1 - progress, 4) // 四次方缓出曲线。
-        window.scrollTo(0, currentPos + (pos - currentPos) * easedProgress)
-        if (progress < 1) {
-          requestAnimationFrame(animate)
-        }
-      }
-      requestAnimationFrame(animate)
+      const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+      window.scrollTo({ top: pos, behavior })
     },
 
     animateIn: (ele, animation) => {
