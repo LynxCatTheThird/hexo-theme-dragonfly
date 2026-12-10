@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+import { escapeHtml } from './shared/html.js'
+
 export const createSubtitleController = ({ win = window, doc = document, dragonfly = win.dragonfly, fetchImpl = win.fetch?.bind(win) } = {}) => {
   let seq = 0
 
@@ -27,13 +29,14 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
       }, typed_option))
     }
 
-    const processSubtitle = (content, extraContents = []) => {
+    const processSubtitle = (content, extraContents = [], { escapeForTyped = false } = {}) => {
       if (signal?.aborted) return
       if (effect) {
+        const format = val => (escapeForTyped ? escapeHtml(val) : val)
         const list = content === subContent ? [] : subContent.slice()
-        if (extraContents.length > 0) list.unshift(...extraContents)
-        if (typeof content === 'string') list.unshift(content)
-        else if (Array.isArray(content)) list.unshift(...content)
+        if (extraContents.length > 0) list.unshift(...extraContents.map(format))
+        if (typeof content === 'string') list.unshift(format(content))
+        else if (Array.isArray(content)) list.unshift(...content.map(format))
         if (list.length > 0) initTyped(list)
       } else {
         target.textContent = typeof content === 'string'
@@ -61,7 +64,7 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
           .then(parser)
           .then(({ content, extra = [] }) => {
             if (signal?.aborted || currentSeq !== seq) return
-            processSubtitle(content, extra)
+            processSubtitle(content, extra, { escapeForTyped: true })
           })
           .catch(err => {
             if (signal?.aborted || currentSeq !== seq) return

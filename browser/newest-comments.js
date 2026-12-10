@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
+import { escapeHtml, safeUrl as resolveSafeUrl, safeMediaUrl } from './shared/html.js'
 
 (() => {
   const safeUrl = raw => resolveSafeUrl(raw, '#')
@@ -32,8 +32,9 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
 
     ele.innerHTML = array.map(item => {
       const url = escapeHtml(safeUrl(item.url))
-      const avatarHtml = avatar && item.avatar
-        ? `<a href="${url}" class="thumbnail"><img ${imgAttr}="${escapeHtml(safeUrl(item.avatar))}" alt="${escapeHtml(item.nick)}" ${lazyAttr}></a>`
+      const safeAvatar = avatar && item.avatar ? safeMediaUrl(item.avatar, '') : ''
+      const avatarHtml = safeAvatar
+        ? `<a href="${url}" class="thumbnail"><img ${imgAttr}="${escapeHtml(safeAvatar)}" alt="${escapeHtml(item.nick)}" ${lazyAttr}></a>`
         : ''
       const content = escapeHtml(item.content)
       const nick = escapeHtml(item.nick)
@@ -74,13 +75,16 @@ import { escapeHtml, safeUrl as resolveSafeUrl } from './shared/html.js'
     })
     if (signal.aborted) throw new Error('Aborted')
     if (!Array.isArray(res)) throw new Error('Invalid Twikoo response')
-    return res.map(e => ({
-      content: changeContent(e.comment, labels),
-      avatar: e.avatar,
-      nick: e.nick,
-      url: (e.url || '') + '#' + e.id,
-      date: new Date(e.created).toISOString()
-    }))
+    return res.map(e => {
+      const parsedDate = new Date(e.created)
+      return {
+        content: changeContent(e.comment, labels),
+        avatar: e.avatar,
+        nick: e.nick,
+        url: (e.url || '') + '#' + e.id,
+        date: Number.isNaN(parsedDate.getTime()) ? '' : parsedDate.toISOString()
+      }
+    })
   }
 
   const fetchArtalk = async (provider, limit, labels, signal) => {

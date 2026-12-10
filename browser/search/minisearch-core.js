@@ -4,15 +4,17 @@ import MiniSearch from 'minisearch'
 import { escapeHtml } from '../shared/html.js'
 import { findMatches, mergeMatchesIntoSlices, highlightTextHtml } from './highlight.js'
 
-const LATIN_TOKEN_RE = /[a-z0-9]+(?:[+#]+|(?:[-._/]+[a-z0-9]+)+[+#]*)?/g
+const CJK_CHAR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const CJK_RUN_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu
+const WORD_TOKEN_RE = /[\p{L}\p{N}]+(?:[+#]+|(?:[-._/]+[\p{L}\p{N}]+)+[+#]*)?/gu
 
 export const tokenize = (text, mode = 'index') => {
   const lower = String(text ?? '').toLowerCase()
   if (!lower) return []
   const tokens = []
 
-  for (const match of lower.matchAll(LATIN_TOKEN_RE)) {
+  const nonCjk = lower.replace(CJK_RUN_RE, ' ')
+  for (const match of nonCjk.matchAll(WORD_TOKEN_RE)) {
     const token = match[0]
     tokens.push(token)
     if (/[-._/]/.test(token)) {
@@ -40,14 +42,11 @@ export const tokenize = (text, mode = 'index') => {
 }
 
 const normalizeDocUrl = raw => {
-  let decoded = String(raw || '').trim()
-  if (!decoded) return ''
-  try {
-    decoded = decodeURIComponent(decoded)
-  } catch {}
-  return /^https?:\/\//i.test(decoded)
-    ? decoded.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => proto + rest.replace(/\/{2,}/g, '/'))
-    : decoded.replace(/\/{2,}/g, '/')
+  const trimmed = String(raw || '').trim()
+  if (!trimmed) return ''
+  return /^https?:\/\//i.test(trimmed)
+    ? trimmed.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => proto + rest.replace(/\/{2,}/g, '/'))
+    : trimmed.replace(/\/{2,}/g, '/')
 }
 
 export const createMiniSearchIndex = (docs = []) => {
@@ -59,7 +58,7 @@ export const createMiniSearchIndex = (docs = []) => {
       tokenize: text => tokenize(text, 'query'),
       boost: { title: 8, tagsText: 5, categoriesText: 4, headings: 3, content: 1 },
       prefix: true,
-      fuzzy: term => (/^[a-z0-9]{4,}$/i.test(term) ? (term.length <= 4 ? 1 : 0.25) : false),
+      fuzzy: term => (!CJK_CHAR_RE.test(term) && /^[\p{L}\p{N}]{4,}$/u.test(term) ? (term.length <= 4 ? 1 : 0.25) : false),
       combineWith: 'AND'
     }
   })
@@ -95,6 +94,16 @@ export const searchMiniIndex = (index, query, { topN = 1, origin = typeof locati
   if (!index || !trimmed) return []
 
   const rawTerms = trimmed.split(/\s+/).filter(Boolean)
+  const lowerRawTerms = rawTerms.map(t => t.toLowerCase())
+  const hasMultiCharWordQuery = lowerRawTerms.some(t => {
+    const nonCjk = t.replace(CJK_RUN_RE, ' ')
+    const words = nonCjk.match(WORD_TOKEN_RE)
+    return words && words.some(word => word.length >= 2)
+  })
+  const hasMultiCharCjkQuery = rawTerms.some(t => {
+    const runs = t.match(CJK_RUN_RE)
+    return runs && runs.some(run => run.length >= 2)
+  })
   const results = index.search(trimmed)
   const items = []
 
@@ -108,10 +117,29 @@ export const searchMiniIndex = (index, query, { topN = 1, origin = typeof locati
       continue
     }
 
-    const highlightTerms = [...new Set([...rawTerms, ...(hit.terms || [])])]
-    parsedUrl.searchParams.set('highlight', rawTerms.join(' '))
+    const matchedTerms = Array.isArray(hit.terms) ? hit.terms : []
+    const expandedNonCjk = hasMultiCharWordQuery
+      ? matchedTerms.filter(term => {
+          if (CJK_CHAR_RE.test(term) || term.length < 2) return false
+          const lower = term.toLowerCase()
+          return !lowerRawTerms.some(raw => raw.includes(lower))
+        })
+      : []
+    const primaryHighlightTerms = [...new Set([...rawTerms, ...expandedNonCjk])]
+    const fallbackHighlightTerms = [
+      ...new Set([
+        ...primaryHighlightTerms,
+        ...matchedTerms.filter(term => (!CJK_CHAR_RE.test(term) && term.length >= 2) || (CJK_CHAR_RE.test(term) && hasMultiCharCjkQuery))
+      ])
+    ]
 
-    const titleMatches = findMatches(highlightTerms, hit.title)
+    const urlHighlightTerms = [...new Set([...rawTerms, ...expandedNonCjk.slice(0, 6)])]
+    parsedUrl.searchParams.set('highlight', urlHighlightTerms.join(' '))
+
+    let titleMatches = findMatches(primaryHighlightTerms, hit.title)
+    if (!titleMatches.length && fallbackHighlightTerms.length > primaryHighlightTerms.length) {
+      titleMatches = findMatches(fallbackHighlightTerms, hit.title)
+    }
     const titleHits = []
     for (const m of titleMatches) {
       if (!titleHits.length || m.position >= titleHits[titleHits.length - 1].position + titleHits[titleHits.length - 1].length) {
@@ -128,7 +156,10 @@ export const searchMiniIndex = (index, query, { topN = 1, origin = typeof locati
         })
       : escapeHtml(hit.title)
 
-    const contentMatches = findMatches(highlightTerms, hit.content)
+    let contentMatches = findMatches(primaryHighlightTerms, hit.content)
+    if (!contentMatches.length && fallbackHighlightTerms.length > primaryHighlightTerms.length) {
+      contentMatches = findMatches(fallbackHighlightTerms, hit.content)
+    }
     const contentSlices = mergeMatchesIntoSlices(hit.content, contentMatches, { maxLength: 120, preContext: 24, topN })
     const snippetsHtml = contentSlices.map(slice => `<p class="search-result">${highlightTextHtml(hit.content, slice)}</p>`).join('')
 

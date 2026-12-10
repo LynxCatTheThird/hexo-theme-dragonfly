@@ -12,13 +12,18 @@ const safeEscape = value => escapeHTML(value == null ? '' : String(value))
 
 const flinkFn = (args, content) => {
   const data = hexo.render.renderSync({ text: content, engine: 'yaml' })
+  if (!Array.isArray(data)) return '<div class="flink"></div>'
   let result = ''
 
   data.forEach(item => {
+    if (!item || typeof item !== 'object') return
     const className = item.class_name ? `<div class="flink-name">${safeEscape(item.class_name)}</div>` : ''
     const classDesc = item.class_desc ? `<div class="flink-desc">${safeEscape(item.class_desc)}</div>` : ''
+    const links = Array.isArray(item.link_list) ? item.link_list : []
 
-    const listResult = item.link_list.map(link => `
+    const listResult = links.map(link => {
+      if (!link || typeof link !== 'object') return ''
+      return `
       <div class="flink-list-item">
         <a href="${safeEscape(link.link)}" title="${safeEscape(link.name)}" target="_blank">
           <div class="flink-item-icon">
@@ -27,7 +32,8 @@ const flinkFn = (args, content) => {
           <div class="flink-item-name">${safeEscape(link.name)}</div>
           <div class="flink-item-desc" title="${safeEscape(link.descr)}">${safeEscape(link.descr)}</div>
         </a>
-      </div>`).join('')
+      </div>`
+    }).join('')
 
     result += `${className}${classDesc}<div class="flink-list">${listResult}</div>`
   })

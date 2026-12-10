@@ -157,10 +157,22 @@
           Fancybox.destroy()
           window.fancyboxRun = false
         }, 'fancybox')
+        const safeLightboxHref = raw => {
+          const trimmed = String(raw ?? '').trim()
+          if (!trimmed) return ''
+          if (/^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|ico|x-icon);/i.test(trimmed)) return trimmed
+          try {
+            const resolved = new URL(trimmed, location.origin)
+            return ['http:', 'https:'].includes(resolved.protocol) ? resolved.href : ''
+          } catch {
+            return ''
+          }
+        }
         ele.forEach(i => {
           const target = i.parentNode.tagName === 'PICTURE' ? i.parentNode : i
           if (target.parentNode.tagName !== 'A') {
-            const dataSrc = i.dataset.lazySrc || i.src
+            const dataSrc = safeLightboxHref(i.dataset.lazySrc || i.src)
+            if (!dataSrc) return
             const dataCaption = i.title || i.alt || ''
             dragonfly.wrap(target, 'a', { href: dataSrc, 'data-fancybox': 'gallery', 'data-caption': dataCaption, 'data-thumb': dataSrc })
           }

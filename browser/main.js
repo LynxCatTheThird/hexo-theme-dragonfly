@@ -267,7 +267,8 @@ document.addEventListener('DOMContentLoaded', () => {
     window.lazyLoadInstance = new LazyLoad({
       elements_selector: 'img',
       threshold: 0,
-      data_src: 'lazy-src'
+      data_src: 'lazy-src',
+      data_srcset: 'lazy-srcset'
     })
 
     dragonfly.addGlobalFn('pageLoad', () => {
@@ -308,7 +309,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const optionalModuleMatches = {
     echarts_runtime: () => Boolean(document.querySelector('#article-container .echarts-container')),
-    mermaid_runtime: () => Boolean(document.querySelector('#article-container .mermaid-wrap, #article-container pre > code.mermaid')),
+    mermaid_runtime: () => Boolean(document.querySelector('#article-container .mermaid-wrap, #article-container pre > code.mermaid, #article-container pre > code.language-mermaid')),
     chartjs_runtime: () => Boolean(document.querySelector('#article-container .chartjs-container')),
     subtitle_runtime: () => Boolean(document.getElementById('subtitle')),
     shuoshuo_runtime: () => GLOBAL_CONFIG_SITE.pageType === 'shuoshuo',

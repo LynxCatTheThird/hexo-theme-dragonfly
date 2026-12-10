@@ -27,10 +27,10 @@ hexo.extend.helper.register('inject_head_js', function () {
         }
       },
       get: key => {
-        const itemStr = localStorage.getItem(key)
-        if (!itemStr) return
-
         try {
+          const itemStr = localStorage.getItem(key)
+          if (!itemStr) return
+
           const data = JSON.parse(itemStr)
 
           if (data.expiry && Date.now() > data.expiry) {
@@ -40,7 +40,9 @@ hexo.extend.helper.register('inject_head_js', function () {
 
           return data.value
         } catch {
-          localStorage.removeItem(key)
+          try {
+            localStorage.removeItem(key)
+          } catch {}
         }
       }
     }

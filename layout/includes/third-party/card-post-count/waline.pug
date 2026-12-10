@@ -1,22 +1,27 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 if theme.waline && theme.waline.serverURL
-  - const serverURL = theme.waline.serverURL.replace(/\/$/, '')
+  - const serverURL = theme.waline.serverURL.replace(/\/+$/, '')
   script(data-swup-reload-script).
     (() => {
       async function loadWaline () {
         try {
+          const signal = dragonfly.pageSignal
           const eleGroup = document.querySelectorAll('#recent-posts .waline-comment-count')
-          const keyArray = Array.from(eleGroup).map(i => i.getAttribute('data-path'))
+          if (!eleGroup.length) return
+          const keyArray = Array.from(eleGroup).map(i => i.getAttribute('data-path') || '')
+          const params = new URLSearchParams({ type: 'count', url: keyArray.join(',') })
 
-          const res = await fetch(`!{serverURL}/api/comment?type=count&url=${keyArray}`, { method: 'GET' })
+          const res = await fetch(`!{serverURL}/api/comment?${params}`, { method: 'GET', signal })
+          if (!res.ok) throw new Error(`HTTP ${res.status}`)
           const result = await res.json()
+          if (signal.aborted || !Array.isArray(result?.data)) return
 
           result.data.forEach((count, index) => {
-            if (eleGroup[index]) eleGroup[index].textContent = count
+            if (eleGroup[index]?.isConnected) eleGroup[index].textContent = count
           })
         } catch (err) {
-          console.error(err)
+          if (err?.name !== 'AbortError') console.error(err)
         }
       }
 

@@ -20,9 +20,16 @@ const addPostOutdateNotice = () => {
   const ele = document.getElementById('post-outdate-notice')
   if (!ele) return
 
-  const { limitDay, message, postUpdate } = JSON.parse(ele.getAttribute('data'))
+  let data
+  try {
+    data = JSON.parse(ele.getAttribute('data') || '{}')
+  } catch {
+    return
+  }
+  const { limitDay, message, postUpdate } = data
   const diffDay = dragonfly.diffDate(postUpdate)
-  if (diffDay >= limitDay) {
+  const limit = Number(limitDay)
+  if (Number.isFinite(diffDay) && Number.isFinite(limit) && diffDay >= limit) {
     const desc = ele.querySelector('.post-notice-desc') || ele
     desc.textContent = String(message || '').replace(/\$\{days}/g, diffDay)
     ele.hidden = false

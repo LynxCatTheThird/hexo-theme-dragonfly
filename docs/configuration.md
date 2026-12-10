@@ -8,7 +8,7 @@
 
 | 位置                                 | 职责                          | 示例                                  |
 | ------------------------------------ | ----------------------------- | ------------------------------------- |
-| 站点 `_config.yml`                   | Hexo 地址、目录、生成器和插件 | `url`、`root`、`theme`、`search.path` |
+| 站点 `_config.yml`                   | Hexo 地址、目录、生成器和插件 | `url`、`root`、`theme`、`permalink`   |
 | 站点 `_config.dragonfly.yml`         | 日常主题设置                  | 菜单、侧栏、公式、评论、CDN           |
 | 站点 `_config.yml` 的 `theme_config` | 对主题设置的进一步覆盖        | 临时验证或多环境配置                  |
 | 主题目录 `_config.yml`               | 随版本维护的主题默认设置      | 新字段的默认值与说明                  |
@@ -202,7 +202,7 @@ noticeOutdate:
 主题内置两套零外部 CLI 的客户端搜索方案，无需额外安装 `hexo-generator-searchdb`：
 
 * **`minisearch`（推荐中小站点，约 1~300 篇文章）**：构建时生成清洗后的紧凑 `search.json`（自动剔除代码块行号 `.gutter`、KaTeX/MathJax 渲染层、`svg`/`mermaid` 与隐藏数据），浏览器端支持中英混合分词、BM25+ 字段加权排序、英文前缀/拼写容错与单请求加载。
-* **`pagefind`（推荐中大型站点与多小节长文）**：构建时通过 Pagefind Node API 在内存中生成分片 WASM 倒排索引（`hexo generate` 与 `hexo server` 均开箱即用），按需加载分片并支持直达标题锚点的 `sub_results` 子结果。若站点使用 `hexo-yam` 压缩 JS，请在 `_config.yml` 的 `minify.js.exclude` 中排除 `pagefind/**`。
+* **`pagefind`（推荐中大型站点与多小节长文）**：构建时通过 Pagefind Node API 在内存中生成分片 WASM 倒排索引（`hexo generate` 与 `hexo server` 均开箱即用），按需加载分片并支持直达标题锚点的 `sub_results` 子结果。若站点使用 `hexo-yam` 压缩静态目录中的 JS，请在 `_config.yml` 的 `minify.js.exclude` 中排除 `**/pagefind/**`。
 
 站点 `_config.dragonfly.yml`：
 
@@ -242,7 +242,7 @@ navigation:
     - /policy/
 ```
 
-预加载同时要求 `cache` 和 `preload` 为 `true`。`exclude` 精确比较 URL 的 `pathname`：部署在 `/blog/` 时写 `/blog/policy/`，查询参数和片段不参与匹配。单个链接或其父元素可添加 `data-no-swup`，让链接走普通整页导航。
+预加载同时要求 `cache` 和 `preload` 为 `true`。`exclude` 精确比较 URL 的 `pathname`（填写站点内路径如 `/policy/`，子路径部署时会自动拼接 `root`，已含 `root` 也不会重复拼接），查询参数和片段不参与匹配。单个链接或其父元素可添加 `data-no-swup`，让链接走普通整页导航。
 
 ## 评论、字数与访问统计
 
@@ -294,7 +294,7 @@ CDN:
 
 这两个 provider 的主地址固定包含版本；`custom_format` 仅在选用 `custom` 时读取，原有自定义模板继续有效。zstatic 使用 cdnjs 的名称、路径和压缩文件映射；标记 `cdnjs: false` 的组件与 cdnjs provider 一样回退到 unpkg。
 
-浏览器回归使用本地发行文件验证 URL 规则与组件运行；实际 CDN 可达性单独检查。此次网络检查中部分 zstatic URL 返回 403/1010，实际可达性由服务端策略与网络环境决定。内置回退依据资源清单，在构建时确定最终 URL。
+浏览器回归使用本地发行文件验证 URL 规则与组件运行；实际 CDN 可达性由对应服务端策略与网络环境决定（zstatic 部分路径在某些网络环境下可能返回 403/1010，建议上线前抽检）。内置回退依据资源清单，在构建时确定最终 URL。
 
 ```yaml
 CDN:
@@ -339,7 +339,7 @@ CDN:
 | -------------------- | ---------------------------------------------------------------------- |
 | 配置修改后无变化     | 是否写在主题配置中；站点 `theme_config` 是否覆盖了同名项；是否重新生成 |
 | 公式仍显示源码       | Markdown 渲染职责、`math.use`、文章的 `math` 与 `per_page`             |
-| 搜索索引返回 404     | 搜索生成器是否安装、`search.path` 是否生成、子路径与 CDN 地址          |
+| 搜索索引返回 404     | `search.use` 是否正确、`minisearch.path` / `minisearch.CDN` 或 `pagefind.bundle_path` 与子路径 `root` 是否匹配 |
 | 图表显示为普通代码   | 对应组件是否开启；ECharts JSON 是否有效；Mermaid 是否使用标签写法      |
 | 切页后自定义按钮失效 | 初始化是否只在首次加载运行；是否注册页面挂载与清理                     |
 | 本地组件返回 404     | `source/pluginsSrc` 下是否具有实际文件及其关联字体、样式               |

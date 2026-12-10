@@ -187,7 +187,8 @@ if hexo-config('mermaid.enable')
           cursor: grabbing
 
   if hexo-config('mermaid.code_write')
-    pre > code.mermaid
+    pre > code.mermaid,
+    pre > code.language-mermaid
       display: none
 
 if hexo-config('chartjs.enable')

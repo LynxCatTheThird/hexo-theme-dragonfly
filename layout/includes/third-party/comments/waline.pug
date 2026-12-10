@@ -51,7 +51,7 @@ script(data-swup-reload-script).
         lightboxObserver && lightboxObserver.disconnect()
         destroyWaline(waline)
       }
-      dragonfly.addGlobalFn('pageCleanup', dispose)
+      dragonfly.addGlobalFn('pageCleanup', dispose, isShuoshuo ? 'walineShuoshuo' : 'waline')
 
       if (isShuoshuo) {
         window.shuoshuoComment.destroyWaline = () => {
@@ -74,8 +74,9 @@ script(data-swup-reload-script).
       else {
         dragonfly.getCSS('!{url_for(theme.asset.waline_css)}')
           .then(() => import('!{url_for(theme.asset.waline_js)}'))
-          .then(({ init }) => {
-            initFn = init || Waline.init
+          .then(mod => {
+            initFn = mod?.init || (typeof Waline !== 'undefined' ? Waline.init : null)
+            if (typeof initFn !== 'function') throw new Error('Waline init function not found')
             window.walineFn = initFn
             render()
           })

@@ -1,3 +1,12 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目文件；来源与署名见 NOTICE。
-script(type="module" src=url_for(theme.asset.navigation) data-navigation=JSON.stringify({cache: theme.navigation.cache, preload: theme.navigation.preload, timeout: theme.navigation.timeout, exclude: (theme.navigation.exclude || []).map(path => url_for(path)), assets: {scripts: url_for(theme.asset.swup_scripts), swup: url_for(theme.asset.swup), head: url_for(theme.asset.swup_head), a11y: url_for(theme.asset.swup_a11y), preload: url_for(theme.asset.swup_preload)}}))
+-
+  const navRoot = config.root || '/'
+  const resolveExclude = p => {
+    const raw = String(p || '').trim()
+    if (!raw) return ''
+    if (navRoot !== '/' && (raw === navRoot.slice(0, -1) || raw.startsWith(navRoot))) return raw
+    return url_for(raw)
+  }
+  const navExclude = (theme.navigation.exclude || []).map(resolveExclude).filter(Boolean)
+script(type="module" src=url_for(theme.asset.navigation) data-navigation=JSON.stringify({cache: theme.navigation.cache, preload: theme.navigation.preload, timeout: theme.navigation.timeout, exclude: navExclude, assets: {scripts: url_for(theme.asset.swup_scripts), swup: url_for(theme.asset.swup), head: url_for(theme.asset.swup_head), a11y: url_for(theme.asset.swup_a11y), preload: url_for(theme.asset.swup_preload)}}))

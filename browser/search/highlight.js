@@ -145,6 +145,8 @@ const highlightTextNode = (node, hits) => {
   node.parentNode.replaceChild(fragment, node)
 }
 
+const HIGHLIGHT_EXCLUDE_SELECTOR = 'button, select, textarea, script, style, [hidden], svg, math, .katex, mjx-container, .mermaid, .mermaid-wrap, .language-mermaid, .abc-music-sheet, .gallery-items, .gutter, .line-numbers-rows, .echarts-container, .chartjs-container, .post-notice, .copy-button, .code-expand-btn, .highlight-tools, .header-anchor, .headerlink, mark.search-keyword'
+
 export const highlightSearchWords = body => {
   if (!body) return
   const params = new URL(location.href).searchParams.getAll('highlight')
@@ -158,7 +160,7 @@ export const highlightSearchWords = body => {
   const nodes = []
   while (walker.nextNode()) {
     const parent = walker.currentNode.parentElement
-    if (parent && !parent.closest('button, select, textarea, script, style, [hidden], svg, math, .katex, mjx-container, .mermaid, .mermaid-wrap, mark.search-keyword')) {
+    if (parent && !parent.closest(HIGHLIGHT_EXCLUDE_SELECTOR)) {
       nodes.push(walker.currentNode)
     }
   }

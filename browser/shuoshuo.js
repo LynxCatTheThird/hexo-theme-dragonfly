@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { escapeHtml, safeUrl } from './shared/html.js'
+import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
 
 (() => {
   const sortDataByDate = data => data.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -35,14 +35,38 @@ import { escapeHtml, safeUrl } from './shared/html.js'
     }
   }
 
-  const addLazyload = (str, lazyConfig) => {
-    if (!lazyConfig.enable || lazyConfig.field !== 'site' || str.indexOf('<img') === -1) return str
-    const doc = new DOMParser().parseFromString(str, 'text/html')
+  const sanitizeRemoteHtml = str => {
+    const doc = new DOMParser().parseFromString(String(str ?? ''), 'text/html')
+    doc.querySelectorAll('script, iframe, object, embed, style, link, meta, base, form, template').forEach(el => el.remove())
+    for (const el of doc.body.querySelectorAll('*')) {
+      for (const attr of Array.from(el.attributes)) {
+        const name = attr.name.toLowerCase()
+        if (name.startsWith('on') || name === 'srcdoc') {
+          el.removeAttribute(attr.name)
+          continue
+        }
+        if (name === 'href' || name === 'xlink:href' || name === 'action' || name === 'formaction') {
+          const safe = safeUrl(attr.value, '')
+          if (!safe) el.removeAttribute(attr.name)
+        } else if (name === 'src') {
+          const safe = safeMediaUrl(attr.value, '')
+          if (!safe) el.removeAttribute(attr.name)
+        }
+      }
+    }
+    return doc.body.innerHTML
+  }
+
+  const addLazyload = (str, lazyConfig, isRemote = false) => {
+    const html = isRemote ? sanitizeRemoteHtml(str) : String(str ?? '')
+    if (!lazyConfig.enable || lazyConfig.field !== 'site' || html.indexOf('<img') === -1) return html
+    const doc = new DOMParser().parseFromString(html, 'text/html')
     doc.querySelectorAll('img').forEach(img => {
       if (lazyConfig.native) {
         img.setAttribute('loading', 'lazy')
       } else {
         const src = img.getAttribute('src')
+        if (!src) return
         img.setAttribute('data-lazy-src', src)
         if (lazyConfig.placeholder) img.setAttribute('src', lazyConfig.placeholder)
         else img.removeAttribute('src')
@@ -110,8 +134,11 @@ import { escapeHtml, safeUrl } from './shared/html.js'
 
     const renderData = dataSlice => {
       if (pageSignal.aborted || !article.isConnected) return
+      const isRemote = Boolean(config.shuoshuoUrl)
       const content = dataSlice.map(item => {
         const formattedDate = formatToTimeZone(item.date)
+        const rawDateValid = !Number.isNaN(new Date(item.date).getTime())
+        const diffTarget = rawDateValid ? item.date : formattedDate
         const tags = item.tags?.map(tag => `<span class="shuoshuo-tag">${escapeHtml(tag)}</span>`).join('') || ''
         const commentLabel = escapeHtml(config.commentLabel || 'Comment')
         const commentButton = item.key && config.commentsEnabled
@@ -120,7 +147,7 @@ import { escapeHtml, safeUrl } from './shared/html.js'
         const commentContainer = item.key
           ? `<div class="shuoshuo-comment no-comment" data-key="${escapeHtml(item.key)}"></div>`
           : ''
-        const avatarSrc = escapeHtml(safeUrl(item.avatar || config.avatar, ''))
+        const avatarSrc = escapeHtml(safeMediaUrl(item.avatar || config.avatar, ''))
 
         return `
           <div class="shuoshuo-item">
@@ -132,11 +159,11 @@ import { escapeHtml, safeUrl } from './shared/html.js'
                 <div class="shuoshuo-info">
                   <div class="shuoshuo-author">${escapeHtml(item.author || config.author)}</div>
                   <time class="shuoshuo-date" title="${escapeHtml(formattedDate)}">
-                    ${dragonfly.diffDate(formattedDate, true)}
+                    ${dragonfly.diffDate(diffTarget, true)}
                   </time>
                 </div>
               </div>
-              <div class="shuoshuo-content">${addLazyload(item.content, config.lazyload || {})}</div>
+              <div class="shuoshuo-content">${addLazyload(item.content, config.lazyload || {}, isRemote)}</div>
               <div class="shuoshuo-footer ${tags ? 'flex-between' : 'flex-end'}">
                 ${tags ? `<div class="shuoshuo-tags">${tags}</div>` : ''}
                 ${commentButton}
@@ -229,6 +256,7 @@ import { escapeHtml, safeUrl } from './shared/html.js'
     }
 
     const renderPage = page => {
+      runDestroy(window.shuoshuoComment)
       const start = (page - 1) * itemsPerPage
       renderData(data.slice(start, start + itemsPerPage))
       renderNavigation()

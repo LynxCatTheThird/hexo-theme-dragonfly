@@ -19,15 +19,24 @@ const SKIP_TAGS = new Set([
 
 const SKIP_CLASSES = new Set([
   'gutter',
+  'line-numbers-rows',
   'katex',
   'katex-html',
   'katex-mathml',
   'mermaid',
+  'language-mermaid',
   'mermaid-wrap',
+  'mermaid-src',
   'copy-button',
   'code-expand-btn',
   'echarts-container',
-  'chartjs-container'
+  'chartjs-container',
+  'chartjs-src',
+  'gallery-items',
+  'abc-music-sheet',
+  'header-anchor',
+  'headerlink',
+  'hide-button'
 ])
 
 const BLOCK_TAGS = new Set([
@@ -50,7 +59,11 @@ const BLOCK_TAGS = new Set([
   'dt',
   'dd',
   'section',
-  'article'
+  'article',
+  'button',
+  'figcaption',
+  'summary',
+  'caption'
 ])
 
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
@@ -91,16 +104,20 @@ const normalizeSearchUrl = (docPath, root = '/') => {
   return (base + rel).replace(/\/{2,}/g, '/')
 }
 
+const resolvePrimaryLanguage = (lang, fallback = 'en') => {
+  const raw = Array.isArray(lang) ? lang.find(item => item != null && String(item).trim()) : lang
+  const trimmed = String(raw || '').trim()
+  return trimmed || fallback
+}
+
 const shouldSkipElement = (tag, attrs) => {
   if (SKIP_TAGS.has(tag)) return true
   if (attrs['aria-hidden'] === 'true') return true
-  if (Object.prototype.hasOwnProperty.call(attrs, 'hidden')) return true
   if (Object.prototype.hasOwnProperty.call(attrs, 'data-pagefind-ignore')) return true
-  const classAttr = attrs.class
-  if (classAttr) {
-    for (const cls of String(classAttr).split(/\s+/)) {
-      if (SKIP_CLASSES.has(cls)) return true
-    }
+  const classes = attrs.class ? String(attrs.class).split(/\s+/).filter(Boolean) : []
+  if (Object.prototype.hasOwnProperty.call(attrs, 'hidden') && !classes.includes('tab-item-content')) return true
+  for (const cls of classes) {
+    if (SKIP_CLASSES.has(cls)) return true
   }
   return false
 }
@@ -124,8 +141,8 @@ const extractCleanText = html => {
       const skipped = skipDepth > 0 || shouldSkipElement(tag, attrs)
       const isHeading = !skipped && HEADING_TAGS.has(tag)
       if (!VOID_TAGS.has(tag)) {
-        tagStack.push({ tag, skipped: skipDepth === 0 && skipped, isHeading })
-        if (skipDepth > 0 || skipped) skipDepth++
+        tagStack.push({ tag, inSkip: skipped, isHeading })
+        if (skipped) skipDepth++
         if (isHeading) headingDepth++
       }
       if (skipDepth === 0 && BLOCK_TAGS.has(tag)) {
@@ -147,7 +164,7 @@ const extractCleanText = html => {
         contentParts.push(' ')
         if (headingDepth > 0) headingParts.push(' ')
       }
-      if (skipDepth > 0) skipDepth--
+      if (frame.inSkip && skipDepth > 0) skipDepth--
       if (frame.isHeading && headingDepth > 0) headingDepth--
     }
   }, { decodeEntities: true })
@@ -212,6 +229,7 @@ const loadPagefind = () => import('pagefind')
 module.exports = {
   isEncryptedPost,
   normalizeSearchUrl,
+  resolvePrimaryLanguage,
   extractCleanText,
   collectSearchDocs,
   loadPagefind

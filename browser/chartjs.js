@@ -33,7 +33,7 @@
         const chartSrc = item.firstElementChild
         const chartID = item.getAttribute('data-chartjs-id') || ('chartjs-' + index)
         const width = item.getAttribute('data-width')
-        const existingCanvas = document.getElementById(chartID)
+        const existingCanvas = item.querySelector('.chartjs-wrap canvas')
 
         const existingChart = existingCanvas && window.Chart.getChart(existingCanvas)
         if (existingChart && item.__chartTheme === theme && item.__chartDefinition === chartSrc.textContent) {
@@ -43,7 +43,7 @@
 
         if (existingCanvas) {
           destroyChart(existingCanvas)
-          existingCanvas.parentNode?.remove()
+          existingCanvas.closest('.chartjs-wrap')?.remove()
         }
 
         const chartDefinition = chartSrc.textContent

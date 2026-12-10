@@ -53,7 +53,10 @@
     }
 
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
-    const bg = getComputedStyle(document.body).backgroundColor || (isDark ? '#1e1e1e' : '#ffffff')
+    const computedBg = getComputedStyle(document.body).backgroundColor
+    const bg = (computedBg && computedBg !== 'transparent' && computedBg !== 'rgba(0, 0, 0, 0)')
+      ? computedBg
+      : (isDark ? '#1e1e1e' : '#ffffff')
     if (!clone.style.background) clone.style.background = bg
 
     const svgSource = new XMLSerializer().serializeToString(clone)
@@ -127,7 +130,7 @@
     window.addEventListener('resize', markRectDirty, { signal: ac.signal })
     window.addEventListener('scroll', markRectDirty, { signal: ac.signal, capture: true, passive: true })
     const getRect = () => {
-      if (rectDirty) {
+      if (rectDirty || !cachedRect.width || !cachedRect.height) {
         cachedRect = svg.getBoundingClientRect()
         rectDirty = false
       }
@@ -261,7 +264,7 @@
   }
 
   const codeToMermaid = $article => {
-    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid')
+    const codeMermaidEle = $article.querySelectorAll('pre > code.mermaid, pre > code.language-mermaid')
     if (!codeMermaidEle.length) return
     codeMermaidEle.forEach(ele => {
       const preEle = document.createElement('pre')
@@ -298,7 +301,8 @@
 
       let blockConfig = {}
       try {
-        blockConfig = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+        const parsed = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) blockConfig = parsed
       } catch (e) {
         console.warn('[mermaid] failed to parse dataset.config:', e)
       }

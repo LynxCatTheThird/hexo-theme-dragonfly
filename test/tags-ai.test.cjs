@@ -183,7 +183,7 @@ test('outdate-notice 模板与 addPostOutdateNotice 共用统一样式及多语�
   const outdateHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/outdate-notice.pug'), {
     theme,
     page: { updated: new Date('2024-01-01T00:00:00Z') },
-    full_date: date => date.toISOString(),
+    date_xml: date => date.toISOString(),
     _p: key => (key === 'post.outdate_notice.message' ? 'Updated ${days} days ago.' : key)
   })
   assert.ok(outdateHtml.includes('id="post-outdate-notice"'))

@@ -34,6 +34,8 @@ comments: true
 | `toc_style_simple`         | 当前文章的简化目录布局                                        |
 | `aside`                    | `false` 隐藏当前文章或独立页面的侧栏                          |
 | `comments`                 | `false` 隐藏当前页评论区                                      |
+| `noticeOutdate`            | `false` 关闭当前文章的时效过期提示                            |
+| `indexing`                 | `false` 将当前文章或页面排除出内置搜索索引                    |
 | `series`                   | 当前文章所属系列名称，用于系列标签与侧栏卡片                  |
 | `abcjs`                    | 在 `abcjs.enable: true`、`per_page: false` 时为当前页启用乐谱 |
 

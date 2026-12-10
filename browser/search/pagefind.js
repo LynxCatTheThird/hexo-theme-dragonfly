@@ -31,7 +31,7 @@ const initPagefind = () => {
   if (!config) return
   const { bundlePath, sub_results: subResultsLimit = 3, preload, pagination, languages } = config
   const enablePagination = Boolean(pagination?.enable)
-  const hitsPerPage = pagination?.hitsPerPage || 8
+  const hitsPerPage = Math.max(1, parseInt(pagination?.hitsPerPage, 10) || 8)
   const normalizedBundle = String(bundlePath || '/pagefind').replace(/\/+$/, '')
 
   const $searchDialog = document.querySelector('#pagefind-search .search-dialog')
@@ -45,6 +45,7 @@ const initPagefind = () => {
 
   let pf = null
   let isReady = false
+  let hasFailed = false
   let loadPromise = null
   let attemptCount = 0
   let currentPage = 0
@@ -57,6 +58,7 @@ const initPagefind = () => {
   const loadRuntime = () => {
     if (isReady && pf) return Promise.resolve(pf)
     if (loadPromise) return loadPromise
+    hasFailed = false
 
     const suffix = attemptCount > 0 ? `?retry=${attemptCount}` : ''
     attemptCount++
@@ -72,6 +74,7 @@ const initPagefind = () => {
         await mod.init()
         pf = mod
         isReady = true
+        hasFailed = false
         window.dispatchEvent(new Event('search:loaded'))
         return pf
       })
@@ -79,6 +82,7 @@ const initPagefind = () => {
         console.error('Pagefind initialization failed:', error)
         pf = null
         isReady = false
+        hasFailed = true
         window.dispatchEvent(new Event('search:loaded'))
       })
       .finally(() => {
@@ -88,10 +92,21 @@ const initPagefind = () => {
     return loadPromise
   }
 
+  const prefetchRuntime = () => {
+    if (!isReady && !hasFailed) loadRuntime()
+  }
+
   const { open: openSearch, close: closeSearch, resetActive } = createSearchDialog($searchDialog, {
     onOpen: () => {
-      if (!isReady) loadRuntime()
-      else $input.focus({ preventScroll: true })
+      if (isReady) {
+        $input.focus({ preventScroll: true })
+      } else if (hasFailed) {
+        const retryBtn = document.querySelector('#loading-database .search-retry')
+        if (retryBtn) retryBtn.focus({ preventScroll: true })
+        else loadRuntime()
+      } else {
+        loadRuntime()
+      }
     },
     onClose: () => clearTimeout(searchTimeout)
   })
@@ -121,8 +136,10 @@ const initPagefind = () => {
   }
 
   const renderPage = async (page, requestId) => {
-    const startIdx = enablePagination ? page * hitsPerPage : 0
-    const endIdx = enablePagination ? (page + 1) * hitsPerPage : 30
+    const safePage = enablePagination && page >= 0 && page * hitsPerPage < currentResults.length ? page : 0
+    currentPage = safePage
+    const startIdx = enablePagination ? safePage * hitsPerPage : 0
+    const endIdx = enablePagination ? (safePage + 1) * hitsPerPage : 30
     const slice = currentResults.slice(startIdx, endIdx)
 
     const hydrated = await Promise.all(slice.map(result => result.data()))
@@ -164,11 +181,11 @@ const initPagefind = () => {
     resetActive()
 
     const stats = languages.hits_stats.replace(/\$\{hits}/, currentResults.length)
-    $statsItem.innerHTML = `<hr><div class="search-result-stats">${stats}</div>`
+    $statsItem.innerHTML = `<hr><div class="search-result-stats">${escapeHtml(stats)}</div>`
 
     if (enablePagination) {
       const nbPages = Math.ceil(currentResults.length / hitsPerPage)
-      renderSearchPagination($pagination, $paginationList, page, nbPages, nbPages > 1)
+      renderSearchPagination($pagination, $paginationList, safePage, nbPages, nbPages > 1)
     } else {
       togglePagination(false)
     }
@@ -232,15 +249,21 @@ const initPagefind = () => {
   if ($closeBtn) dragonfly.addAppEventListener($closeBtn, 'click', closeSearch)
 
   if (enablePagination && $pagination) {
-    dragonfly.addAppEventListener($pagination, 'click', event => {
+    dragonfly.addAppEventListener($pagination, 'click', async event => {
       event.preventDefault()
       const link = event.target.closest('a[data-page]')
       if (!link) return
       const page = parseInt(link.dataset.page, 10)
-      if (!Number.isNaN(page) && currentResults.length > 0 && currentQuery) {
-        currentPage = page
+      if (!Number.isNaN(page) && page >= 0 && currentResults.length > 0 && currentQuery) {
         const requestId = ++searchRequestId
-        renderPage(page, requestId)
+        if ($loadingStatus) $loadingStatus.hidden = false
+        try {
+          await renderPage(page, requestId)
+        } catch (error) {
+          if (requestId === searchRequestId) console.error('Pagefind page render failed:', error)
+        } finally {
+          if (requestId === searchRequestId && $loadingStatus) $loadingStatus.hidden = true
+        }
       }
     })
   }
@@ -253,7 +276,10 @@ const initPagefind = () => {
       retry.type = 'button'
       retry.className = 'search-retry'
       retry.textContent = languages.retry
-      retry.addEventListener('click', () => loadRuntime())
+      retry.addEventListener('click', () => {
+        retry.disabled = true
+        loadRuntime()
+      })
       $loadDataItem.replaceChildren(retry)
       if ($searchDialog.open) retry.focus({ preventScroll: true })
       return
@@ -266,14 +292,14 @@ const initPagefind = () => {
 
   if (preload) loadRuntime()
   togglePagination(false)
-  bindSearchTriggers(openSearch, () => { if (!isReady) loadRuntime() })
+  bindSearchTriggers(openSearch, prefetchRuntime)
   highlightSearchWords(document.getElementById('article-container'))
 
   dragonfly.addGlobalFn('encrypt', () => highlightSearchWords(document.getElementById('article-container')), 'search')
   dragonfly.addAppEventListener(window, 'theme:page-load', () => {
     closeSearch()
     highlightSearchWords(document.getElementById('article-container'))
-    bindSearchTriggers(openSearch, () => { if (!isReady) loadRuntime() })
+    bindSearchTriggers(openSearch, prefetchRuntime)
   })
 }
 

@@ -43,8 +43,14 @@ if theme.structured_data && theme.structured_data.enable
       const isRootOrSubdomain = currentPath.split('/').filter(Boolean).length === 0;
 
       if (isRootOrSubdomain) {
-        const domain = new URL(config.url).hostname;
-        const alternateNames = [...(theme.structured_data.alternate_name || [])];
+        let domain = ''
+        try {
+          domain = config.url ? new URL(config.url).hostname : ''
+        } catch {}
+        const rawAlternate = theme.structured_data.alternate_name
+        const alternateNames = Array.isArray(rawAlternate)
+          ? [...rawAlternate]
+          : (typeof rawAlternate === 'string' && rawAlternate.trim() ? [rawAlternate.trim()] : [])
 
         if (config.subtitle) {
           alternateNames.push(config.subtitle);

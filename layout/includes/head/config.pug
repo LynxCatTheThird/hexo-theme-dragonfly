@@ -21,14 +21,14 @@
   let minisearch
   if (theme.search.use === 'minisearch') {
     const { CDN, path, preload, top_n_per_article, pagination } = theme.search.minisearch || {}
-    const searchPath = String(path || 'search.json').replace(/^\/+/, '')
+    const searchPath = String(path || 'search.json').replace(/^\/+/, '') || 'search.json'
     minisearch = {
       path: CDN || url_for(searchPath),
       preload: Boolean(preload),
       top_n_per_article: top_n_per_article ?? 1,
       pagination: {
         enable: Boolean(pagination && pagination.enable),
-        hitsPerPage: (pagination && pagination.hitsPerPage) || 8
+        hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
       },
       languages: {
         // 搜索提示文案。
@@ -49,7 +49,7 @@
       preload: Boolean(preload),
       pagination: {
         enable: Boolean(pagination && pagination.enable),
-        hitsPerPage: (pagination && pagination.hitsPerPage) || 8
+        hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
       },
       languages: {
         // 搜索提示文案。

@@ -54,36 +54,42 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
     --note-modern-default-border: $note-dark-modern-default-border
     --note-modern-default-bg: $note-dark-modern-default-bg
     --note-modern-default-text: $note-dark-modern-default-text
+    --note-modern-default-hover: $note-dark-modern-default-hover
     --note-primary-border: $note-dark-primary-border
     --note-primary-bg: $note-dark-primary-bg
     --note-primary-text: $note-dark-primary-text
     --note-modern-primary-border: $note-dark-modern-primary-border
     --note-modern-primary-bg: $note-dark-modern-primary-bg
     --note-modern-primary-text: $note-dark-modern-primary-text
+    --note-modern-primary-hover: $note-dark-modern-primary-hover
     --note-info-border: $note-dark-info-border
     --note-info-bg: $note-dark-info-bg
     --note-info-text: $note-dark-info-text
     --note-modern-info-border: $note-dark-modern-info-border
     --note-modern-info-bg: $note-dark-modern-info-bg
     --note-modern-info-text: $note-dark-modern-info-text
+    --note-modern-info-hover: $note-dark-modern-info-hover
     --note-success-border: $note-dark-success-border
     --note-success-bg: $note-dark-success-bg
     --note-success-text: $note-dark-success-text
     --note-modern-success-border: $note-dark-modern-success-border
     --note-modern-success-bg: $note-dark-modern-success-bg
     --note-modern-success-text: $note-dark-modern-success-text
+    --note-modern-success-hover: $note-dark-modern-success-hover
     --note-warning-border: $note-dark-warning-border
     --note-warning-bg: $note-dark-warning-bg
     --note-warning-text: $note-dark-warning-text
     --note-modern-warning-border: $note-dark-modern-warning-border
     --note-modern-warning-bg: $note-dark-modern-warning-bg
     --note-modern-warning-text: $note-dark-modern-warning-text
+    --note-modern-warning-hover: $note-dark-modern-warning-hover
     --note-danger-border: $note-dark-danger-border
     --note-danger-bg: $note-dark-danger-bg
     --note-danger-text: $note-dark-danger-text
     --note-modern-danger-border: $note-dark-modern-danger-border
     --note-modern-danger-bg: $note-dark-modern-danger-bg
     --note-modern-danger-text: $note-dark-modern-danger-text
+    --note-modern-danger-hover: $note-dark-modern-danger-hover
 
     #web_bg:before
       position: absolute
@@ -137,7 +143,12 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
 
     img:not(.cover)
       if hexo-config('lazyload.enable') && hexo-config('lazyload.blur') && !hexo-config('lazyload.placeholder')
-        filter: blur(0) brightness(.88) contrast(.95)
+        &:not([data-lazy-src]),
+        &.loaded
+          filter: blur(0) brightness(.88) contrast(.95)
+
+        &[data-lazy-src]:not(.loaded)
+          filter: blur(8px) brightness(.88) contrast(.95)
       else
         filter: brightness(.88) contrast(.95)
 
