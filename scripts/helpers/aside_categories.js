@@ -59,18 +59,19 @@ hexo.extend.helper.register('aside_categories', function (categories, options = 
             remaining = childList.remaining
           }
 
-          const isTopLevel = parentId === 'root'
-          const parentClass = isExpand && isTopLevel && child ? 'parent' : ''
-          result += `<li class="card-category-list-item ${parentClass}">`
-          result += `<a class="card-category-list-link" href="${this.url_for(cat.path)}">`
+          const hasExpandableChild = isExpand && Boolean(child)
+          const parentClass = hasExpandableChild ? ' parent' : ''
+          const linkExpandClass = hasExpandableChild && expandClass ? ` ${expandClass}` : ''
+          result += `<li class="card-category-list-item${parentClass}">`
+          result += `<a class="card-category-list-link${linkExpandClass}" href="${this.url_for(cat.path)}">`
           result += `<span class="card-category-list-name">${escapeHTML(cat.name)}</span>`
 
           if (showCount) {
             result += `<span class="card-category-list-count">${cat.length}</span>`
           }
 
-          if (isExpand && isTopLevel && child) {
-            result += `<i class="fas fa-caret-left ${expandClass}"></i>`
+          if (hasExpandableChild) {
+            result += '<i class="fas fa-caret-left"></i>'
           }
 
           result += '</a>'

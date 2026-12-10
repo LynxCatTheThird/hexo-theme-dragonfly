@@ -90,7 +90,7 @@ function checkOrSync ({ write = false } = {}) {
     }
   }
 
-  if (write) {
+  if (write && !mismatches.length) {
     fs.writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + '\n')
   }
 
@@ -100,8 +100,8 @@ function checkOrSync ({ write = false } = {}) {
 if (require.main === module) {
   const checkOnly = process.argv.includes('--check')
   const { mismatches } = checkOrSync({ write: !checkOnly })
-  if (checkOnly && mismatches.length) {
-    console.error('依赖版本不同步：\n' + mismatches.map(m => '- ' + m).join('\n'))
+  if (mismatches.length) {
+    console.error('依赖版本不同步或配置无效：\n' + mismatches.map(m => '- ' + m).join('\n'))
     process.exitCode = 1
   } else if (checkOnly) {
     console.log('plugins.yml 与 package.json 版本完全一致。')

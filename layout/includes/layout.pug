@@ -7,8 +7,10 @@
 - var pageType = globalPageType === 'post' ? 'post' : 'page'
 - pageType = page.type ? pageType + ' type-' + page.type : pageType
 
+- var htmlLang = Array.isArray(config.language) ? (config.language.find(item => item != null && String(item).trim()) || 'en') : config.language
+
 doctype html
-html(lang=config.language data-theme=theme.display_mode class=htmlClassHideAside)
+html(lang=htmlLang data-theme=theme.display_mode class=htmlClassHideAside)
   head
     include ./head.pug
   body

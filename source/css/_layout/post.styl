@@ -120,11 +120,12 @@ beautify()
     h6
       width: fit-content
 
-      a:not(.headerlink)
+      a:not(.headerlink):not(.header-anchor)
         position: relative
         z-index: 10
 
-      a.headerlink
+      a.headerlink,
+      a.header-anchor
         position: absolute
         top: 0
         right: 0

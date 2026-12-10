@@ -9,7 +9,7 @@ const initMiniSearch = () => {
   if (!config) return
   const { path, top_n_per_article: topN = 1, preload, pagination, languages } = config
   const enablePagination = Boolean(pagination?.enable)
-  const hitsPerPage = pagination?.hitsPerPage || 8
+  const hitsPerPage = Math.max(1, parseInt(pagination?.hitsPerPage, 10) || 8)
 
   const $searchDialog = document.querySelector('#minisearch-search .search-dialog')
   const $input = document.querySelector('#minisearch-search .search-input input')
@@ -22,6 +22,7 @@ const initMiniSearch = () => {
 
   let index = null
   let isfetched = false
+  let hasFailed = false
   let fetchPromise = null
   let currentPage = 0
   let currentResultItems = []
@@ -31,6 +32,7 @@ const initMiniSearch = () => {
   const fetchData = () => {
     if (isfetched) return Promise.resolve()
     if (fetchPromise) return fetchPromise
+    hasFailed = false
 
     fetchPromise = fetch(path)
       .then(response => {
@@ -40,11 +42,13 @@ const initMiniSearch = () => {
       .then(docs => {
         index = createMiniSearchIndex(Array.isArray(docs) ? docs : [])
         isfetched = true
+        hasFailed = false
         window.dispatchEvent(new Event('search:loaded'))
       })
       .catch(error => {
         console.error('MiniSearch index fetch failed:', error)
         isfetched = false
+        hasFailed = true
         index = null
         window.dispatchEvent(new Event('search:loaded'))
       })
@@ -55,10 +59,21 @@ const initMiniSearch = () => {
     return fetchPromise
   }
 
+  const prefetchData = () => {
+    if (!isfetched && !hasFailed) fetchData()
+  }
+
   const { open: openSearch, close: closeSearch, resetActive } = createSearchDialog($searchDialog, {
     onOpen: () => {
-      if (!isfetched) fetchData()
-      else $input.focus({ preventScroll: true })
+      if (isfetched) {
+        $input.focus({ preventScroll: true })
+      } else if (hasFailed) {
+        const retryBtn = document.querySelector('#loading-database .search-retry')
+        if (retryBtn) retryBtn.focus({ preventScroll: true })
+        else fetchData()
+      } else {
+        fetchData()
+      }
     },
     onClose: () => clearTimeout(searchTimeout)
   })
@@ -88,7 +103,7 @@ const initMiniSearch = () => {
     resetActive()
 
     const stats = languages.hits_stats.replace(/\$\{hits}/, resultItems.length)
-    $statsItem.innerHTML = `<hr><div class="search-result-stats">${stats}</div>`
+    $statsItem.innerHTML = `<hr><div class="search-result-stats">${escapeHtml(stats)}</div>`
 
     if (enablePagination) {
       const nbPages = Math.ceil(resultItems.length / hitsPerPage)
@@ -182,7 +197,10 @@ const initMiniSearch = () => {
       retry.type = 'button'
       retry.className = 'search-retry'
       retry.textContent = languages.retry
-      retry.addEventListener('click', () => fetchData())
+      retry.addEventListener('click', () => {
+        retry.disabled = true
+        fetchData()
+      })
       $loadDataItem.replaceChildren(retry)
       if ($searchDialog.open) retry.focus({ preventScroll: true })
       return
@@ -195,14 +213,14 @@ const initMiniSearch = () => {
 
   if (preload) fetchData()
   togglePagination(false)
-  bindSearchTriggers(openSearch, () => { if (!isfetched) fetchData() })
+  bindSearchTriggers(openSearch, prefetchData)
   highlightSearchWords(document.getElementById('article-container'))
 
   dragonfly.addGlobalFn('encrypt', () => highlightSearchWords(document.getElementById('article-container')), 'search')
   dragonfly.addAppEventListener(window, 'theme:page-load', () => {
     closeSearch()
     highlightSearchWords(document.getElementById('article-container'))
-    bindSearchTriggers(openSearch, () => { if (!isfetched) fetchData() })
+    bindSearchTriggers(openSearch, prefetchData)
   })
 }
 

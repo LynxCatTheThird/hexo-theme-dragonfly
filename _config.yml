@@ -616,7 +616,7 @@ note:
 
 mermaid:
   enable: false
-  # 适配输出为 pre > code.mermaid 的围栏；若站点开启 highlight.js，需将其加入 exclude_languages。
+  # 适配输出为 pre > code.mermaid / code.language-mermaid 的围栏；若站点开启 highlight.js，需将 mermaid 加入 exclude_languages。
   code_write: false
   # 浅色和深色模式的图表主题。
   theme:
@@ -819,7 +819,7 @@ navigation:
   preload: false
   # 页面和脚本加载超时，单位：毫秒。
   timeout: 10000
-  # 精确匹配 pathname，子路径部署务必含 root，如 /blog/policy/；查询参数与片段不参与比较。
+  # 精确匹配 pathname（填写站点内路径如 /policy/，子路径 root 会自动拼接，已含 root 也不会重复拼接）；查询参数与片段不参与比较。
   exclude:
     # - /policy/
 

@@ -68,7 +68,7 @@ export const renderSearchPagination = ($pagination, $paginationList, page, nbPag
 }
 
 const isEditableElement = el => Boolean(
-  el && (el.matches('input, textarea, select') || el.isContentEditable)
+  el && typeof el.matches === 'function' && (el.matches('input, textarea, select') || el.isContentEditable)
 )
 
 export const createSearchDialog = (dialog, { onOpen, onClose, listSelector = '.search-result-list a[href], .ais-Hits-list a[href]' } = {}) => {
@@ -121,7 +121,7 @@ export const createSearchDialog = (dialog, { onOpen, onClose, listSelector = '.s
   })
 
   dragonfly.addAppEventListener(dialog, 'keydown', event => {
-    if (!dialog.open) return
+    if (!dialog.open || event.isComposing) return
     if (event.key === 'ArrowDown') {
       event.preventDefault()
       setActive(activeIndex + 1)
@@ -129,25 +129,27 @@ export const createSearchDialog = (dialog, { onOpen, onClose, listSelector = '.s
       event.preventDefault()
       const links = getLinks()
       setActive(activeIndex <= 0 ? links.length - 1 : activeIndex - 1)
-    } else if (event.key === 'Enter' && !event.isComposing && activeIndex >= 0) {
+    } else if (event.key === 'Enter' && activeIndex >= 0) {
+      if (event.target?.closest?.('button, a[href]')) return
       const links = getLinks()
-      if (links[activeIndex]) {
+      const target = links[activeIndex]
+      if (target && target.classList.contains('search-hit-active')) {
         event.preventDefault()
-        links[activeIndex].click()
+        target.click()
       }
     }
   })
 
   dragonfly.addAppEventListener(document, 'keydown', event => {
-    if (event.defaultPrevented) return
-    const key = event.key.toLowerCase()
+    if (event.defaultPrevented || event.isComposing) return
+    const key = typeof event.key === 'string' ? event.key.toLowerCase() : ''
     if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === 'k') {
       event.preventDefault()
       if (dialog.open) close()
       else open()
       return
     }
-    if (!dialog.open && event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && !isEditableElement(document.activeElement)) {
+    if (!dialog.open && !document.querySelector('dialog[open]') && event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && !isEditableElement(document.activeElement)) {
       event.preventDefault()
       open()
     }

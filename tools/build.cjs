@@ -29,7 +29,12 @@ function build ({ development = false } = {}) {
     .map(file => file.split(path.sep).join('/'))
     .filter(file => file.endsWith('.js'))
     .sort()
-  const notices = ['LICENSE', 'NOTICE', ...fs.readdirSync(path.join(root, 'LICENSES')).sort().map(file => `LICENSES/${file}`)]
+  const licensesDir = path.join(root, 'LICENSES')
+  const licenseFiles = fs.readdirSync(licensesDir, { withFileTypes: true })
+    .filter(entry => entry.isFile() && !entry.name.startsWith('.'))
+    .map(entry => `LICENSES/${entry.name}`)
+    .sort()
+  const notices = ['LICENSE', 'NOTICE', ...licenseFiles]
   const sourceHash = digest([mode, fs.readFileSync(__filename), fs.readFileSync(path.join(root, 'package.json')), ...notices.flatMap(file => [file, fs.readFileSync(path.join(root, file))]), ...sources.flatMap(file => [file, fs.readFileSync(path.join(root, 'browser', file))])].join('\0'))
   try {
     // 输入未变仍需校验每个输出，修复被删除或被外部修改的构建文件。
@@ -56,6 +61,7 @@ function build ({ development = false } = {}) {
   if (manifest.imports[manifest.entries.utils].length) throw new Error('The synchronous dragonfly compatibility bundle must not import ESM dependencies')
   // 清理只影响本地构建目录；部署端仍需保留供旧页面读取的历史版本。
   fs.rmSync(target, { recursive: true, force: true })
+  fs.rmSync(path.join(root, 'dist/source/licenses/dragonfly'), { recursive: true, force: true })
   for (const file of notices) result.outputFiles.push({ path: path.join(root, 'dist/source/licenses/dragonfly', file), contents: fs.readFileSync(path.join(root, file)) })
   for (const file of result.outputFiles) {
     fs.mkdirSync(path.dirname(file.path), { recursive: true })

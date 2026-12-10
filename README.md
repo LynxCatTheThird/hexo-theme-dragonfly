@@ -37,7 +37,7 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 
 - 布局：响应式页面、侧栏、文章目录、阅读模式与深色模式。
 - 内容：代码工具栏、标签插件、KaTeX 与 MathJax 预渲染、ECharts、Chart.js、Mermaid 和 ABCJS。
-- 交互：Swup 导航、本地搜索、Algolia、DocSearch、原生图片懒加载与图片灯箱。
+- 交互：Swup 导航、内置 MiniSearch / Pagefind 双搜索引擎、Algolia、DocSearch、原生图片懒加载与图片灯箱。
 - 站点：Artalk、Twikoo、Waline 评论，访问统计、结构化数据与 CDN 配置。
 
 具体开关、默认值和第三方服务参数以 [\_config.yml](_config.yml) 为准。更新前保存站点配置，更新后按[迁移说明](docs/migration.md)核对公开接口。

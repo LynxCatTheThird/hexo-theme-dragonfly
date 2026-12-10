@@ -192,4 +192,23 @@ test('subtitle with effect: true and source: false does not duplicate sub string
   })
   sub.mount({ effect: true, source: false, sub: ['One', 'Two'], typed_option: {} }, '/typed.js')
   assert.deepEqual(receivedStrings, ['One', 'Two'])
+
+  // 第三方副标题接口响应传入 Typed.js 时必须转义 HTML，防止 XSS。
+  let remoteStrings = null
+  const remoteWin = {
+    Typed: function (_, opts) {
+      remoteStrings = opts.strings
+      this.destroy = () => {}
+    }
+  }
+  const remoteSub = createSubtitleController({
+    win: remoteWin,
+    doc: { getElementById: () => ({ textContent: '' }) },
+    dragonfly: { get pageSignal () { return controller.signal } },
+    fetchImpl: async () => ({ json: async () => ({ hitokoto: '<img src=x onerror=alert(1)>', from: '<b>src</b>' }) })
+  })
+  remoteSub.mount({ effect: true, source: 1, sub: [], typed_option: {} }, '/typed.js')
+  await new Promise(resolve => setImmediate(resolve))
+  await new Promise(resolve => setImmediate(resolve))
+  assert.deepEqual(remoteStrings, ['&lt;img src=x onerror=alert(1)&gt;', '出自 &lt;b&gt;src&lt;/b&gt;'])
 })

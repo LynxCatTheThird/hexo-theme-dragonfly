@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+import { escapeHtml } from '../shared/html.js'
+
 const addHighlightTool = $article => {
   const highLight = GLOBAL_CONFIG.highlight
   if (!highLight) return
@@ -10,7 +12,7 @@ const addHighlightTool = $article => {
   const isNotHighlightJs = plugin !== 'highlight.js'
   const isPrismjs = plugin === 'prismjs'
   const $figureHighlight = isNotHighlightJs
-    ? Array.from($article.querySelectorAll('code[class*="language-"]')).map(code => code.parentElement)
+    ? [...new Set(Array.from($article.querySelectorAll('pre > code[class*="language-"]')).map(code => code.parentElement))]
     : $article.querySelectorAll('figure.highlight')
 
   if (!((isShowTool || highlightHeightLimit) && $figureHighlight.length)) return
@@ -176,12 +178,18 @@ const addHighlightTool = $article => {
     }
 
     if (isNotHighlightJs) {
-      langName = isPrismjs ? item.getAttribute('data-language') || 'Code' : item.querySelector('code').getAttribute('class').replace('language-', '')
+      if (isPrismjs) {
+        langName = item.getAttribute('data-language') || 'Code'
+      } else {
+        const codeEl = item.querySelector('code')
+        const langClass = codeEl ? Array.from(codeEl.classList).find(cls => cls.startsWith('language-')) : ''
+        langName = langClass ? langClass.slice('language-'.length) : 'Code'
+      }
     } else {
       langName = item.getAttribute('class').split(' ')[1]
       if (langName === 'plain' || langName === undefined) langName = 'Code'
     }
-    createEle(`<div class="code-lang">${langName}</div>`, item)
+    createEle(`<div class="code-lang">${escapeHtml(langName)}</div>`, item)
   })
 }
 

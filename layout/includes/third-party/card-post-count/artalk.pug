@@ -1,31 +1,32 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 - const { server, site } = theme.artalk
+- const serverUrl = String(server || '').replace(/\/+$/, '')
 
 script(data-swup-reload-script).
   (() => {
-    const getArtalkCount = async() => {
+    const getArtalkCount = async () => {
       try {
+        const signal = dragonfly.pageSignal
         const eleGroup = document.querySelectorAll('#recent-posts .artalk-count')
+        if (!eleGroup.length || !'!{serverUrl}') return
         const keyArray = Array.from(eleGroup).map(i => i.getAttribute('data-page-key'))
 
-        const headerList = {
-          method: 'GET',
-        }
-
         const searchParams = new URLSearchParams({
-          'site_name': '!{site}',
-          'page_keys': keyArray
+          site_name: '!{site}',
+          page_keys: keyArray.join(',')
         })
 
-        const res = await fetch(`!{server}/api/v2/stats/page_comment?${searchParams}`, headerList)
+        const res = await fetch(`!{serverUrl}/api/v2/stats/page_comment?${searchParams}`, { method: 'GET', signal })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const result = await res.json()
+        if (signal.aborted) return
 
         keyArray.forEach((key, index) => {
-          eleGroup[index].textContent = result.data[key] || 0
+          if (eleGroup[index]?.isConnected) eleGroup[index].textContent = result?.data?.[key] || 0
         })
       } catch (err) {
-        console.error(err)
+        if (err?.name !== 'AbortError') console.error(err)
       }
     }
 

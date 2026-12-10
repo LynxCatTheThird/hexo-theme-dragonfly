@@ -27,8 +27,9 @@ const addCopyHandler = () => {
       }
     }
     const copyright = GLOBAL_CONFIG.copyright
-    if (!copyright && html === undefined) return
-    if (copyright && text.length > copyright.limitCount) {
+    const needsCopyright = Boolean(copyright && text.length > copyright.limitCount)
+    if (!needsCopyright && html === undefined) return
+    if (needsCopyright) {
       const { author, link, source, info } = copyright.languages
       const suffix = `\n\n\n${author}\n${link}${location.href}\n${source}\n${info}`
       text += suffix

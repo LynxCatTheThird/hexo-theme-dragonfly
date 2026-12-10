@@ -7,3 +7,4 @@ node_modules/
 /dist/source/js/build/development/
 /dist/manifest-development.json
 /dist/release/
+/*.tgz

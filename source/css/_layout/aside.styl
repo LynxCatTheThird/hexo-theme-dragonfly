@@ -180,43 +180,40 @@
     .card-category-list
       &.child
         padding: 0 0 0 16px
-        overflow: hidden
-        max-height: 0
-        opacity: 0
-        visibility: hidden
-        transition: max-height .3s ease, opacity .3s ease
 
-      > .parent
-        > a
-          &.expand
+      &.expandBtn
+        .child
+          overflow: hidden
+          max-height: 0
+          opacity: 0
+          visibility: hidden
+          transition: max-height .3s ease, opacity .3s ease
+
+        .parent
+          > a
+            &.expand
+              i
+                transform: rotate(-90deg)
+
+              & + .child
+                max-height: 1000px
+                opacity: 1
+                visibility: visible
+
+            .card-category-list
+              &-name
+                width: 70% !important
+
+              &-count
+                width: calc(100% - 70% - 20px)
+                text-align: right
+
             i
-              transform: rotate(-90deg)
-
-            & + .child
-              max-height: 1000px
-              opacity: 1
-              visibility: visible
-
-          .card-category-list
-            &-name
-              width: 70% !important
-
-            &-count
-              width: calc(100% - 70% - 20px)
-              text-align: right
-
-          i
-            float: right
-            margin-right: -.5em
-            padding: .5em
-            transition: transform .3s
-            transform: rotate(0)
-
-        if hexo-config('aside.card_categories.expand') == false
-          > .child
-            max-height: 0
-            opacity: 0
-            visibility: hidden
+              float: right
+              margin-right: -.5em
+              padding: .5em
+              transition: transform .3s
+              transform: rotate(0)
 
   .card-webinfo
     .webinfo

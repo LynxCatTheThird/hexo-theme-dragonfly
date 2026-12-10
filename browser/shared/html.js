@@ -17,3 +17,12 @@ export const safeUrl = (raw, fallback = '') => {
     return fallback
   }
 }
+
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|ico|x-icon);/i
+
+export const safeMediaUrl = (raw, fallback = '') => {
+  const trimmed = String(raw ?? '').trim()
+  if (!trimmed) return fallback
+  if (SAFE_DATA_IMAGE_RE.test(trimmed)) return trimmed
+  return safeUrl(trimmed, fallback)
+}

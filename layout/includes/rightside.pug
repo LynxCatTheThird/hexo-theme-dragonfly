@@ -27,9 +27,18 @@ mixin rightsideItem(array)
             i.fas.fa-comments
 
 - const { enable, hide, show } = theme.rightside_item_order
-- const hideArray = enable && hide ? hide.split(',') : ['readmode','darkmode','hideAside']
-- const showArray = enable && show ? show.split(',') : ['toc','comment']
-- const needCogBtn = (enable && hide) || (!enable && ((globalPageType === 'post' && readmode) || (darkmode.enable && darkmode.button) || (aside.enable && aside.button && page.aside !== false)))
+- const hideArray = enable && hide ? String(hide).split(',').map(s => s.trim()).filter(Boolean) : ['readmode','darkmode','hideAside']
+- const showArray = enable && show ? String(show).split(',').map(s => s.trim()).filter(Boolean) : ['toc','comment']
+-
+  const isItemVisible = item => {
+    if (item === 'readmode') return globalPageType === 'post' && Boolean(readmode)
+    if (item === 'darkmode') return Boolean(darkmode.enable && darkmode.button)
+    if (item === 'hideAside') return Boolean(aside.enable && aside.button && page.aside !== false)
+    if (item === 'toc') return Boolean(showToc)
+    if (item === 'comment') return Boolean(commentsJsLoad)
+    return false
+  }
+- const needCogBtn = hideArray.some(isItemVisible)
 
 #rightside
   #rightside-config-hide

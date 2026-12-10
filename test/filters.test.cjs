@@ -44,7 +44,13 @@ test('search content extraction excludes encrypted text, line numbers, math laye
   const original = {
     title: 'Visible',
     path: 'visible/',
-    content: '<h2 id="sec">Heading One</h2><p>Hello &amp; world</p>' +
+    content: '<h2 id="sec">Heading One<a class="header-anchor" href="#sec">#</a></h2><p>Hello &amp; world</p>' +
+      '<div class="tabs"><div class="nav-tabs"><button>Tab1</button><button>Tab2</button></div><div class="tab-contents"><div class="tab-item-content active">First tab</div><div class="tab-item-content" hidden>Second tab</div></div></div>' +
+      '<div class="gallery-container"><div class="gallery-items">[{"url":"https://img.test/a.jpg"}]</div></div>' +
+      '<div class="abc-music-sheet">X:1 K:C</div>' +
+      '<pre><code class="language-mermaid">graph TD; A--&gt;B</code></pre>' +
+      '<span class="hide-inline"><button class="hide-button">查看答案</button><span class="hide-content">Hidden answer</span></span>' +
+      '<div hidden>secret-hidden-div</div>' +
       '<figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><span class="line">2</span></pre></td><td class="code"><pre><span class="line">const x = 1</span></pre></td></tr></table></figure>' +
       '<span class="katex"><span class="katex-mathml"><math><semantics><annotation encoding="application/x-tex">\\frac{a}{b}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true">ab</span></span>' +
       '<mjx-container><svg><text>ignored</text></svg></mjx-container>' +
@@ -57,7 +63,14 @@ test('search content extraction excludes encrypted text, line numbers, math laye
   assert.equal(docs[0].url, '/blog/visible/')
   const cleaned = extractCleanText(docs[0].html)
   assert.equal(cleaned.headings, 'Heading One')
-  assert.equal(cleaned.content, 'Heading One Hello & world const x = 1')
+  assert.ok(cleaned.content.includes('Tab1 Tab2'))
+  assert.ok(cleaned.content.includes('Second tab'))
+  assert.ok(cleaned.content.includes('Hidden answer'))
+  assert.ok(!cleaned.content.includes('查看答案'))
+  assert.ok(!cleaned.content.includes('img.test'))
+  assert.ok(!cleaned.content.includes('X:1'))
+  assert.ok(!cleaned.content.includes('graph TD'))
+  assert.ok(!cleaned.content.includes('secret-hidden-div'))
   assert.ok(!cleaned.content.includes('secret'))
   assert.ok(!cleaned.content.includes('frac'))
   assert.ok(!cleaned.content.includes('ignored'))
@@ -283,7 +296,7 @@ test('minisearch core supports CJK, C++, fuzzy Latin typos, literal title escapi
   const { pathToFileURL } = require('node:url')
   const { createMiniSearchIndex, searchMiniIndex } = await import(pathToFileURL(path.resolve(__dirname, '../browser/search/minisearch-core.js')).href)
   const index = createMiniSearchIndex([
-    { title: 'vector<int> & "example"', content: '使用内存安全与 use-after-free 分析 C++ 模板', headings: '内存安全', tags: ['C++'], categories: ['计算机'], url: '/post/' },
+    { title: 'vector<int> & "example"', content: '使用内存安全与 use-after-free 分析 C++ 模板与 café', headings: '内存安全', tags: ['C++'], categories: ['计算机'], url: '/post/c%23-guide/' },
     { title: 'Linux 声卡优化', content: 'Linux ALSA 配置与 algorithm 指南', headings: '', tags: ['Linux'], categories: [], url: '/linux/' },
     { title: 'vector', content: '', url: 'javascript:alert(1)' },
     { title: 'vector empty', content: '', url: '   ' },
@@ -293,33 +306,60 @@ test('minisearch core supports CJK, C++, fuzzy Latin typos, literal title escapi
   assert.equal(vec.length, 1)
   assert.ok(vec[0].titleHtml.includes('&lt;int&gt; &amp; &quot;example&quot;'))
   assert.ok(!vec[0].titleHtml.includes('<int>'))
+  assert.ok(vec[0].href.includes('/post/c%23-guide/'), 'encoded # in URL path must remain intact')
 
   assert.equal(searchMiniIndex(index, '内存').length, 1)
-  assert.equal(searchMiniIndex(index, '安').length, 1)
+  const singleHan = searchMiniIndex(index, '全')
+  assert.equal(singleHan.length, 1)
+  assert.ok(singleHan[0].snippetsHtml.includes('<mark class="search-keyword">全</mark>与'), 'single-char CJK query must not highlight adjacent char')
+  assert.equal(searchMiniIndex(index, 'café').length, 1)
   assert.equal(searchMiniIndex(index, 'C++').length, 1)
   assert.equal(searchMiniIndex(index, 'use-after-free').length, 1)
-  assert.equal(searchMiniIndex(index, 'linuz').length, 1)
+  const fuzzyLinux = searchMiniIndex(index, 'linuz')
+  assert.equal(fuzzyLinux.length, 1)
+  assert.ok(fuzzyLinux[0].href.includes('linux'), 'fuzzy match should pass matched term to highlight param')
   assert.equal(searchMiniIndex(index, 'algortihm').length, 1)
   assert.equal(searchMiniIndex(index, 'unlikely-zzzz"><img src=x>').length, 0)
 })
 
 test('pagefind generator emits bundle files, excludes encrypted content and shuts down cleanly', async () => {
+  const zlib = require('node:zlib')
   const { generatePagefind } = require('../scripts/generators/search')
   const files = await generatePagefind({
     posts: [
-      { title: 'Public Post', path: 'article/public/', content: '<h2 id="intro">简介</h2><p>Pagefind 中文测试内容</p>', tags: [{ name: 'Linux' }], categories: [] },
+      {
+        title: 'Public Post',
+        path: 'article/public/',
+        content: '<h2 id="intro">简介<a class="header-anchor" href="#intro">#</a></h2><p>Pagefind 中文测试内容</p>' +
+          '<div class="tab-item-content" hidden>TabTwoText</div>' +
+          '<div hidden>HiddenNoiseText</div>' +
+          '<div class="gallery-items">[{"url":"https://gallery.noise/1.jpg"}]</div>' +
+          '<div class="abc-music-sheet">X:1 K:C</div>',
+        tags: [{ name: 'Linux' }],
+        categories: []
+      },
       { title: 'Locked Post', path: 'article/locked/', encrypt: true, content: 'super-secret-body-token', tags: [], categories: [] }
     ],
     pages: []
   }, {
-    config: { root: '/', language: 'zh-CN' },
+    config: { root: '/', language: ['zh-CN', 'en'] },
     theme: { config: { search: { use: 'pagefind', pagefind: { bundle_path: 'pagefind', field: 'post' } } } }
   })
   const paths = new Set(files.map(f => f.path))
   assert.ok(paths.has('pagefind/pagefind.js'))
   assert.ok(paths.has('pagefind/pagefind-entry.json'))
-  const joined = files.map(f => Buffer.isBuffer(f.data) ? f.data.toString('latin1') : String(f.data)).join('\n')
-  assert.ok(!joined.includes('super-secret-body-token'))
+  const entry = JSON.parse(files.find(f => f.path === 'pagefind/pagefind-entry.json').data.toString('utf8'))
+  assert.ok(entry.languages['zh-cn'], 'array language must resolve primary zh-cn for Pagefind')
+  const fragments = files
+    .filter(f => f.path.endsWith('.pf_fragment'))
+    .map(f => zlib.gunzipSync(f.data).toString('utf8'))
+    .join('\n')
+  assert.ok(fragments.includes('Pagefind'))
+  assert.ok(fragments.includes('TabTwoText'))
+  assert.ok(!fragments.includes('HiddenNoiseText'))
+  assert.ok(!fragments.includes('gallery.noise'))
+  assert.ok(!fragments.includes('X:1'))
+  assert.ok(!fragments.includes('super-secret-body-token'))
 })
 
 test('series 在禁用标签插件或含草稿时安全处理侧栏卡片与标签输出', () => {
@@ -590,4 +630,141 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
   })
   const seriesHtml = seriesTag.call({ series: 'Guide' }, [])
   assert.ok(seriesHtml.includes('Alpha'))
+})
+
+test('aside_categories、findArchivesTitle、aside_archives、navigation、prismjs 与边界模板回归', () => {
+  const pug = require('pug')
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  const helpers = {}
+  load('scripts/helpers/aside_categories.js', { extend: { helper: { register: (name, fn) => { helpers[name] = fn } } } })
+  load('scripts/helpers/aside_archives.js', { extend: { helper: { register: (name, fn) => { helpers[name] = fn } } } })
+  load('scripts/helpers/page.js', {
+    config: { archive_dir: 'archives' },
+    theme: { config: theme },
+    extend: { helper: { register: (name, fn) => { helpers[name] = fn } } }
+  })
+
+  // aside_categories: expand: true 应将 expand 类写在 <a> 上且支持多级嵌套；expand: none 不加 expandBtn。
+  const cats = [
+    { _id: 'c1', name: 'Tech', path: 'categories/tech/', length: 3 },
+    { _id: 'c2', name: 'CS', path: 'categories/tech/cs/', length: 2, parent: 'c1' },
+    { _id: 'c3', name: 'Linux', path: 'categories/tech/cs/linux/', length: 1, parent: 'c2' }
+  ]
+  const catCtx = { config: { category_dir: 'categories' }, site: { categories: cats }, url_for: v => '/' + v, _p: k => k }
+  const expandedHtml = helpers.aside_categories.call(catCtx, cats, { expand: true })
+  assert.ok(expandedHtml.includes('expandBtn'))
+  assert.ok(expandedHtml.includes('class="card-category-list-link expand"'))
+  assert.ok(!expandedHtml.includes('fa-caret-left expand'))
+  assert.equal((expandedHtml.match(/class="card-category-list-item parent"/g) || []).length, 2)
+  const noneHtml = helpers.aside_categories.call(catCtx, cats, { expand: 'none' })
+  assert.ok(!noneHtml.includes('expandBtn'))
+
+  // findArchivesTitle 兼容带 "|| 图标" 的菜单项。
+  const archiveTitle = helpers.findArchivesTitle.call(
+    { url_for: v => '/' + v, _p: () => 'Archives' },
+    {},
+    { '时间轴': '/archives/ || fas fa-archive' },
+    () => ''
+  )
+  assert.equal(archiveTitle, '时间轴')
+
+  // aside_archives 兼容数组形式的 config.language。
+  const moment = require('moment-timezone')
+  const archiveHtml = helpers.aside_archives.call({
+    config: { archive_dir: 'archives', timezone: 'Asia/Shanghai', language: ['zh-CN', 'en'] },
+    page: {},
+    site: { posts: [{ date: moment('2026-01-15') }] },
+    url_for: v => '/' + v,
+    _p: k => k
+  }, { type: 'monthly', format: 'YYYY-MM' })
+  assert.ok(archiveHtml.includes('2026-01'))
+
+  // navigation.pug 子路径部署下对已含 root 的 exclude 不产生双倍 root。
+  theme.navigation = { enable: true, cache: true, preload: false, timeout: 10000, exclude: ['/policy/', '/blog/custom/'] }
+  theme.asset = { navigation: '/nav.js', swup_scripts: '/s.js', swup: '/swup.js', swup_head: '/h.js', swup_a11y: '/a.js', swup_preload: '/p.js' }
+  const navHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/navigation.pug'), {
+    theme,
+    config: { root: '/blog/' },
+    url_for: v => '/blog/' + String(v).replace(/^\/+/, '')
+  })
+  const navCfg = JSON.parse(navHtml.match(/data-navigation="([^"]+)"/)[1].replace(/&quot;/g, '"'))
+  assert.deepEqual(navCfg.exclude, ['/blog/policy/', '/blog/custom/'])
+
+  // prismjs.pug 优先遵循 syntax_highlighter 且禁用 async Worker。
+  const prismSkip = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/prismjs.pug'), {
+    theme: { asset: { prismjs_js: '/p.js', prismjs_autoloader: '/a.js', prismjs_lineNumber_js: '/l.js' } },
+    config: { syntax_highlighter: 'highlight.js', prismjs: { enable: true, preprocess: false } },
+    url_for: v => v
+  })
+  assert.equal(prismSkip.trim(), '')
+  const prismRun = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/prismjs.pug'), {
+    theme: { asset: { prismjs_js: '/p.js', prismjs_autoloader: '/a.js', prismjs_lineNumber_js: '/l.js' } },
+    config: { syntax_highlighter: 'prismjs', prismjs: { enable: true, preprocess: false } },
+    url_for: v => v
+  })
+  assert.ok(prismRun.includes('highlightAllUnder?.($article, false)'))
+
+  // 404.pug 无图时不渲染 /null；config_site.pug 对说说页禁用 isToc；rightside.pug 裁剪空格并在无隐藏项时隐藏齿轮。
+  const err404 = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/404.pug'), {
+    theme: { error_404: { background: null, subtitle: 'Not Found' }, default_top_img: null },
+    url_for: v => (v == null ? '/null' : v),
+    _p: k => k
+  })
+  assert.ok(!err404.includes('/null'))
+
+  const ssSite = pug.renderFile(path.resolve(__dirname, '../layout/includes/head/config_site.pug'), {
+    theme: { code_blocks: { shrink: 'none' }, aside: { enable: true }, toc: { post: true, page: true } },
+    page: { type: 'shuoshuo', content: '<h2>Hi</h2>' },
+    globalPageType: 'page',
+    pageTitle: 'Notes',
+    toc: () => '<ol><li>Hi</li></ol>',
+    safeJSON: JSON.stringify
+  })
+  assert.ok(ssSite.includes('isToc: false'))
+  assert.ok(ssSite.includes('pageType: "shuoshuo"'))
+
+  const rsHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/rightside.pug'), {
+    theme: {
+      readmode: true,
+      darkmode: { enable: false, button: false },
+      aside: { enable: false, button: false },
+      rightside_item_order: { enable: true, hide: ' readmode ', show: ' toc ' },
+      rightside_config_animation: false
+    },
+    page: {},
+    globalPageType: 'page',
+    showToc: false,
+    commentsJsLoad: false,
+    _p: k => k
+  })
+  assert.ok(!rsHtml.includes('id="rightside-config"'))
+
+  // flink 标签面对空 YAML 不崩溃。
+  let flinkTag
+  load('scripts/tag/flink.js', {
+    theme: { config: { error_img: { flink: '/404.gif' } } },
+    render: { renderSync: () => null },
+    extend: { tag: { register: (_, fn) => { flinkTag = fn } } }
+  })
+  assert.equal(flinkTag([], ''), '<div class="flink"></div>')
+
+  // inject_head_js 在 localStorage 抛出 SecurityError 时不中断后续初始化。
+  let headJsHelper
+  const headTheme = structuredClone(require('../scripts/common/default_config'))
+  headTheme.darkmode = { enable: true, button: true, autoChangeMode: 0 }
+  headTheme.aside = { enable: true, button: true }
+  load('scripts/helpers/inject_head_js.js', {
+    theme: { config: headTheme },
+    extend: { helper: { register: (_, fn) => { headJsHelper = fn } } }
+  })
+  let appleAdded = false
+  const restrictedCtx = {
+    addEventListener () {}, AbortController, AbortSignal, console,
+    navigator: { userAgent: 'Macintosh' },
+    get localStorage () { throw new Error('SecurityError') },
+    document: { documentElement: { dataset: {}, classList: { add: c => { if (c === 'apple') appleAdded = true }, toggle () {} } }, querySelector: () => null }
+  }
+  restrictedCtx.window = restrictedCtx
+  vm.runInNewContext(headJsHelper.call({ theme: headTheme }).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''), restrictedCtx)
+  assert.equal(appleAdded, true)
 })

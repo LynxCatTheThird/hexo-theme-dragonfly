@@ -21,6 +21,9 @@ https://github.com/Molunerfinn/hexo-theme-melody
 - browser/search/minisearch-core.js、browser/search/minisearch.js：内置轻量搜索实现打包了
   minisearch（Luca Ongaro）；MIT 原文见 LICENSES/minisearch-MIT.txt。
   https://github.com/lucaong/minisearch
+- scripts/generators/search.js、browser/search/pagefind.js：内置分片搜索使用 Pagefind Node API
+  并在启用 pagefind 时随站点输出其浏览器运行时与 WASM 分片；MIT 原文见 LICENSES/pagefind-MIT.txt。
+  https://github.com/Pagefind/pagefind
 - scripts/tag/note.js、scripts/tag/tabs.js：保留上游对 hexo-theme-next 的来源说明
   和 Jerry 的修改署名。早期 NexT 的 MIT 许可见 LICENSES/next-MIT.txt。
   https://github.com/iissnan/hexo-theme-next

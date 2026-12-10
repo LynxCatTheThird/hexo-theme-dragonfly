@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { escapeHtml } from '../shared/html.js'
+import { escapeHtml, safeMediaUrl } from '../shared/html.js'
 
 const loading = new WeakSet()
 const indexGrids = new WeakMap()
@@ -39,17 +39,18 @@ const runJustifiedGallery = (container, data, config, signal) => {
 
   // 图片节点工具。
   const createImageItem = item => {
+    const safeUrl = safeMediaUrl(item?.url, '')
+    if (!safeUrl) return ''
     const alt = item.alt ? `alt="${escapeHtml(item.alt)}"` : ''
     const title = item.title ? `title="${escapeHtml(item.title)}"` : ''
-    const url = item.url ? escapeHtml(item.url) : ''
     return `<div class="item">
-      <img src="${url}" data-grid-maintained-target="true" ${alt} ${title} />
+      <img src="${escapeHtml(safeUrl)}" data-grid-maintained-target="true" ${alt} ${title} />
     </div>`
   }
 
   const getItems = (nextGroupKey, count, isFirst = false) => {
     const startIndex = isFirst ? (nextGroupKey - 1) * count : (nextGroupKey - 2) * count + firstLimit
-    return data.slice(startIndex, startIndex + count).map(createImageItem)
+    return data.slice(startIndex, startIndex + count).map(createImageItem).filter(Boolean)
   }
 
   // 加载更多按钮。

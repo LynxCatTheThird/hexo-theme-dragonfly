@@ -77,7 +77,12 @@ const resolveAssets = (config, thirdParty, internal = internalAssets) => {
 }
 
 const preconnect = (html, urls, siteURL) => {
-  const base = new URL(siteURL || 'https://theme.invalid')
+  let base
+  try {
+    base = new URL(siteURL || 'https://theme.invalid')
+  } catch {
+    base = new URL('https://theme.invalid')
+  }
   const origins = new Set()
   const existing = new Set()
   const add = (url, target = origins) => {

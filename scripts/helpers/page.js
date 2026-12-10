@@ -112,8 +112,11 @@ hexo.extend.helper.register('findArchivesTitle', function (page, menu, date) {
         if (result) return result
       }
 
-      if (typeof value === 'string' && (archivePathRegex.test(value) || archiveDirRegex.test(value))) {
-        return key
+      if (typeof value === 'string') {
+        const linkPath = value.split('||')[0].trim()
+        if (archivePathRegex.test(linkPath) || archiveDirRegex.test(linkPath)) {
+          return key
+        }
       }
     }
   }
@@ -153,13 +156,17 @@ hexo.extend.helper.register('shuoshuoFN', (data, page) => {
     processedData = processedData.filter(item => Date.parse(item.date) >= limitDate)
   }
 
-  // Hexo 已将时间解析为 UTC，需要按站点时区还原。
+  // Hexo 已将时间解析为 UTC，按站点时区还原并保留偏移，避免前端重复转换。
   const timezone = hexo.config.timezone
+  const mathConfig = hexo.theme?.config?.math
+  const mathPlaceholderPattern = /<span class="math-source" data-display="([01])" data-tex="([^"]*)">[\s\S]*?<\/span>/g
   processedData.forEach(item => {
     const parsed = moment.utc(item.date)
-    item.date = timezone
-      ? moment.tz(parsed.format('YYYY-MM-DD HH:mm:ss'), timezone).format('YYYY-MM-DD HH:mm:ss')
-      : parsed.format('YYYY-MM-DD HH:mm:ss')
+    if (parsed.isValid()) {
+      item.date = timezone
+        ? moment.tz(parsed.format('YYYY-MM-DD HH:mm:ss'), timezone).format()
+        : parsed.toISOString()
+    }
 
     // 交由 Hexo 渲染标签插件和 Markdown。
     const mockPost = {
@@ -192,6 +199,26 @@ hexo.extend.helper.register('shuoshuoFN', (data, page) => {
     }
 
     item.content = hexo.render.renderSync({ text: item.content, engine: 'markdown' })
+
+    if (item.content.includes('class="math-source"')) {
+      const useKatex = mathConfig?.per_page && mathConfig?.use === 'katex' && page.math !== false && page.katex !== false
+      let katex = null
+      if (useKatex) {
+        try {
+          katex = require('katex')
+          if (mathConfig.katex?.mhchem) require('katex/contrib/mhchem')
+        } catch {}
+      }
+      item.content = item.content.replace(mathPlaceholderPattern, (_, displayFlag, encoded) => {
+        let source = ''
+        try { source = decodeURIComponent(encoded) } catch { source = encoded }
+        const displayMode = displayFlag === '1'
+        if (katex) {
+          return katex.renderToString(source, { throwOnError: false, ...(mathConfig.katex?.options || {}), displayMode })
+        }
+        return escapeHTML((displayMode ? '$$' : '$') + source + (displayMode ? '$$' : '$'))
+      })
+    }
 
     item.content = item.content.replace(/<!--CODEBLOCK_(\d+)-->/g, (_, i) => codeBlocks[+i])
   })

@@ -4,7 +4,8 @@ import { createSearchDialog, escapeHtml, safeSearchUrl, renderSearchPagination }
 
 const initAlgolia = () => {
   const { algolia } = GLOBAL_CONFIG
-  const { appId, apiKey, indexName, hitsPerPage = 5, languages } = algolia
+  const { appId, apiKey, indexName, hitsPerPage: rawHitsPerPage = 5, languages } = algolia
+  const hitsPerPage = Math.max(1, parseInt(rawHitsPerPage, 10) || 5)
 
   if (!appId || !apiKey || !indexName) {
     return console.error('Algolia setting is invalid!')
@@ -35,7 +36,7 @@ const initAlgolia = () => {
   const showLoading = show => {
     if ($loadingStatus) $loadingStatus.hidden = !show
   }
-  const { open: openSearch, close: closeSearch } = createSearchDialog($searchDialog, {
+  const { open: openSearch, close: closeSearch, resetActive } = createSearchDialog($searchDialog, {
     onOpen: () => showLoading(false)
   })
 
@@ -190,6 +191,7 @@ const initAlgolia = () => {
       $hitsEmpty.style.display = ''
       $hitsWrapper.style.display = 'none'
       $stats.style.display = 'none'
+      resetActive()
       return
     }
 
@@ -230,6 +232,7 @@ const initAlgolia = () => {
     }).join('')
 
     $hitsList.innerHTML = hitsHTML
+    resetActive()
     $hitsWrapper.style.display = query ? '' : 'none'
 
     if (hits.length > 0) {
@@ -244,7 +247,7 @@ const initAlgolia = () => {
       const stats = languages.hits_stats
         .replace(/\$\{hits}/, nbHits)
         .replace(/\$\{time}/, processingTimeMS)
-      $stats.innerHTML = `<hr>${stats}`
+      $stats.innerHTML = `<hr>${escapeHtml(stats)}`
       $stats.style.display = ''
     } else {
       $stats.style.display = 'none'

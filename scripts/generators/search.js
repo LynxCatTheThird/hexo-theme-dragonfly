@@ -3,7 +3,7 @@
 'use strict'
 
 const { escapeHTML } = require('hexo-util')
-const { extractCleanText, collectSearchDocs, loadPagefind } = require('../common/search-content')
+const { extractCleanText, collectSearchDocs, resolvePrimaryLanguage, loadPagefind } = require('../common/search-content')
 
 const PAGEFIND_EXCLUDE_SELECTORS = [
   'script',
@@ -16,16 +16,26 @@ const PAGEFIND_EXCLUDE_SELECTORS = [
   'mjx-container',
   'mjx-assistive-mml',
   '[aria-hidden="true"]',
+  '[hidden]:not(.tab-item-content)',
   '.gutter',
+  '.line-numbers-rows',
   '.katex',
   '.katex-html',
   '.katex-mathml',
   '.mermaid',
+  '.language-mermaid',
   '.mermaid-wrap',
+  '.mermaid-src',
   '.copy-button',
   '.code-expand-btn',
   '.echarts-container',
-  '.chartjs-container'
+  '.chartjs-container',
+  '.chartjs-src',
+  '.gallery-items',
+  '.abc-music-sheet',
+  '.header-anchor',
+  '.headerlink',
+  '.hide-button'
 ]
 
 const buildPagefindHtml = (doc, lang) => {
@@ -66,7 +76,7 @@ const generateMinisearch = (locals, hexo) => {
 const generatePagefind = async (locals, hexo) => {
   const cfg = hexo.theme?.config?.search?.pagefind || {}
   const bundlePath = String(cfg.bundle_path || 'pagefind').replace(/^\/+|\/+$/g, '') || 'pagefind'
-  const lang = String(hexo.config?.language || 'en').trim() || 'en'
+  const lang = resolvePrimaryLanguage(hexo.config?.language, 'en')
   const docs = collectSearchDocs(locals, cfg.field, hexo)
   const pagefind = await loadPagefind()
 

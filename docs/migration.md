@@ -73,6 +73,14 @@ npx hexo generate
 
 逐页脚本添加 `data-swup-reload-script`；注册全局挂载回调的脚本保持一次初始化。同一模块 URL 的顶层代码会被浏览器缓存，重复插入模块脚本应配合显式挂载。
 
+## 配置破坏性变更
+
+自 Butterfly 或早期版本升级到当前版本时，需同步检查以下已移除或替换的配置项：
+
+- **本地搜索替换**：`search.use: local_search`、`search.local_search` 及对 `hexo-generator-searchdb` / 站点 `search.path` 的依赖已移除；改用内置的 `search.use: minisearch`（默认生成 `search.json`）或 `search.use: pagefind`（内置分片索引），详细参数见[配置指南](configuration.md#搜索与导航)。
+- **文章时效提示文案迁移**：`noticeOutdate.message_prev` 与 `noticeOutdate.message_next` 已移除，改由 `languages/*.yml` 中的 `post.outdate_notice` 统一管理，并与 `ai_notice` 共用 `.post-notice` 样式。
+- **已精简的旧项**：已移除 `css_prefix` 与依赖 `butterfly-extsrc` 的装饰动效；评论系统仅保留 `Artalk`、`Twikoo` 与 `Waline`。
+
 ## 迁移后的检查
 
 1. 运行 `npx hexo clean` 和 `npx hexo generate`，确认构建成功。
@@ -81,4 +89,4 @@ npx hexo generate
 4. 在浏览器网络面板确认内部 JS 来自当前构建，包含所引用的共享 chunk。
 5. 核对主题目录与根配置的新名称，保留文章许可及上游、第三方来源说明。
 
-本次品牌迁移保持公开配置键的原义；配置主要按使用场景重新分组。外部包名、版权出处和用于识别旧配置的名称保留真实标识。
+其余公开配置键按使用场景重新分组并保持原义；外部包名、版权出处和用于识别旧配置的名称保留真实标识。

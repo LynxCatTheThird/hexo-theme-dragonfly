@@ -98,6 +98,8 @@ hexo.extend.helper.register('aside_archives', function (options = {}) {
 })
 
 const toMomentLocale = lang => {
-  if (!lang || ['en', 'default'].includes(lang)) return 'en'
-  return lang.toLowerCase().replace('_', '-')
+  const raw = Array.isArray(lang) ? lang.find(item => item != null && String(item).trim()) : lang
+  const value = String(raw || '').trim()
+  if (!value || ['en', 'default'].includes(value.toLowerCase())) return 'en'
+  return value.toLowerCase().replace('_', '-')
 }
