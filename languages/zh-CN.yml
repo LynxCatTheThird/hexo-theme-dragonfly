@@ -55,6 +55,10 @@ post:
       A4:
         name: AI 生成
         desc: 选题、结构、正文或主要观点由 AI 主导生成，经人类完整审稿。
+  outdate_notice:
+    aria_label: 文章时效提示
+    title: 时效提示
+    message: "此文章最后更新于 ${days} 天前，文章的内容可能已过时。"
 
 search:
   close: 关闭搜索
@@ -65,9 +69,8 @@ search:
   algolia_search:
     hits_empty: "未找到符合您查询的内容：${query}"
     hits_stats: "找到 ${hits} 条结果，耗时 ${time} 毫秒"
-  local_search:
-    hits_empty: "未找到符合您查询的内容：${query}"
-    hits_stats: "共找到 ${hits} 篇文章"
+  hits_empty: "未找到符合您查询的内容：${query}"
+  hits_stats: "共找到 ${hits} 篇文章"
 
 pagination:
   prev: 上一篇

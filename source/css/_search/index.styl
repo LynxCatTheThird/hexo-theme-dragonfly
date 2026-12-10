@@ -64,7 +64,7 @@
       &:hover
         color: $search-color
 
-  .local-search-input,
+  .search-input,
   #algolia-search-input
     margin: 0 auto
     max-width: 100%
@@ -91,7 +91,7 @@
     padding: 0 22px
     max-height: calc(80vh - 220px)
 
-    .local-search-hit-item,
+    .search-hit-item,
     .ais-Hits-item
       display: flex
       align-items: flex-start
@@ -122,12 +122,40 @@
       &::marker
         content: none
 
-      a
+      a,
+      .search-hit-body
         flex: 1
         color: var(--search-a-color)
 
-        &:hover
+      a
+        color: var(--search-a-color)
+
+        &:hover,
+        &.search-hit-active
           color: $search-color
+
+        &.search-hit-active
+          outline: 1px dashed $search-color
+          outline-offset: 2px
+          border-radius: 4px
+
+      .search-result-lock
+        font-size: .85em
+        opacity: .75
+
+      .search-sub-results
+        margin: 4px 0 6px
+        padding-left: 14px
+        list-style: none
+        border-left: 2px solid rgba(128, 128, 128, .25)
+
+        .search-sub-result
+          margin: 4px 0
+
+        .search-sub-result-title
+          display: block
+          font-size: .92em
+          font-weight: 500
 
       .search-result-title,
       .algolia-hits-item-title
@@ -234,5 +262,5 @@ html:has(dialog.search-dialog[open])
 
 if hexo-config('search.use') == 'algolia_search'
   @require 'algolia'
-else if hexo-config('search.use') == 'local_search'
-  @require 'local-search'
+else if hexo-config('search.use') == 'minisearch' || hexo-config('search.use') == 'pagefind'
+  @require 'client-search'

@@ -17,7 +17,7 @@ const services = async (context, provider) => {
   })
 }
 
-module.exports = async (browser, origin, mount = '/', provider = 'local') => {
+module.exports = async (browser, origin, mount = '/', provider = 'minisearch') => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } })
   await services(context, provider)
   try {
@@ -46,6 +46,11 @@ module.exports = async (browser, origin, mount = '/', provider = 'local') => {
     await dialog.waitFor({ state: 'hidden' })
     assert.ok(await opener.evaluate(el => el === document.activeElement))
     await unlocked()
+    await page.keyboard.press('Control+k')
+    await focusInput()
+    await page.keyboard.press('Escape')
+    await dialog.waitFor({ state: 'hidden' })
+    await unlocked()
     await opener.click()
     await focusInput()
     await page.mouse.click(5, 5)
@@ -55,11 +60,12 @@ module.exports = async (browser, origin, mount = '/', provider = 'local') => {
     await focusInput()
     const query = 'unlikely-zzzz"><img src=x onerror=alert(1)>'
     await input.fill(query)
-    const empty = page.locator(provider === 'local' ? '#local-search-stats' : '#algolia-hits-empty')
+    const emptySelector = provider === 'algolia' ? '#algolia-hits-empty' : `#${provider}-stats`
+    const empty = page.locator(emptySelector)
     await empty.filter({ hasText: query }).waitFor()
     assert.equal(await dialog.locator('img').count(), 0)
     await input.fill('Post 0')
-    const hit = page.locator(provider === 'local' ? '.local-search-hit-item a[href*="/article/post-0/"]' : '.algolia-hit-item-link').first()
+    const hit = page.locator(provider === 'algolia' ? '.algolia-hit-item-link' : '.search-hit-item a[href*="/article/post-0/"]').first()
     await hit.waitFor()
     if (process.env.TEST_SCREENSHOTS) {
       fs.mkdirSync(process.env.TEST_SCREENSHOTS, { recursive: true })

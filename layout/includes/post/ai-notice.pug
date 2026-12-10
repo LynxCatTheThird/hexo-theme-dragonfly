@@ -4,10 +4,10 @@
 - const showLevels = Array.isArray(theme.ai_notice.show_levels) ? theme.ai_notice.show_levels.map(level => String(level).trim().toUpperCase()) : []
 if aiInfo && showLevels.includes(aiInfo.level)
   - const aiStyle = theme.ai_notice.style || 'flat'
-  aside#post-ai-notice(class=`ai-level-${aiInfo.level.toLowerCase()} ai-style-${aiStyle}` role="note" aria-label=_p('post.ai_notice.aria_label'))
-    span.ai-notice-badge= aiInfo.level
-    .ai-notice-body
-      strong.ai-notice-title= _p(`post.ai_notice.levels.${aiInfo.level}.name`)
-      span.ai-notice-desc= aiInfo.note || _p(`post.ai_notice.levels.${aiInfo.level}.desc`)
+  aside#post-ai-notice.post-notice(class=`ai-level-${aiInfo.level.toLowerCase()} post-notice-style-${aiStyle}` role="note" aria-label=_p('post.ai_notice.aria_label'))
+    span.post-notice-badge= aiInfo.level
+    .post-notice-body
+      strong.post-notice-title= _p(`post.ai_notice.levels.${aiInfo.level}.name`)
+      span.post-notice-desc= aiInfo.note || _p(`post.ai_notice.levels.${aiInfo.level}.desc`)
       if theme.ai_notice.policy_url
-        a.ai-notice-link(href=url_for(theme.ai_notice.policy_url))= _p('post.ai_notice.policy_link')
+        a.post-notice-link(href=url_for(theme.ai_notice.policy_url))= _p('post.ai_notice.policy_link')

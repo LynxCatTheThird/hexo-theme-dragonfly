@@ -305,10 +305,10 @@ const scrollFnToDo = ($article, mountSignal) => {
 
   let bottomThreshold = document.documentElement.scrollHeight - 10
   const updateBottomThreshold = () => { bottomThreshold = document.documentElement.scrollHeight - 10 }
+  let articleResizeObserver = null
   if (typeof ResizeObserver === 'function') {
-    const articleResizeObserver = new ResizeObserver(updateBottomThreshold)
+    articleResizeObserver = new ResizeObserver(updateBottomThreshold)
     articleResizeObserver.observe(document.body)
-    mountSignal.addEventListener('abort', () => articleResizeObserver.disconnect(), { once: true })
   }
   dragonfly.addPageEventListener(window, 'resize', updateBottomThreshold, { passive: true, signal: mountSignal })
 
@@ -329,7 +329,10 @@ const scrollFnToDo = ($article, mountSignal) => {
 
   dragonfly.addPageEventListener(window, 'scroll', scrollHandler, { passive: true, signal: mountSignal })
 
-  const disconnectObserver = () => observer.disconnect()
+  const disconnectObserver = () => {
+    observer.disconnect()
+    articleResizeObserver?.disconnect()
+  }
   mountSignal.addEventListener('abort', disconnectObserver, { once: true })
   dragonfly.addPageFn('pageCleanup', disconnectObserver, 'articleToc')
 }

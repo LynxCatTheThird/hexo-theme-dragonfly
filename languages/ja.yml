@@ -54,6 +54,10 @@ post:
       A4:
         name: AI 生成
         desc: 構成・本文の主要部分を AI が生成し、人間が全文を確認しました。
+  outdate_notice:
+    aria_label: 記事の鮮度に関するお知らせ
+    title: 更新時期の注意
+    message: "この記事の最終更新から ${days} 日が経過しており、内容が古くなっている可能性があります。"
 
 search:
   close: 検索を閉じる
@@ -64,9 +68,8 @@ search:
   algolia_search:
     hits_empty: "${query} の検索結果が見つかりませんでした。"
     hits_stats: "${hits} 件の結果が ${time}ms で見つかりました"
-  local_search:
-    hits_empty: "${query} の検索結果が見つかりませんでした。"
-    hits_stats: "${hits} 件の記事が見つかりました"
+  hits_empty: "${query} の検索結果が見つかりませんでした。"
+  hits_stats: "${hits} 件の記事が見つかりました"
 
 pagination:
   prev: 前へ

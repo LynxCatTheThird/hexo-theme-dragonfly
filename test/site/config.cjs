@@ -8,7 +8,6 @@ module.exports = {
   theme: 'dragonfly',
   language: 'en',
   permalink: 'article/:title/',
-  search: { path: 'search.xml', field: 'all', content: true },
   theme_config: {
     avatar: { img: '/img/favicon.ico' },
     error_404: { enable: true },

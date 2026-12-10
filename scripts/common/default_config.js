@@ -288,9 +288,7 @@ module.exports = {
     enable: false,
     style: 'flat',
     limit_day: 365,
-    position: 'top',
-    message_prev: 'It has been',
-    message_next: 'days since the last update, the content of the article may be outdated.'
+    position: 'top'
   },
   ai_notice: {
     enable: false,
@@ -451,7 +449,9 @@ module.exports = {
     algolia_search: {
       hitsPerPage: 6
     },
-    local_search: {
+    minisearch: {
+      path: 'search.json',
+      field: 'post',
       preload: false,
       top_n_per_article: 1,
       pagination: {
@@ -459,6 +459,16 @@ module.exports = {
         hitsPerPage: 8
       },
       CDN: null
+    },
+    pagefind: {
+      bundle_path: 'pagefind',
+      field: 'post',
+      sub_results: 3,
+      preload: false,
+      pagination: {
+        enable: false,
+        hitsPerPage: 8
+      }
     },
     docsearch: {
       appId: null,

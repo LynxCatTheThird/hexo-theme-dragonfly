@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
-// Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-#local-search
+// Dragonfly 项目文件；来源与署名见 NOTICE。
+#minisearch-search,
+#pagefind-search
   .search-dialog
     .search-result-list
       +maxWidth768()
-        if hexo-config('search.local_search.pagination.enable')
+        if hexo-config('search.minisearch.pagination.enable') || hexo-config('search.pagefind.pagination.enable')
           min-height: calc(var(--search-height) - 255px) !important
         else
           max-height: calc(var(--search-height) - 200px) !important
 
-  #local-search-stats
+  #minisearch-stats,
+  #pagefind-stats
     .search-result-stats
       text-align: left
 
@@ -18,6 +20,7 @@
 
   #loading-database ~ *
     visibility: hidden
+
 .search-retry
   padding: .4em .8em
   background: var(--btn-bg)

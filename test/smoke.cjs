@@ -14,7 +14,7 @@ const server = http.createServer((req, res) => {
   if (file !== root && !file.startsWith(root + path.sep)) return res.writeHead(403).end()
   try {
     if (fs.statSync(file).isDirectory()) file = path.join(file, 'index.html')
-    res.setHeader('Content-Type', ({ '.svg': 'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.xml': 'application/xml' })[path.extname(file)] || 'application/octet-stream')
+    res.setHeader('Content-Type', ({ '.svg': 'image/svg+xml', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.xml': 'application/xml', '.json': 'application/json', '.wasm': 'application/wasm' })[path.extname(file)] || 'application/octet-stream')
     res.end(fs.readFileSync(file))
   } catch { res.writeHead(404).end() }
 })
@@ -36,6 +36,11 @@ const server = http.createServer((req, res) => {
       await context.close()
       return
     }
+    if (process.env.TEST_VARIANT === 'pagefind') {
+      await require('./dialog-checks.cjs')(browser, origin, mount, 'pagefind')
+      await context.close()
+      return
+    }
     const page = await context.newPage()
     const requests = [], errors = []
     page.on('request', request => requests.push(request.url()))
@@ -48,7 +53,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => typeof window.swup), 'undefined')
     assert.ok(!requests.some(url => /\/(?:swup|echarts|chart\.js|mermaid|mathjax)\//.test(url)))
     if (['default', 'development'].includes(process.env.TEST_VARIANT)) {
-      assert.ok(!requests.some(url => /\/js\/build\/.*(?:article-|media-|gallery-|local_search-|algolia_js-|echarts_runtime-|navigation-)/.test(url)), 'Default home must not download optional modules')
+      assert.ok(!requests.some(url => /\/js\/build\/.*(?:article-|media-|gallery-|minisearch-|pagefind-|algolia_js-|echarts_runtime-|navigation-)/.test(url)), 'Default home must not download optional modules')
     }
     if (process.env.TEST_VARIANT === 'development') {
       assert.ok(requests.some(url => /\/js\/build\/development\/main-/.test(url)))

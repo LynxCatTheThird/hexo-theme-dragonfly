@@ -67,29 +67,103 @@ export const renderSearchPagination = ($pagination, $paginationList, page, nbPag
   $pagination.style.display = visible ? '' : 'none'
 }
 
-export const createSearchDialog = (dialog, { onOpen, onClose } = {}) => {
-  let opener, startedOutside = false
+const isEditableElement = el => Boolean(
+  el && (el.matches('input, textarea, select') || el.isContentEditable)
+)
+
+export const createSearchDialog = (dialog, { onOpen, onClose, listSelector = '.search-result-list a[href], .ais-Hits-list a[href]' } = {}) => {
+  let opener
+  let startedOutside = false
+  let activeIndex = -1
+
+  const getLinks = () => Array.from(dialog.querySelectorAll(listSelector))
+
+  const resetActive = () => {
+    for (const el of dialog.querySelectorAll('.search-hit-active')) {
+      el.classList.remove('search-hit-active')
+    }
+    activeIndex = -1
+  }
+
+  const setActive = nextIndex => {
+    const links = getLinks()
+    resetActive()
+    if (!links.length) return
+    const index = ((nextIndex % links.length) + links.length) % links.length
+    activeIndex = index
+    const target = links[index]
+    target.classList.add('search-hit-active')
+    target.scrollIntoView({ block: 'nearest' })
+  }
+
   const outside = event => {
     const rect = dialog.getBoundingClientRect()
     return event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)
   }
+
   const close = () => { if (dialog.open) dialog.close() }
+
+  const open = () => {
+    if (dialog.open) return
+    opener = document.activeElement
+    dialog.showModal()
+    onOpen?.()
+  }
+
   dragonfly.addAppEventListener(dialog, 'pointerdown', event => { startedOutside = outside(event) })
   dragonfly.addAppEventListener(dialog, 'click', event => { if (startedOutside && outside(event)) close() })
   dragonfly.addAppEventListener(dialog, 'close', () => {
     if (dialog.open) return
+    resetActive()
     onClose?.()
     if (opener?.isConnected && document.activeElement !== opener) opener.focus({ preventScroll: true })
     opener = null
   })
+
+  dragonfly.addAppEventListener(dialog, 'keydown', event => {
+    if (!dialog.open) return
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      setActive(activeIndex + 1)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      const links = getLinks()
+      setActive(activeIndex <= 0 ? links.length - 1 : activeIndex - 1)
+    } else if (event.key === 'Enter' && !event.isComposing && activeIndex >= 0) {
+      const links = getLinks()
+      if (links[activeIndex]) {
+        event.preventDefault()
+        links[activeIndex].click()
+      }
+    }
+  })
+
+  dragonfly.addAppEventListener(document, 'keydown', event => {
+    if (event.defaultPrevented) return
+    const key = event.key.toLowerCase()
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === 'k') {
+      event.preventDefault()
+      if (dialog.open) close()
+      else open()
+      return
+    }
+    if (!dialog.open && event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && !isEditableElement(document.activeElement)) {
+      event.preventDefault()
+      open()
+    }
+  })
+
   dragonfly.addAppEventListener(document, 'theme:page-leave', close)
-  return {
-    open: () => {
-      if (dialog.open) return
-      opener = document.activeElement
-      dialog.showModal()
-      onOpen?.()
-    },
-    close
+
+  return { open, close, resetActive }
+}
+
+export const bindSearchTriggers = (open, onPrefetch) => {
+  const $searchButton = document.querySelector('#search-button > .search')
+  if (!$searchButton) return
+  dragonfly.addPageEventListener($searchButton, 'click', open)
+  if (typeof onPrefetch === 'function') {
+    dragonfly.addPageEventListener($searchButton, 'pointerenter', onPrefetch, { once: true })
+    dragonfly.addPageEventListener($searchButton, 'focus', onPrefetch, { once: true })
   }
 }

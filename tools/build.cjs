@@ -16,7 +16,8 @@ const entries = {
   subtitle_runtime: 'subtitle.js',
   shuoshuo_runtime: 'shuoshuo.js',
   newest_comments: 'newest-comments.js',
-  local_search: 'search/local-search.js',
+  minisearch: 'search/minisearch.js',
+  pagefind: 'search/pagefind.js',
   algolia_js: 'search/algolia.js'
 }
 

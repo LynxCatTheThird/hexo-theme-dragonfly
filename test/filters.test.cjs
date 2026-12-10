@@ -39,29 +39,32 @@ test('ECharts preserves stable IDs, escaped data and invalid fences', () => {
   assert.ok(!template.includes('{%'))
 })
 
-test('search data excludes encrypted text and hidden chart payloads without mutating posts', () => {
-  let install, generate
-  const original = { title: 'Visible', path: 'visible/', content: '<p>Hello &amp; world</p><textarea>{"secret":42}</textarea><script>payload</script>' }
+test('search content extraction excludes encrypted text, line numbers, math layers and hidden chart payloads without mutating posts', () => {
+  const { collectSearchDocs, extractCleanText } = require('../scripts/common/search-content')
+  const original = {
+    title: 'Visible',
+    path: 'visible/',
+    content: '<h2 id="sec">Heading One</h2><p>Hello &amp; world</p>' +
+      '<figure class="highlight"><table><tr><td class="gutter"><pre><span class="line">1</span><span class="line">2</span></pre></td><td class="code"><pre><span class="line">const x = 1</span></pre></td></tr></table></figure>' +
+      '<span class="katex"><span class="katex-mathml"><math><semantics><annotation encoding="application/x-tex">\\frac{a}{b}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true">ab</span></span>' +
+      '<mjx-container><svg><text>ignored</text></svg></mjx-container>' +
+      '<textarea>{"secret":42}</textarea><script>payload</script>'
+  }
   const locked = { title: 'Locked', path: 'locked/', encrypt: true, content: 'never index private body', _content: 'private markdown' }
-  load('scripts/events/search-index.js', {
-    config: { search: { path: 'search.xml' } },
-    extend: {
-      filter: { register: (_, callback) => { install = callback } },
-      generator: { get: () => locals => locals, register: (_, callback) => { generate = callback } }
-    }
-  })
-  install()
-  const result = generate({ posts: [original, locked], pages: [] })
-  assert.equal(result.posts[0].content, 'Hello &amp; world')
-  assert.equal(result.posts[1].content, '')
-  assert.equal(result.posts[1]._content, '')
-  assert.equal(result.posts[1].title, 'Locked')
+  const hidden = { title: 'Skipped', path: 'skipped/', indexing: false, content: 'hidden post' }
+  const docs = collectSearchDocs({ posts: [original, locked, hidden], pages: [] }, 'post', { config: { root: '/blog/' }, theme: { config: {} } })
+  assert.equal(docs.length, 2)
+  assert.equal(docs[0].url, '/blog/visible/')
+  const cleaned = extractCleanText(docs[0].html)
+  assert.equal(cleaned.headings, 'Heading One')
+  assert.equal(cleaned.content, 'Heading One Hello & world const x = 1')
+  assert.ok(!cleaned.content.includes('secret'))
+  assert.ok(!cleaned.content.includes('frac'))
+  assert.ok(!cleaned.content.includes('ignored'))
+  assert.equal(docs[1].encrypted, true)
+  assert.equal(docs[1].html, '')
   assert.ok(original.content.includes('secret'))
   assert.equal(locked._content, 'private markdown')
-  const edge = generate({ posts: [{ title: 'Code', content: '<code>]]&gt; &lt;img src=x onerror=alert(1)&gt;</code>' }], pages: [] }).posts[0].content
-  assert.ok(!edge.includes(']]>'))
-  assert.ok(!edge.includes('<img'))
-  assert.ok(edge.includes(']]&gt;'))
 })
 
 test('structured data respects disable, emits valid JSON and does not mutate alternate names', () => {
@@ -276,20 +279,47 @@ test('MathJax chemistry augments custom packages and repeated initialization doe
   assert.equal(downloads, 1)
 })
 
-test('local search preserves literal title markup and excludes executable links', () => {
-  const context = { window: { addEventListener () {} }, URL, location: { origin: 'https://site.test' } }
-  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, '../browser/search/local-search.js'), 'utf8').split('const initLocalSearch =')[0].replace(/^import[^\n]+\n/gm, '') + '\nglobalThis.Search = LocalSearch', context)
-  const search = new context.Search({})
-  search.datas = [
-    { title: 'vector<int> & "example"', content: 'vector', url: '/post/' },
+test('minisearch core supports CJK, C++, fuzzy Latin typos, literal title escaping and safe URLs', async () => {
+  const { pathToFileURL } = require('node:url')
+  const { createMiniSearchIndex, searchMiniIndex } = await import(pathToFileURL(path.resolve(__dirname, '../browser/search/minisearch-core.js')).href)
+  const index = createMiniSearchIndex([
+    { title: 'vector<int> & "example"', content: '使用内存安全与 use-after-free 分析 C++ 模板', headings: '内存安全', tags: ['C++'], categories: ['计算机'], url: '/post/' },
+    { title: 'Linux 声卡优化', content: 'Linux ALSA 配置与 algorithm 指南', headings: '', tags: ['Linux'], categories: [], url: '/linux/' },
     { title: 'vector', content: '', url: 'javascript:alert(1)' },
     { title: 'vector empty', content: '', url: '   ' },
     { title: 'vector bad', content: '', url: 'http://[' }
-  ]
-  const items = search.getResultItems(['vector'])
-  assert.equal(items.length, 1)
-  assert.ok(items[0].item.includes('&lt;int&gt; &amp; &quot;example&quot;'))
-  assert.ok(!items[0].item.includes('<int>'))
+  ])
+  const vec = searchMiniIndex(index, 'vector')
+  assert.equal(vec.length, 1)
+  assert.ok(vec[0].titleHtml.includes('&lt;int&gt; &amp; &quot;example&quot;'))
+  assert.ok(!vec[0].titleHtml.includes('<int>'))
+
+  assert.equal(searchMiniIndex(index, '内存').length, 1)
+  assert.equal(searchMiniIndex(index, '安').length, 1)
+  assert.equal(searchMiniIndex(index, 'C++').length, 1)
+  assert.equal(searchMiniIndex(index, 'use-after-free').length, 1)
+  assert.equal(searchMiniIndex(index, 'linuz').length, 1)
+  assert.equal(searchMiniIndex(index, 'algortihm').length, 1)
+  assert.equal(searchMiniIndex(index, 'unlikely-zzzz"><img src=x>').length, 0)
+})
+
+test('pagefind generator emits bundle files, excludes encrypted content and shuts down cleanly', async () => {
+  const { generatePagefind } = require('../scripts/generators/search')
+  const files = await generatePagefind({
+    posts: [
+      { title: 'Public Post', path: 'article/public/', content: '<h2 id="intro">简介</h2><p>Pagefind 中文测试内容</p>', tags: [{ name: 'Linux' }], categories: [] },
+      { title: 'Locked Post', path: 'article/locked/', encrypt: true, content: 'super-secret-body-token', tags: [], categories: [] }
+    ],
+    pages: []
+  }, {
+    config: { root: '/', language: 'zh-CN' },
+    theme: { config: { search: { use: 'pagefind', pagefind: { bundle_path: 'pagefind', field: 'post' } } } }
+  })
+  const paths = new Set(files.map(f => f.path))
+  assert.ok(paths.has('pagefind/pagefind.js'))
+  assert.ok(paths.has('pagefind/pagefind-entry.json'))
+  const joined = files.map(f => Buffer.isBuffer(f.data) ? f.data.toString('latin1') : String(f.data)).join('\n')
+  assert.ok(!joined.includes('super-secret-body-token'))
 })
 
 test('series 在禁用标签插件或含草稿时安全处理侧栏卡片与标签输出', () => {

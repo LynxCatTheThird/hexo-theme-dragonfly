@@ -8,7 +8,7 @@ const internalAssets = Object.fromEntries(Object.entries({
   main: 'js/main.js', utils: 'js/utils.js', navigation: 'js/navigation.js',
   echarts_runtime: 'js/echarts.js', mermaid_runtime: 'js/mermaid.js', chartjs_runtime: 'js/chartjs.js',
   subtitle_runtime: 'js/subtitle.js', shuoshuo_runtime: 'js/shuoshuo.js', newest_comments: 'js/newest-comments.js',
-  local_search: 'js/search/local-search.js', algolia_js: 'js/search/algolia.js',
+  minisearch: 'js/search/minisearch.js', pagefind: 'js/search/pagefind.js', algolia_js: 'js/search/algolia.js',
   main_css: 'css/index.css'
 }).map(([key, file]) => [key, { name: 'hexo-theme-dragonfly', version, file, generated: key === 'main_css' }]))
 const providers = ['local', 'jsdelivr', 'unpkg', 'cdnjs', 'npmmirror', 'zstatic', 'custom']

@@ -14,7 +14,7 @@ const components = {
   visitor_counter: { site_uv: true, site_pv: true, page_pv: true, element_id: { site_uv: 'custom-uv', site_pv: 'custom-site-pv', page_pv: 'custom-page-pv' }, element_class: { site_uv: 'custom-count', site_pv: 'custom-count', page_pv: 'custom-count' } },
   darkmode: { enable: true, button: true },
   structured_data: { enable: true },
-  search: { use: 'local_search' },
+  search: { use: 'minisearch' },
   lightbox: 'fancybox', lightbox_options: { dragToClose: false },
   echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
   chartjs: { enable: true, options: { animation: false } },
@@ -28,7 +28,7 @@ const run = (args, site, env = {}) => {
   if (result.status !== 0 || /^ERROR\b/m.test((result.stdout || '') + (result.stderr || ''))) throw result.error || new Error(`Test failed in ${site}: ${result.status}`)
 }
 try {
-  for (const variant of ['default', 'components', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'algolia', 'legacy-images', 'npmmirror', 'zstatic']) {
+  for (const variant of ['default', 'components', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'algolia', 'pagefind', 'legacy-images', 'npmmirror', 'zstatic']) {
     if (process.env.TEST_VARIANT && process.env.TEST_VARIANT !== variant) continue
     const site = path.join(temp, variant)
     fs.mkdirSync(path.join(site, 'source/_posts'), { recursive: true })
@@ -37,7 +37,7 @@ try {
     fs.symlinkSync(path.join(theme, 'node_modules'), path.join(site, 'node_modules'), 'dir')
     fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify(sitePackage))
     const config = structuredClone(base)
-    const basic = ['default', 'development', 'algolia', 'legacy-images'].includes(variant)
+    const basic = ['default', 'development', 'algolia', 'pagefind', 'legacy-images'].includes(variant)
     if (!basic) Object.assign(config.theme_config, structuredClone(components))
     if (variant === 'subpath') {
       config.root = '/blog/'
@@ -56,6 +56,10 @@ try {
     if (variant === 'algolia') {
       config.algolia = { appId: 'TESTAPP', apiKey: 'test-only-key', indexName: 'fixture' }
       config.theme_config.search = { use: 'algolia_search' }
+      config.theme_config.navigation = { enable: true }
+    }
+    if (variant === 'pagefind') {
+      config.theme_config.search = { use: 'pagefind' }
       config.theme_config.navigation = { enable: true }
     }
     if (variant === 'legacy-images') config.theme_config.lazyload = { enable: true, native: false, field: 'post' }

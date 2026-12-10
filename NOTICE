@@ -18,9 +18,9 @@ https://github.com/Molunerfinn/hexo-theme-melody
 
 - source/css/_third-party/normalize.min.css：normalize.css 8.0.1，
   Nicolas Gallagher、Jonathan Neal；MIT，见 LICENSES/normalize-MIT.txt。
-- browser/search/local-search.js：参考 hexo-generator-searchdb 的搜索实现，
-  theme-next；由 Butterfly 和 Dragonfly 修改。MIT 原文见 LICENSES/searchdb-MIT.txt。
-  https://github.com/next-theme/hexo-generator-searchdb
+- browser/search/minisearch-core.js、browser/search/minisearch.js：内置轻量搜索实现打包了
+  minisearch（Luca Ongaro）；MIT 原文见 LICENSES/minisearch-MIT.txt。
+  https://github.com/lucaong/minisearch
 - scripts/tag/note.js、scripts/tag/tabs.js：保留上游对 hexo-theme-next 的来源说明
   和 Jerry 的修改署名。早期 NexT 的 MIT 许可见 LICENSES/next-MIT.txt。
   https://github.com/iissnan/hexo-theme-next
