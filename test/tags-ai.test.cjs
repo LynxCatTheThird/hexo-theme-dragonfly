@@ -163,7 +163,9 @@ test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 �
 
   const noticeHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/ai-notice.pug'), { ...commonLocals, page: postA2 })
   assert.ok(noticeHtml.includes('id="post-ai-notice"'))
-  assert.ok(noticeHtml.includes('ai-level-a2'))
+  assert.ok(noticeHtml.includes('class="post-notice ai-level-a2 post-notice-style-flat"'))
+  assert.ok(noticeHtml.includes('class="post-notice-badge"'))
+  assert.ok(noticeHtml.includes('class="post-notice-link"'))
   assert.ok(noticeHtml.includes('讨论整理成文'))
   assert.ok(noticeHtml.includes('href="/policy/ai/"'))
 
@@ -172,6 +174,58 @@ test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 �
   lowerTheme.ai_notice.show_levels = ['a2']
   const lowerNoticeHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/ai-notice.pug'), { ...commonLocals, theme: lowerTheme, page: postA2 })
   assert.ok(lowerNoticeHtml.includes('id="post-ai-notice"'))
+})
+
+test('outdate-notice 模板与 addPostOutdateNotice 共用统一样式及多语言文案', async () => {
+  const { pathToFileURL } = require('node:url')
+  const theme = structuredClone(defaults)
+  theme.noticeOutdate.enable = true
+  const outdateHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/outdate-notice.pug'), {
+    theme,
+    page: { updated: new Date('2024-01-01T00:00:00Z') },
+    full_date: date => date.toISOString(),
+    _p: key => (key === 'post.outdate_notice.message' ? 'Updated ${days} days ago.' : key)
+  })
+  assert.ok(outdateHtml.includes('id="post-outdate-notice"'))
+  assert.ok(outdateHtml.includes('class="post-notice outdate-notice post-notice-style-flat"'))
+  assert.ok(outdateHtml.includes('role="note"'))
+  assert.ok(outdateHtml.includes('hidden'))
+  assert.ok(outdateHtml.includes('post.outdate_notice.title'))
+
+  const dataMatch = outdateHtml.match(/data="([^"]+)"/)
+  assert.ok(dataMatch)
+  const dataJson = dataMatch[1].replace(/&quot;/g, '"')
+  const parsed = JSON.parse(dataJson)
+  assert.equal(parsed.limitDay, 365)
+  assert.equal(parsed.message, 'Updated ${days} days ago.')
+
+  const { addPostOutdateNotice } = await import(pathToFileURL(path.resolve(__dirname, '../browser/dates.js')).href)
+  const makeEnv = diff => {
+    const desc = { textContent: '' }
+    const ele = {
+      hidden: true,
+      getAttribute: attr => (attr === 'data' ? dataJson : null),
+      querySelector: sel => (sel === '.post-notice-desc' ? desc : null)
+    }
+    globalThis.document = { getElementById: id => (id === 'post-outdate-notice' ? ele : null) }
+    globalThis.dragonfly = { diffDate: () => diff }
+    return { ele, desc }
+  }
+
+  try {
+    const fresh = makeEnv(100)
+    addPostOutdateNotice()
+    assert.equal(fresh.ele.hidden, true)
+    assert.equal(fresh.desc.textContent, '')
+
+    const stale = makeEnv(400)
+    addPostOutdateNotice()
+    assert.equal(stale.ele.hidden, false)
+    assert.equal(stale.desc.textContent, 'Updated 400 days ago.')
+  } finally {
+    delete globalThis.document
+    delete globalThis.dragonfly
+  }
 })
 
 test('全部语言文件的 i18n 键集合严格一致', () => {

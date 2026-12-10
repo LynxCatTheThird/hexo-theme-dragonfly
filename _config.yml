@@ -461,6 +461,7 @@ related_post:
 # 1 下一篇指向旧文章，2 指向新文章，false 关闭。
 post_pagination: 1
 
+# 文章时效提示（提示文案在 languages/*.yml 的 post.outdate_notice 中配置）。
 noticeOutdate:
   enable: false
   # 提示外观：flat / simple。
@@ -469,8 +470,6 @@ noticeOutdate:
   limit_day: 365
   # 提示位置：top / bottom。
   position: top
-  message_prev: It has been
-  message_next: days since the last update, the content of the article may be outdated.
 
 # 文章 AI 参与程度标识（支持 Front-matter ai 字段，未填写时回退读取 A0–A4 标签）。
 ai_notice:
@@ -670,23 +669,40 @@ abcjs:
 # ────────────────────────────────
 
 search:
-  # 搜索服务：local_search / algolia_search / docsearch；留空关闭。
+  # 搜索服务：minisearch / pagefind / algolia_search / docsearch；留空关闭。
   use: null
   placeholder: null
   algolia_search:
     # Algolia 每页结果数量。
     hitsPerPage: 6
-  local_search:
+  minisearch:
+    # 索引输出路径。
+    path: search.json
+    # 收录范围：post / page / all。
+    field: post
     # 页面加载后提前下载索引。
     preload: false
     # 每篇文章的命中摘要数，-1 显示全部。
     top_n_per_article: 1
     pagination:
       enable: false
-      # 本地搜索启用分页后的每页结果数量。
+      # 启用分页后的每页结果数量。
       hitsPerPage: 8
-    # 自定义索引地址；留空使用站点生成的 search.path。
+    # 自定义索引地址；留空使用站点生成的 minisearch.path。
     CDN: null
+  pagefind:
+    # Pagefind 索引产物目录（相对于站点根目录）。
+    bundle_path: pagefind
+    # 收录范围：post / page / all。
+    field: post
+    # 每篇文章最多展示的小节锚点数量，0 表示不展示小节子结果。
+    sub_results: 3
+    # 页面加载后提前初始化 Pagefind 运行时。
+    preload: false
+    pagination:
+      enable: false
+      # 启用分页后的每页结果数量。
+      hitsPerPage: 8
   docsearch:
     # DocSearch 应用 ID。
     appId: null
@@ -833,7 +849,8 @@ CDN:
     # main:
     # utils:
     # navigation:
-    # local_search:
+    # minisearch:
+    # pagefind:
     # algolia_js:
     # echarts_runtime:
     # mermaid_runtime:

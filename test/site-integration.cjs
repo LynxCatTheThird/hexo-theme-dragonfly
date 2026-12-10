@@ -45,7 +45,7 @@ const run = (file, args, env = process.env) => {
         visitor_counter: { site_uv: true, site_pv: true, page_pv: true, element_id: { site_uv: 'custom-uv', site_pv: 'custom-site-pv', page_pv: 'custom-page-pv' }, element_class: { site_uv: 'custom-count', site_pv: 'custom-count', page_pv: 'custom-count' } },
         darkmode: { enable: true, button: true },
         structured_data: { enable: true },
-        search: { use: 'local_search' },
+        search: { use: 'minisearch' },
         lightbox: 'fancybox', lightbox_options: { dragToClose: false },
         echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
         chartjs: { enable: true, options: { animation: false } },

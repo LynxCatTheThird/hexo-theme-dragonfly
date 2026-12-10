@@ -18,14 +18,14 @@
     }
   }
 
-  let localSearch
-  if (theme.search.use === 'local_search') {
-    const { CDN, preload, top_n_per_article, pagination } = theme.search.local_search || {}
-    const searchPath = (config.search && config.search.path) || 'search.xml'
-    localSearch = {
-      path: CDN || (config.root || '/') + searchPath,
-      preload,
-      top_n_per_article,
+  let minisearch
+  if (theme.search.use === 'minisearch') {
+    const { CDN, path, preload, top_n_per_article, pagination } = theme.search.minisearch || {}
+    const searchPath = String(path || 'search.json').replace(/^\/+/, '')
+    minisearch = {
+      path: CDN || url_for(searchPath),
+      preload: Boolean(preload),
+      top_n_per_article: top_n_per_article ?? 1,
       pagination: {
         enable: Boolean(pagination && pagination.enable),
         hitsPerPage: (pagination && pagination.hitsPerPage) || 8
@@ -33,8 +33,29 @@
       languages: {
         // 搜索提示文案。
         retry: _p('search.retry'),
-        hits_empty: _p('search.local_search.hits_empty'),
-        hits_stats: _p('search.local_search.hits_stats')
+        hits_empty: _p('search.hits_empty'),
+        hits_stats: _p('search.hits_stats')
+      }
+    }
+  }
+
+  let pagefind
+  if (theme.search.use === 'pagefind') {
+    const { bundle_path, sub_results, preload, pagination } = theme.search.pagefind || {}
+    const bundlePath = String(bundle_path || 'pagefind').replace(/^\/+|\/+$/g, '') || 'pagefind'
+    pagefind = {
+      bundlePath: url_for(bundlePath),
+      sub_results: sub_results ?? 3,
+      preload: Boolean(preload),
+      pagination: {
+        enable: Boolean(pagination && pagination.enable),
+        hitsPerPage: (pagination && pagination.hitsPerPage) || 8
+      },
+      languages: {
+        // 搜索提示文案。
+        retry: _p('search.retry'),
+        hits_empty: _p('search.hits_empty'),
+        hits_stats: _p('search.hits_stats')
       }
     }
   }
@@ -69,7 +90,8 @@ script(data-swup-theme).
   const GLOBAL_CONFIG = {
     root: !{safeJSON(config.root || '/')},
     algolia: !{safeJSON(algolia)},
-    localSearch: !{safeJSON(localSearch)},
+    minisearch: !{safeJSON(minisearch)},
+    pagefind: !{safeJSON(pagefind)},
     highlight: !{safeJSON(highlight)},
     copy: {
       tex: !{Boolean(theme.copy.enable && theme.math.katex.copy_tex)},

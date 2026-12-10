@@ -168,7 +168,7 @@ KaTeX 在构建时生成 HTML；MathJax 的 `server` 模式在构建时生成 SV
 
 KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX 处理，`loader`、`output`、`chtml`、`options` 及菜单设置用于客户端模式。两种引擎的 `mhchem` 分别启用化学公式支持。TeX 复制功能还需要 `copy.enable: true`。
 
-## 标签排序与 AI 标识
+## 标签排序、AI 标识与文章时效提示
 
 主题默认保持文章 Front matter 中 `tags` 的书写顺序渲染文章底部标签、首页卡片标签和本地搜索索引标签，不受全局标签集合插入顺序影响。
 
@@ -187,37 +187,48 @@ ai_notice:
 
 主题会优先读取文章 Front matter 的 `ai` 字段；未填写时自动回退读取文章标签中的 `A0`–`A4`。开启 `hide_tags: true` 可避免将 `A0`–`A4` 等级标签渲染进文章标签列表、标签云、标签计数、搜索索引和相关推荐匹配。
 
-## 搜索与导航
-
-本地搜索需要站点安装 `hexo-generator-searchdb`：
-
-```sh
-npm install hexo-generator-searchdb
-```
-
-站点 `_config.yml`：
+`noticeOutdate`（文章时效提示）与 `ai_notice` 共用统一的 `.post-notice` 提示块外观（`style: flat` / `simple`）及语言包配置，默认提示文案在 `languages/*.yml` 的 `post.outdate_notice` 中设置：
 
 ```yaml
-search:
-  path: search.xml
-  field: all
-  content: true
+noticeOutdate:
+  enable: true
+  style: flat
+  limit_day: 365
+  position: top
 ```
+
+## 搜索与导航
+
+主题内置两套零外部 CLI 的客户端搜索方案，无需额外安装 `hexo-generator-searchdb`：
+
+* **`minisearch`（推荐中小站点，约 1~300 篇文章）**：构建时生成清洗后的紧凑 `search.json`（自动剔除代码块行号 `.gutter`、KaTeX/MathJax 渲染层、`svg`/`mermaid` 与隐藏数据），浏览器端支持中英混合分词、BM25+ 字段加权排序、英文前缀/拼写容错与单请求加载。
+* **`pagefind`（推荐中大型站点与多小节长文）**：构建时通过 Pagefind Node API 在内存中生成分片 WASM 倒排索引（`hexo generate` 与 `hexo server` 均开箱即用），按需加载分片并支持直达标题锚点的 `sub_results` 子结果。若站点使用 `hexo-yam` 压缩 JS，请在 `_config.yml` 的 `minify.js.exclude` 中排除 `pagefind/**`。
 
 站点 `_config.dragonfly.yml`：
 
 ```yaml
 search:
-  use: local_search
-  local_search:
+  use: minisearch # 可选：minisearch / pagefind / algolia_search / docsearch
+  minisearch:
+    path: search.json
+    field: post
     preload: false
     top_n_per_article: 2
     pagination:
       enable: true
       hitsPerPage: 8
+    CDN: null
+  pagefind:
+    bundle_path: pagefind
+    field: post
+    sub_results: 3
+    preload: false
+    pagination:
+      enable: true
+      hitsPerPage: 8
 ```
 
-索引地址也可使用 `.json`。主题包装现有搜索生成器，移除已识别加密文章的正文和隐藏图表数据；标题、路径及分类标签仍可能进入索引。`search.local_search.preload` 控制提前下载索引，`CDN` 可覆盖索引地址。
+两种内置引擎均会自动移除已识别加密文章的正文并保留标题与可见分类标签；也可在文章 Front matter 设置 `indexing: false` 将单篇排除出索引。支持 `Ctrl/Cmd+K` 或 `/` 快捷键唤起搜索框，并用 `↑`/`↓`/`Enter` 键盘选择结果。
 
 Algolia 模式使用站点的 `algolia.appId`（或 `applicationID`）、`apiKey`、`indexName`；也可由 `ALGOLIA_APP_ID`、`ALGOLIA_API_KEY`、`ALGOLIA_INDEX_NAME` 环境变量提供。DocSearch 使用主题的 `search.docsearch`。两种服务都需要事先准备索引，浏览器配置使用搜索专用凭据。
 

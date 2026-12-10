@@ -21,6 +21,9 @@ test('production and development builds include every module dependency and sour
       assert.ok(fs.existsSync(path.join(root, 'dist/source', file.path)))
       if (file.path.endsWith('.js')) assert.ok(files.has(file.path + '.map'))
     }
+    assert.ok(files.has('entries') || manifest.entries.minisearch)
+    assert.ok(files.has(manifest.entries.minisearch), 'minisearch entry')
+    assert.ok(files.has(manifest.entries.pagefind), 'pagefind entry')
     assert.ok([...files].some(file => /chunks\/article-/.test(file)))
     assert.ok([...files].some(file => /chunks\/gallery-/.test(file)))
     assert.deepEqual(manifest.imports[manifest.entries.utils], [])
@@ -43,6 +46,6 @@ test('consumer package contains the complete production graph and no test output
   for (const file of manifest.files) assert.ok(files.has('dist/source/' + file.path), file.path)
   assert.ok(files.has('tools/build.cjs'))
   assert.ok(files.has('browser/main.js'))
-  for (const file of ['LICENSE', 'NOTICE', 'LICENSES/searchdb-MIT.txt', 'LICENSES/lorc-CC-BY-3.0.txt', 'source/img/dragonfly.svg.license', 'source/img/favicon.ico.license', 'dist/source/licenses/dragonfly/NOTICE']) assert.ok(files.has(file), file)
+  for (const file of ['LICENSE', 'NOTICE', 'LICENSES/minisearch-MIT.txt', 'LICENSES/lorc-CC-BY-3.0.txt', 'source/img/dragonfly.svg.license', 'source/img/favicon.ico.license', 'dist/source/licenses/dragonfly/NOTICE']) assert.ok(files.has(file), file)
   assert.ok(![...files].some(file => /^(test\/|\.github\/)|package-lock\.json$|\.tgz$|\/development\//.test(file)))
 })

@@ -222,97 +222,85 @@ beautify()
           &:hover
             text-decoration: none
 
-  #post-outdate-notice
-    position: relative
-    margin: 0 0 20px
-    padding: .5em 1.2em
-    background-color: $noticeOutdate-bg
-    color: $noticeOutdate-color
-    addBorderRadius(3)
-
-    if hexo-config('noticeOutdate.style') == 'flat'
-      padding: .5em 1em .5em 2.6em
-      border-left: 5px solid $noticeOutdate-border
-
-      &:before
-        @extend .fontawesomeIcon
-        position: absolute
-        top: 50%
-        left: .9em
-        color: $noticeOutdate-border
-        content: '\f071'
-        transform: translateY(-50%)
-
-  #post-ai-notice
-    --ai-notice-border: var(--note-default-border)
-    --ai-notice-bg: var(--note-default-bg)
-    --ai-notice-color: var(--note-default-text)
+  .post-notice
+    --post-notice-border: var(--note-default-border)
+    --post-notice-bg: var(--note-default-bg)
+    --post-notice-color: var(--note-default-text)
     display: flex
     flex-wrap: wrap
     align-items: center
     gap: .5em .85em
     margin: 0 0 20px
     padding: .65em 1.1em
-    background-color: var(--ai-notice-bg)
-    color: var(--ai-notice-color)
+    background-color: var(--post-notice-bg)
+    color: var(--post-notice-color)
     font-size: .92em
     line-height: 1.6
     addBorderRadius(3)
 
-    &.ai-style-flat
-      border-left: 5px solid var(--ai-notice-border)
+    &[hidden]
+      display: none
+
+    &.post-notice-style-flat
+      border-left: 5px solid var(--post-notice-border)
+
+    &.outdate-notice
+      --post-notice-border: var(--note-warning-border)
+      --post-notice-bg: var(--note-warning-bg)
+      --post-notice-color: var(--note-warning-text)
 
     &.ai-level-a0
-      --ai-notice-border: var(--note-success-border)
-      --ai-notice-bg: var(--note-success-bg)
-      --ai-notice-color: var(--note-success-text)
+      --post-notice-border: var(--note-success-border)
+      --post-notice-bg: var(--note-success-bg)
+      --post-notice-color: var(--note-success-text)
 
     &.ai-level-a1
-      --ai-notice-border: var(--note-info-border)
-      --ai-notice-bg: var(--note-info-bg)
-      --ai-notice-color: var(--note-info-text)
+      --post-notice-border: var(--note-info-border)
+      --post-notice-bg: var(--note-info-bg)
+      --post-notice-color: var(--note-info-text)
 
     &.ai-level-a2
-      --ai-notice-border: var(--note-primary-border)
-      --ai-notice-bg: var(--note-primary-bg)
-      --ai-notice-color: var(--note-primary-text)
+      --post-notice-border: var(--note-primary-border)
+      --post-notice-bg: var(--note-primary-bg)
+      --post-notice-color: var(--note-primary-text)
 
     &.ai-level-a3
-      --ai-notice-border: var(--note-warning-border)
-      --ai-notice-bg: var(--note-warning-bg)
-      --ai-notice-color: var(--note-warning-text)
+      --post-notice-border: var(--note-warning-border)
+      --post-notice-bg: var(--note-warning-bg)
+      --post-notice-color: var(--note-warning-text)
 
     &.ai-level-a4
-      --ai-notice-border: var(--note-danger-border)
-      --ai-notice-bg: var(--note-danger-bg)
-      --ai-notice-color: var(--note-danger-text)
+      --post-notice-border: var(--note-danger-border)
+      --post-notice-bg: var(--note-danger-bg)
+      --post-notice-color: var(--note-danger-text)
 
-    .ai-notice-badge
+    .post-notice-badge
       display: inline-flex
       flex-shrink: 0
       align-items: center
       justify-content: center
+      min-height: 1.6em
       padding: .1em .5em
       border-radius: 3px
-      background-color: var(--ai-notice-border)
+      background-color: var(--post-notice-border)
       color: #fff
       font-weight: 700
       font-size: .85em
       line-height: 1.4
 
-    .ai-notice-body
+    .post-notice-body
       display: flex
       flex: 1 1 200px
       flex-wrap: wrap
       align-items: baseline
       gap: .25em .6em
 
-    .ai-notice-title
+    .post-notice-title
       font-weight: 700
 
-    .ai-notice-link
+    .post-notice-link
       margin-left: auto
-      color: var(--ai-notice-color)
+      color: var(--post-notice-color)
       font-weight: 600
       white-space: nowrap
 
