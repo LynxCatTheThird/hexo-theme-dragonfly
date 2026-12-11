@@ -1,12 +1,12 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-if theme.Open_Graph_meta.enable
+if theme.seo.open_graph.enable
   -
     const coverVal = page.cover_type === 'img' ? page.cover : theme.avatar.img
     let ogOption = Object.assign({
       type: globalPageType === 'post' ? 'article' : 'website',
       image: coverVal ? full_url_for(coverVal) : '',
-    }, theme.Open_Graph_meta.option)
+    }, theme.seo.open_graph.option)
   -
   != open_graph(ogOption)
 else

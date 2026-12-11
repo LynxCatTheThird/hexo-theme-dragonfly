@@ -8,12 +8,12 @@ block content
       include includes/header/post-info.pug
 
     article#article-container.container.post-content
-      if theme.ai_notice && theme.ai_notice.enable && page.ai !== false
+      if theme.notice.ai && theme.notice.ai.enable && page.ai !== false
         include includes/post/ai-notice.pug
-      if theme.noticeOutdate.enable && page.noticeOutdate !== false && theme.noticeOutdate.position === 'top'
+      if theme.notice.outdate.enable && page.noticeOutdate !== false && theme.notice.outdate.position === 'top'
         include includes/post/outdate-notice.pug
       !=page.content
-      if theme.noticeOutdate.enable && page.noticeOutdate !== false && theme.noticeOutdate.position !== 'top'
+      if theme.notice.outdate.enable && page.noticeOutdate !== false && theme.notice.outdate.position !== 'top'
         include includes/post/outdate-notice.pug
     include includes/post/post-copyright.pug
     .tag_share
@@ -23,12 +23,12 @@ block content
           each item, index in postTags
             a(href=url_for(item.path)).post-meta__tags #[=item.name]
 
-    if theme.reward.enable && theme.reward.QR_code
+    if theme.post.reward.enable && theme.post.reward.qr_code
       !=partial('includes/post/reward', {}, {cache: true})
 
-    if theme.post_pagination
+    if theme.post.pagination
       include includes/pagination.pug
-    if theme.related_post && theme.related_post.enable
+    if theme.post.related && theme.post.related.enable
       != related_posts(page,site.posts)
 
     if page.comments !== false && theme.comments.use

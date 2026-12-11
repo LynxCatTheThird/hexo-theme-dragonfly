@@ -122,6 +122,71 @@ export const highlightTextHtml = (text, slice) => {
   return `${pre}${parts.join('')}${post}`
 }
 
+export const highlightInlineText = (text, terms) => {
+  const value = String(text ?? '')
+  if (!value) return { html: '', matched: false, hitCount: 0 }
+  if (!terms?.length) return { html: escapeHtml(value), matched: false, hitCount: 0 }
+  const matches = findMatches(terms, value)
+  if (!matches.length) return { html: escapeHtml(value), matched: false, hitCount: 0 }
+  const hits = []
+  for (const m of matches) {
+    if (!hits.length || m.position >= hits[hits.length - 1].position + hits[hits.length - 1].length) {
+      hits.push({ position: m.position, length: m.length })
+    }
+  }
+  return {
+    html: highlightTextHtml(value, {
+      start: 0,
+      end: value.length,
+      hits,
+      hasMoreBefore: false,
+      hasMoreAfter: false
+    }),
+    matched: hits.length > 0,
+    hitCount: hits.length
+  }
+}
+
+export const matchSections = (sections, terms, baseUrl, { limit = 3 } = {}) => {
+  if (!Array.isArray(sections) || !sections.length || !terms?.length || limit <= 0) return []
+  const scored = []
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i]
+    if (!sec || !sec.id || !sec.title) continue
+    const { html, matched, hitCount } = highlightInlineText(sec.title, terms)
+    if (!matched) continue
+    let href = ''
+    try {
+      const u = new URL(baseUrl)
+      u.hash = sec.id
+      href = u.href
+    } catch {
+      continue
+    }
+    scored.push({ href, titleHtml: html, score: hitCount, order: i })
+  }
+  scored.sort((a, b) => (b.score !== a.score ? b.score - a.score : a.order - b.order))
+  return scored.slice(0, limit).map(({ href, titleHtml }) => ({ href, titleHtml }))
+}
+
+export const collectFacets = docs => {
+  const catCounts = new Map()
+  const tagCounts = new Map()
+  for (const doc of docs || []) {
+    for (const cat of doc.categories || []) {
+      catCounts.set(cat, (catCounts.get(cat) || 0) + 1)
+    }
+    for (const tag of doc.tags || []) {
+      tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1)
+    }
+  }
+  const byFreq = (a, b) => (b[1] !== a[1] ? b[1] - a[1] : a[0].localeCompare(b[0]))
+  return {
+    categories: [...catCounts.entries()].sort(byFreq).map(([name]) => name),
+    tags: [...tagCounts.entries()].sort(byFreq).map(([name]) => name)
+  }
+}
+
 const highlightTextNode = (node, hits) => {
   const val = node.nodeValue
   let cursor = 0
@@ -145,7 +210,7 @@ const highlightTextNode = (node, hits) => {
   node.parentNode.replaceChild(fragment, node)
 }
 
-const HIGHLIGHT_EXCLUDE_SELECTOR = 'button, select, textarea, script, style, [hidden], svg, math, .katex, mjx-container, .mermaid, .mermaid-wrap, .language-mermaid, .abc-music-sheet, .gallery-items, .gutter, .line-numbers-rows, .echarts-container, .chartjs-container, .post-notice, .copy-button, .code-expand-btn, .highlight-tools, .header-anchor, .headerlink, mark.search-keyword'
+const HIGHLIGHT_EXCLUDE_SELECTOR = 'button, select, textarea, script, style, [hidden], svg, math, .katex, mjx-container, .mermaid, .mermaid-wrap, .language-mermaid, .gallery-items, .gutter, .line-numbers-rows, .echarts-container, .chartjs-container, .post-notice, .copy-button, .code-expand-btn, .highlight-tools, .header-anchor, .headerlink, mark.search-keyword'
 
 export const highlightSearchWords = body => {
   if (!body) return

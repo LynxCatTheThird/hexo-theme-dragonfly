@@ -1,6 +1,6 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-- const { limit_day, style } = theme.noticeOutdate
+- const { limit_day, style } = theme.notice.outdate
 - const outdateStyle = style || 'flat'
 - const notice_data = { limitDay: limit_day, message: _p('post.outdate_notice.message'), postUpdate: date_xml(page.updated) }
 aside#post-outdate-notice.post-notice.outdate-notice(class=`post-notice-style-${outdateStyle}` role="note" aria-label=_p('post.outdate_notice.aria_label') data=notice_data hidden)

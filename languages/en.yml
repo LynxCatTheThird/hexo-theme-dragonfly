@@ -65,9 +65,13 @@ search:
   title: Search
   load_data: Loading Database
   input_placeholder: Search for Posts
-  algolia_search:
-    hits_empty: "No results found for: ${query}"
-    hits_stats: "${hits} results found in ${time} ms"
+  clear_input: Clear search input
+  recent_searches: Recent searches
+  clear_history: Clear
+  filter_all: All
+  shortcut_navigate: Navigate
+  shortcut_select: Select
+  shortcut_close: Close
   hits_empty: "No results found for: ${query}"
   hits_stats: "${hits} articles found"
 

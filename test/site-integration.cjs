@@ -44,12 +44,14 @@ const run = (file, args, env = process.env) => {
         navigation: { enable: true, cache: true, preload: true, exclude: ['/policy/'] },
         visitor_counter: { site_uv: true, site_pv: true, page_pv: true, element_id: { site_uv: 'custom-uv', site_pv: 'custom-site-pv', page_pv: 'custom-page-pv' }, element_class: { site_uv: 'custom-count', site_pv: 'custom-count', page_pv: 'custom-count' } },
         darkmode: { enable: true, button: true },
-        structured_data: { enable: true },
+        seo: { structured_data: { enable: true } },
         search: { use: 'minisearch' },
-        lightbox: 'fancybox', lightbox_options: { dragToClose: false },
-        echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
-        chartjs: { enable: true, options: { animation: false } },
-        mermaid: { enable: true, options: { fontFamily: 'monospace' } },
+        media: { lightbox: { use: 'fancybox', options: { dragToClose: false } } },
+        charts: {
+          echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
+          chartjs: { enable: true, options: { animation: false } },
+          mermaid: { enable: true, options: { fontFamily: 'monospace' } }
+        },
         math: { use: 'katex', per_page: true, mathjax: { mhchem: true, tex: { macros: { AuditSymbol: '\\mathbf{X}' } } }, katex: { copy_tex: true, mhchem: true, options: { macros: { '\\AuditSymbol': '\\mathbf{X}' } } } }
       }
     }))

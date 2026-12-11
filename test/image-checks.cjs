@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目文件；来源与署名见 NOTICE。
 const assert = require('node:assert/strict')
-module.exports = async (browser, origin, mount, { legacy = false, lightbox = false, navigation = false } = {}) => {
-  for (const javaScriptEnabled of legacy ? [true] : [false, true]) {
+module.exports = async (browser, origin, mount, { lightbox = false, navigation = false } = {}) => {
+  for (const javaScriptEnabled of [false, true]) {
     const context = await browser.newContext({ javaScriptEnabled })
     await require('./vendors.cjs')(context)
     await context.route('https://events.vercount.one/**', route => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' }, body: '{"status":"success","data":{"site_uv":1,"site_pv":1,"page_pv":1}}' }))
@@ -24,12 +24,10 @@ module.exports = async (browser, origin, mount, { legacy = false, lightbox = fal
         assert.equal(await page.locator('#critical-image').getAttribute('loading'), 'eager')
         const responsive = page.locator('#responsive-image')
         assert.equal(await responsive.getAttribute('srcset'), `${mount}img/fixture.svg 1x, ${mount}img/fixture-2x.svg 2x`)
-        if (!legacy) {
-          assert.equal(await responsive.getAttribute('loading'), 'lazy')
-          assert.equal(await responsive.getAttribute('decoding'), 'async')
-          assert.equal(await page.locator('#ordinary-image').getAttribute('data-lazy-src'), null)
-          assert.ok(!requests.some(url => url.includes('vanilla-lazyload')))
-        }
+        assert.equal(await responsive.getAttribute('loading'), 'lazy')
+        assert.equal(await responsive.getAttribute('decoding'), 'async')
+        assert.equal(await page.locator('#ordinary-image').getAttribute('data-lazy-src'), null)
+        assert.ok(!requests.some(url => url.includes('vanilla-lazyload')))
       }
       await page.goto(origin + mount + 'article/image-test-public/', { waitUntil: 'networkidle' })
       await check()
@@ -54,5 +52,5 @@ module.exports = async (browser, origin, mount, { legacy = false, lightbox = fal
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }
-  console.log(`PASS: ${legacy ? 'legacy' : 'native'} real image sources, responsive candidates, dimensions, critical images, decryption and navigation${legacy ? '' : ', including no JavaScript'}`)
+  console.log('PASS: native real image sources, responsive candidates, dimensions, critical images, decryption and navigation, including no JavaScript')
 }

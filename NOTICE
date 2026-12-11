@@ -21,6 +21,9 @@ https://github.com/Molunerfinn/hexo-theme-melody
 - browser/search/minisearch-core.js、browser/search/minisearch.js：内置轻量搜索实现打包了
   minisearch（Luca Ongaro）；MIT 原文见 LICENSES/minisearch-MIT.txt。
   https://github.com/lucaong/minisearch
+- browser/search/fuse-core.js、browser/search/fuse.js：内置模糊搜索实现打包了
+  Fuse.js（Kiro Risk）；Apache-2.0 原文见 LICENSES/fuse-Apache-2.0.txt。
+  https://github.com/krisk/Fuse
 - scripts/generators/search.js、browser/search/pagefind.js：内置分片搜索使用 Pagefind Node API
   并在启用 pagefind 时随站点输出其浏览器运行时与 WASM 分片；MIT 原文见 LICENSES/pagefind-MIT.txt。
   https://github.com/Pagefind/pagefind

@@ -16,7 +16,7 @@ test('ECharts preserves stable IDs, escaped data and invalid fences', () => {
   let render
   const warnings = []
   load('scripts/filters/echarts.js', {
-    theme: { config: { echarts: { enable: true, option: { animation: false } } } },
+    theme: { config: { charts: { echarts: { enable: true, option: { animation: false } } } } },
     log: { warn: message => warnings.push(message) },
     extend: { filter: { register: (_, callback) => { render = callback } } }
   })
@@ -47,7 +47,6 @@ test('search content extraction excludes encrypted text, line numbers, math laye
     content: '<h2 id="sec">Heading One<a class="header-anchor" href="#sec">#</a></h2><p>Hello &amp; world</p>' +
       '<div class="tabs"><div class="nav-tabs"><button>Tab1</button><button>Tab2</button></div><div class="tab-contents"><div class="tab-item-content active">First tab</div><div class="tab-item-content" hidden>Second tab</div></div></div>' +
       '<div class="gallery-container"><div class="gallery-items">[{"url":"https://img.test/a.jpg"}]</div></div>' +
-      '<div class="abc-music-sheet">X:1 K:C</div>' +
       '<pre><code class="language-mermaid">graph TD; A--&gt;B</code></pre>' +
       '<span class="hide-inline"><button class="hide-button">查看答案</button><span class="hide-content">Hidden answer</span></span>' +
       '<div hidden>secret-hidden-div</div>' +
@@ -68,7 +67,6 @@ test('search content extraction excludes encrypted text, line numbers, math laye
   assert.ok(cleaned.content.includes('Hidden answer'))
   assert.ok(!cleaned.content.includes('查看答案'))
   assert.ok(!cleaned.content.includes('img.test'))
-  assert.ok(!cleaned.content.includes('X:1'))
   assert.ok(!cleaned.content.includes('graph TD'))
   assert.ok(!cleaned.content.includes('secret-hidden-div'))
   assert.ok(!cleaned.content.includes('secret'))
@@ -83,7 +81,7 @@ test('search content extraction excludes encrypted text, line numbers, math laye
 test('structured data respects disable, emits valid JSON and does not mutate alternate names', () => {
   const pug = require('pug')
   const file = path.resolve(__dirname, '../layout/includes/head/structured_data.pug')
-  const theme = { structured_data: { enable: true, alternate_name: ['One'] }, avatar: { img: '' }, post_copyright: {} }
+  const theme = { seo: { structured_data: { enable: true, alternate_name: ['One'] } }, avatar: { img: '' }, post: { copyright: {} } }
   const locals = {
     theme, config: { url: 'https://example.test/', title: 'Site', author: 'Author', subtitle: 'Sub' },
     page: { layout: 'post', title: '</script><img>', permalink: 'https://example.test/post/', date: new Date('2026-01-01') },
@@ -93,11 +91,11 @@ test('structured data respects disable, emits valid JSON and does not mutate alt
   const body = html.match(/<script[^>]*>([\s\S]*)<\/script>/)[1]
   assert.equal(JSON.parse(body).headline, locals.page.title)
   assert.ok(!body.includes('</script>'))
-  assert.equal(pug.renderFile(file, { ...locals, theme: { ...theme, structured_data: { enable: false } } }), '')
+  assert.equal(pug.renderFile(file, { ...locals, theme: { ...theme, seo: { structured_data: { enable: false } } } }), '')
   assert.equal(pug.renderFile(file, { ...locals, page: { layout: 'page' } }), '')
   const home = { ...locals, page: {}, is_home: () => true }
   assert.equal(pug.renderFile(file, home), pug.renderFile(file, home))
-  assert.deepEqual(theme.structured_data.alternate_name, ['One'])
+  assert.deepEqual(theme.seo.structured_data.alternate_name, ['One'])
 })
 
 test('Hexo scripts parse', () => {
@@ -116,9 +114,9 @@ test('the three retained comment systems render their integrations', () => {
     const theme = structuredClone(defaults)
     theme.comments.use = [name]
     theme.asset = {}
-    theme.waline.serverURL = "https://comments.invalid"
-    theme.artalk.server = "https://comments.invalid"
-    theme.twikoo.envId = "https://comments.invalid"
+    theme.comments.waline.serverURL = "https://comments.invalid"
+    theme.comments.artalk.server = "https://comments.invalid"
+    theme.comments.twikoo.envId = "https://comments.invalid"
     const locals = { theme, page: {}, _p: key => key, url_for: value => value || '', partial: () => '' }
     const root = path.resolve(__dirname, '../layout/includes/third-party')
     const html = pug.renderFile(path.join(root, 'comments/index.pug'), locals)
@@ -137,7 +135,7 @@ test('retained comment systems keep comment counts and their own page views', ()
     const theme = structuredClone(defaults)
     theme.comments.use = [name]
     theme.comments.count = true
-    theme[name.toLowerCase()][name === 'Waline' ? 'pageview' : 'visitor'] = true
+    theme.comments[name.toLowerCase()][name === 'Waline' ? 'pageview' : 'visitor'] = true
     theme.post_meta.post.date_type = false
     theme.post_meta.post.categories = false
     const html = pug.renderFile(file, { theme, page: { title: 'Test', path: 'post/', categories: { data: [] } }, _p: key => key, url_for: v => v })
@@ -150,7 +148,7 @@ test('Waline preserves option overrides and destroys regular page instances once
   const pug = require('pug')
   const theme = structuredClone(require('../scripts/common/default_config'))
   theme.comments.use = ['Waline']
-  theme.waline.option = { pageview: true }
+  theme.comments.waline.option = { pageview: true }
   theme.asset = {}
   const html = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/comments/waline.pug'), { theme, url_for: value => value || '' })
   const script = html.match(/<script[^>]*>([\s\S]*)<\/script>/)[1]
@@ -333,8 +331,7 @@ test('pagefind generator emits bundle files, excludes encrypted content and shut
         content: '<h2 id="intro">简介<a class="header-anchor" href="#intro">#</a></h2><p>Pagefind 中文测试内容</p>' +
           '<div class="tab-item-content" hidden>TabTwoText</div>' +
           '<div hidden>HiddenNoiseText</div>' +
-          '<div class="gallery-items">[{"url":"https://gallery.noise/1.jpg"}]</div>' +
-          '<div class="abc-music-sheet">X:1 K:C</div>',
+          '<div class="gallery-items">[{"url":"https://gallery.noise/1.jpg"}]</div>',
         tags: [{ name: 'Linux' }],
         categories: []
       },
@@ -358,7 +355,6 @@ test('pagefind generator emits bundle files, excludes encrypted content and shut
   assert.ok(fragments.includes('TabTwoText'))
   assert.ok(!fragments.includes('HiddenNoiseText'))
   assert.ok(!fragments.includes('gallery.noise'))
-  assert.ok(!fragments.includes('X:1'))
   assert.ok(!fragments.includes('super-secret-body-token'))
 })
 
@@ -421,7 +417,7 @@ test('tabs、timeline、chartjs 兼容 CRLF 换行，gallery 转义 JSON 内容'
 test('inject_head_js 保留 darkmode.start 为 0 并避免未定义颜色', () => {
   let helper
   const theme = structuredClone(require('../scripts/common/default_config'))
-  theme.darkmode = { enable: true, button: true, autoChangeMode: 2, start: 0, end: 18 }
+  theme.darkmode = { enable: true, button: true, auto_change: 2, start: 0, end: 18 }
   theme.theme_color = { enable: true }
   load('scripts/helpers/inject_head_js.js', {
     theme: { config: theme },
@@ -441,7 +437,7 @@ test('mermaid、chartjs 与 newest-comments 模板输出按需 ESM 挂载配置�
     newest_comments: '/js/newest-comments.js', twikoo: '/twikoo.js'
   }
   theme.comments.use = ['Artalk']
-  theme.artalk = { server: 'https://atk.test', site: 'Blog', option: { gravatar: { mirror: 'https://cravatar.cn/avatar/', params: 'mp' } } }
+  theme.comments.artalk = { server: 'https://atk.test', site: 'Blog', option: { gravatar: { mirror: 'https://cravatar.cn/avatar/', params: 'mp' } } }
 
   const mermaidHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/math/mermaid.pug'), { theme, url_for: v => v })
   assert.ok(mermaidHtml.includes('data-dragonfly-module="mermaid_runtime"'))
@@ -480,7 +476,7 @@ test('preconnect 滤波器将预连接插在 viewport 之后并排在样式表�
 test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncThemeColor 与 setTheme 同步', () => {
   let helper
   const theme = structuredClone(require('../scripts/common/default_config'))
-  theme.darkmode = { enable: true, button: true, autoChangeMode: 0 }
+  theme.darkmode = { enable: true, button: true, auto_change: 0 }
   theme.theme_color = { enable: true, meta_theme_color_light: '#ffffff', meta_theme_color_dark: '#0d0d0d' }
   load('scripts/helpers/inject_head_js.js', {
     theme: { config: theme },
@@ -537,11 +533,11 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
   const theme = structuredClone(require('../scripts/common/default_config'))
   theme.asset = { shuoshuo_runtime: '/shuoshuo.js', newest_comments: '/newest.js' }
   theme.comments.use = ['Artalk']
-  theme.artalk = { server: 'https://artalk.test/', site: 'blog', option: null }
-  theme.lazyload = { enable: true, native: false, field: 'site', placeholder: null }
+  theme.comments.artalk = { server: 'https://artalk.test/', site: 'blog', option: null }
+  theme.media.lazyload = { enable: true, field: 'site' }
   theme.avatar.img = '/img/avatar.png'
 
-  // shuoshuo.pug 在 placeholder 为 null 时不输出 "/null"，且传递 i18n 评论标签。
+  // shuoshuo.pug 仅输出原生懒加载配置并传递 i18n 评论标签。
   const shuoshuoHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/shuoshuo.pug'), {
     theme,
     config: { timezone: 'Asia/Shanghai', author: 'Test' },
@@ -555,7 +551,7 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
     safeJSON: JSON.stringify
   })
   const ssCfg = JSON.parse(shuoshuoHtml.match(/data-shuoshuo-config="([^"]+)"/)[1].replace(/&quot;/g, '"'))
-  assert.equal(ssCfg.lazyload.placeholder, '')
+  assert.deepEqual(ssCfg.lazyload, { enable: true, field: 'site' })
   assert.equal(ssCfg.commentLabel, 'Comment')
 
   // newest-comments 去除 Artalk server 末尾斜杠。
@@ -586,7 +582,7 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
   assert.ok(!flinkHtml.includes('javascript:alert'))
   assert.ok(flinkHtml.includes('href="#"'))
   assert.ok(flinkHtml.includes('&lt;b&gt;Bob&lt;/b&gt;'))
-  assert.ok(flinkHtml.includes(`src="${theme.error_img.flink}"`))
+  assert.ok(flinkHtml.includes(`src="${theme.media.error_img.flink}"`))
 
   // cloudTags 支持 order: 'desc' 且先排序再 limit。
   let cloudTagsHelper
@@ -669,15 +665,23 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
   assert.equal(archiveTitle, '时间轴')
 
   // aside_archives 兼容数组形式的 config.language。
-  const moment = require('moment-timezone')
+  const mockDate = {
+    year: () => 2026,
+    month: () => 0,
+    clone () { return this },
+    tz () { return this },
+    locale (l) { this._locale = l; return this },
+    format () { return '2026-01' }
+  }
   const archiveHtml = helpers.aside_archives.call({
     config: { archive_dir: 'archives', timezone: 'Asia/Shanghai', language: ['zh-CN', 'en'] },
     page: {},
-    site: { posts: [{ date: moment('2026-01-15') }] },
+    site: { posts: [{ date: mockDate }] },
     url_for: v => '/' + v,
     _p: k => k
   }, { type: 'monthly', format: 'YYYY-MM' })
   assert.ok(archiveHtml.includes('2026-01'))
+  assert.equal(mockDate._locale, 'zh-cn')
 
   // navigation.pug 子路径部署下对已含 root 的 exclude 不产生双倍 root。
   theme.navigation = { enable: true, cache: true, preload: false, timeout: 10000, exclude: ['/policy/', '/blog/custom/'] }
@@ -706,7 +710,7 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
 
   // 404.pug 无图时不渲染 /null；config_site.pug 对说说页禁用 isToc；rightside.pug 裁剪空格并在无隐藏项时隐藏齿轮。
   const err404 = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/404.pug'), {
-    theme: { error_404: { background: null, subtitle: 'Not Found' }, default_top_img: null },
+    theme: { error_404: { background: null, subtitle: 'Not Found' }, banner: { default: null } },
     url_for: v => (v == null ? '/null' : v),
     _p: k => k
   })
@@ -725,11 +729,13 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
 
   const rsHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/rightside.pug'), {
     theme: {
-      readmode: true,
+      post: { readmode: true },
       darkmode: { enable: false, button: false },
       aside: { enable: false, button: false },
-      rightside_item_order: { enable: true, hide: ' readmode ', show: ' toc ' },
-      rightside_config_animation: false
+      rightside: {
+        item_order: { enable: true, hide: ' readmode ', show: ' toc ' },
+        config_animation: false
+      }
     },
     page: {},
     globalPageType: 'page',
@@ -742,7 +748,7 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
   // flink 标签面对空 YAML 不崩溃。
   let flinkTag
   load('scripts/tag/flink.js', {
-    theme: { config: { error_img: { flink: '/404.gif' } } },
+    theme: { config: { media: { error_img: { flink: '/404.gif' } } } },
     render: { renderSync: () => null },
     extend: { tag: { register: (_, fn) => { flinkTag = fn } } }
   })
@@ -751,7 +757,7 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
   // inject_head_js 在 localStorage 抛出 SecurityError 时不中断后续初始化。
   let headJsHelper
   const headTheme = structuredClone(require('../scripts/common/default_config'))
-  headTheme.darkmode = { enable: true, button: true, autoChangeMode: 0 }
+  headTheme.darkmode = { enable: true, button: true, auto_change: 0 }
   headTheme.aside = { enable: true, button: true }
   load('scripts/helpers/inject_head_js.js', {
     theme: { config: headTheme },
@@ -767,4 +773,234 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
   restrictedCtx.window = restrictedCtx
   vm.runInNewContext(headJsHelper.call({ theme: headTheme }).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''), restrictedCtx)
   assert.equal(appleAdded, true)
+})
+
+test('搜索结果元信息渲染、分类标签检索对齐、内置顶部进度条与局部加载占位回归', async () => {
+  const pug = require('pug')
+  const zlib = require('node:zlib')
+  const { renderSearchMeta } = await import('../browser/search/dialog.js')
+  const { createMiniSearchIndex, searchMiniIndex } = await import('../browser/search/minisearch-core.js')
+
+  // renderSearchMeta：渲染分类层级与标签、高亮命中词并转义特殊字符。
+  assert.equal(renderSearchMeta([], [], ['test']), '')
+  const metaHtml = renderSearchMeta(['Tech', 'CS<1>'], ['AlphaTag', 'Beta"Tag'], ['AlphaTag', 'Tech'])
+  assert.ok(metaHtml.includes('class="search-result-meta"'))
+  assert.ok(metaHtml.includes('class="search-meta-categories is-matched"'))
+  assert.ok(metaHtml.includes('<mark class="search-keyword">Tech</mark>'))
+  assert.ok(metaHtml.includes('CS&lt;1&gt;'))
+  assert.ok(metaHtml.includes('class="search-meta-tag is-matched">#<mark class="search-keyword">AlphaTag</mark>'))
+  assert.ok(metaHtml.includes('#Beta&quot;Tag'))
+  assert.ok(!metaHtml.includes('<a '))
+
+  // MiniSearch 检索结果应携带 categories、tags 与 highlightTerms。
+  const docs = [{
+    title: 'Dragonfly Guide',
+    url: 'posts/guide/',
+    categories: ['Tech', 'Blog'],
+    tags: ['AlphaTag', 'Hexo'],
+    headings: 'Intro',
+    content: 'Plain content'
+  }]
+  const idx = createMiniSearchIndex(docs)
+  const hits = searchMiniIndex(idx, 'AlphaTag', { topN: 1 })
+  assert.equal(hits.length, 1)
+  assert.deepEqual(hits[0].categories, ['Tech', 'Blog'])
+  assert.deepEqual(hits[0].tags, ['AlphaTag', 'Hexo'])
+  assert.ok(hits[0].highlightTerms.some(t => t.toLowerCase() === 'alphatag'))
+
+  // Pagefind 生成器索引分类/标签并按 Front-matter 顺序写入 filter。
+  const { generatePagefind } = require('../scripts/generators/search')
+  const pfFiles = await generatePagefind({
+    posts: [{
+      title: 'PF Taxonomy Post',
+      path: 'posts/pf-tax/',
+      content: '<p>Body text only</p>',
+      categories: [{ name: 'Tech' }, { name: 'Notes' }],
+      tags: [{ name: 'ZTag' }, { name: 'ATag' }]
+    }],
+    pages: []
+  }, {
+    config: { root: '/', language: 'zh-CN' },
+    theme: { config: { search: { use: 'pagefind', pagefind: { bundle_path: 'pagefind', field: 'post' } }, notice: { ai: { enable: false } } } }
+  })
+  const fragFile = pfFiles.find(f => f.path.endsWith('.pf_fragment'))
+  assert.ok(fragFile, '应产出 Pagefind fragment 文件')
+  const fragRaw = zlib.gunzipSync(fragFile.data).toString('utf8')
+  const fragJson = JSON.parse(fragRaw.slice(fragRaw.indexOf('{')))
+  assert.deepEqual(fragJson.filters.category, ['Tech', 'Notes'])
+  assert.deepEqual(fragJson.filters.tag, ['ZTag', 'ATag'])
+  assert.ok(fragJson.content.includes('ZTag') && fragJson.content.includes('Tech'))
+
+  // 顶部细进度条模板：开启仅输出 #dragonfly-progress，不含全屏遮罩或 pace-js；关闭输出为空。
+  const progressOn = pug.renderFile(path.resolve(__dirname, '../layout/includes/loading/index.pug'), {
+    theme: { appearance: { preloader: true } }
+  })
+  assert.ok(progressOn.includes('id="dragonfly-progress"'))
+  assert.ok(!progressOn.includes('loading-box') && !progressOn.includes('pace'))
+  const progressOff = pug.renderFile(path.resolve(__dirname, '../layout/includes/loading/index.pug'), {
+    theme: { appearance: { preloader: false } }
+  })
+  assert.equal(progressOff.trim(), '')
+
+  // 局部加载指示器已替换为 .df-spinner 与 .aside-skeleton，无 FontAwesome 旋转图标残留。
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  theme.asset = { minisearch: '/m.js', fuse: '/f.js', pagefind: '/p.js' }
+  theme.aside.card_newest_comments.enable = true
+  theme.comments.use = ['Waline']
+  const newestCard = pug.renderFile(path.resolve(__dirname, '../layout/includes/widget/card_newest_comment.pug'), {
+    theme, _p: k => k
+  })
+  assert.ok(newestCard.includes('class="aside-skeleton"'))
+  assert.ok(!newestCard.includes('fa-spinner'))
+  for (const name of ['minisearch', 'fuse', 'pagefind']) {
+    const searchHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/search/dialog.pug'), {
+      theme, searchProvider: name, url_for: v => v, _p: k => k
+    })
+    assert.ok(searchHtml.includes(`id="${name}-search"`))
+    assert.ok(searchHtml.includes('df-spinner'))
+    assert.ok(searchHtml.includes('search-clear-button'))
+    assert.ok(searchHtml.includes('search-filters'))
+    assert.ok(searchHtml.includes('search-footer'))
+    assert.ok(!searchHtml.includes('fa-spinner'))
+  }
+})
+
+test('本地搜索升级：小节锚点提取、MiniSearch 中文模糊级联与 Fuse.js 扩展检索', async () => {
+  const { extractCleanText } = require('../scripts/common/search-content')
+  const { generateFuse } = require('../scripts/generators/search')
+  const { createMiniSearchIndex, searchMiniIndex, getMiniSearchFacets } = await import('../browser/search/minisearch-core.js')
+  const { createFuseIndex, searchFuseIndex, getFuseFacets } = await import('../browser/search/fuse-core.js')
+
+  // extractCleanText 应提取带 id 的非噪音标题并过滤 .header-anchor。
+  const cleaned = extractCleanText('<h2 id="zh-fuzzy"><a class="header-anchor" href="#zh-fuzzy">#</a>中文模糊搜索</h2><p>正文内容</p><div class="post-notice"><h3 id="ignore-h">忽略</h3></div><h3 id="perf">性能优化</h3>')
+  assert.deepEqual(cleaned.sections, [
+    { id: 'zh-fuzzy', title: '中文模糊搜索' },
+    { id: 'perf', title: '性能优化' }
+  ])
+
+  // generateFuse 应生成带 sections 的 search.json 且剥离加密正文与 indexing: false。
+  const [fuseOut] = generateFuse({
+    posts: [
+      {
+        title: '公开文章',
+        path: 'posts/public/',
+        content: '<h2 id="intro">简介</h2><p>全文检索实践</p>',
+        categories: [{ name: '技术' }],
+        tags: [{ name: '搜索' }]
+      },
+      {
+        title: '加密文章',
+        path: 'posts/secret/',
+        content: '<script id="hbeData">密文</script>',
+        encrypt: true,
+        categories: [{ name: '私密' }],
+        tags: [{ name: '锁' }]
+      },
+      {
+        title: '排除文章',
+        path: 'posts/skip/',
+        content: '<p>不应出现</p>',
+        indexing: false
+      }
+    ],
+    pages: []
+  }, {
+    config: { root: '/' },
+    theme: { config: { search: { use: 'fuse', fuse: { path: 'search.json', field: 'post' } }, notice: { ai: { enable: false } } } }
+  })
+  assert.equal(fuseOut.path, 'search.json')
+  const parsedFuseDocs = JSON.parse(fuseOut.data)
+  assert.equal(parsedFuseDocs.length, 2)
+  assert.deepEqual(parsedFuseDocs[0].sections, [{ id: 'intro', title: '简介' }])
+  assert.equal(parsedFuseDocs[1].encrypted, true)
+  assert.equal(parsedFuseDocs[1].content, '')
+
+  const sampleDocs = [
+    {
+      title: 'Hexo 博客搜索引擎搭建与中文模糊搜索',
+      url: 'posts/search-guide/',
+      categories: ['技术', '前端'],
+      tags: ['Hexo', '搜索', '前端'],
+      headings: '为什么需要本地搜索 中文模糊搜索原理',
+      sections: [
+        { id: 'why-local', title: '为什么需要本地搜索' },
+        { id: 'zh-fuzzy', title: '中文模糊搜索原理' }
+      ],
+      content: '使用 MiniSearch 与 Fuse.js 实现前端本地全文检索，支持中文分词、拼写容错与小节锚点跳转。'
+    },
+    {
+      title: '网站速度优化指北',
+      url: 'posts/perf-guide/',
+      categories: ['运维'],
+      tags: ['性能'],
+      headings: '静态资源压缩',
+      sections: [{ id: 'compress', title: '静态资源压缩' }],
+      content: '通过资源懒加载和分块加载提升网站访问速度，排查页面卡顿问题。'
+    },
+    {
+      title: '编译器与操作系统原理入门',
+      url: 'posts/cs-basics/',
+      categories: ['计算机基础'],
+      tags: ['系统', 'C++'],
+      headings: '词法分析',
+      sections: [{ id: 'lexer', title: '词法分析' }],
+      content: '从零理解现代编译器前端、C++ 内存模型与操作系统调度。'
+    }
+  ]
+
+  // MiniSearch 中文模糊级联、跨词连续子串、小节锚点与分类/标签过滤。
+  const miniIdx = createMiniSearchIndex(sampleDocs)
+  const miniFacets = getMiniSearchFacets(miniIdx)
+  assert.ok(miniFacets.categories.includes('技术'))
+  assert.ok(miniFacets.tags.includes('Hexo'))
+  assert.equal(searchMiniIndex(miniIdx, '搜素引擎')[0]?.href.includes('/posts/search-guide/'), true)
+  assert.equal(searchMiniIndex(miniIdx, '搜索引')[0]?.href.includes('/posts/search-guide/'), true)
+  assert.equal(searchMiniIndex(miniIdx, '编缉器')[0]?.href.includes('/posts/cs-basics/'), true)
+  assert.equal(searchMiniIndex(miniIdx, '操做系统')[0]?.href.includes('/posts/cs-basics/'), true)
+  assert.equal(searchMiniIndex(miniIdx, '度优化')[0]?.href.includes('/posts/perf-guide/'), true)
+  assert.equal(searchMiniIndex(miniIdx, '网站速度卡顿')[0]?.href.includes('/posts/perf-guide/'), true)
+  const fuzzySecHits = searchMiniIndex(miniIdx, '模糊搜索')
+  assert.ok(fuzzySecHits[0]?.subResults.some(s => s.href.includes('#zh-fuzzy')))
+  assert.equal(searchMiniIndex(miniIdx, '', { category: '运维' }).length, 1)
+  assert.equal(searchMiniIndex(miniIdx, '', { tag: 'C++' }).length, 1)
+
+  // Fuse.js 模糊检索、扩展语法、小节锚点与分类/标签过滤。
+  const fuseBundle = createFuseIndex(sampleDocs, { threshold: 0.35, minMatchCharLength: 1, useExtendedSearch: true })
+  const fuseFacets = getFuseFacets(fuseBundle)
+  assert.ok(fuseFacets.categories.includes('运维'))
+  assert.equal(searchFuseIndex(fuseBundle, '搜素引擎')[0]?.href.includes('/posts/search-guide/'), true)
+  assert.equal(searchFuseIndex(fuseBundle, '编缉器')[0]?.href.includes('/posts/cs-basics/'), true)
+  assert.equal(searchFuseIndex(fuseBundle, "'搜索引擎 !编译器").length, 1)
+  assert.equal(searchFuseIndex(fuseBundle, '编译器 !系统').length, 0)
+  assert.equal(searchFuseIndex(fuseBundle, '搜索引擎 | 编译器').length, 2)
+  const fuseSecHits = searchFuseIndex(fuseBundle, '模糊搜索')
+  assert.ok(fuseSecHits[0]?.subResults.some(s => s.href.includes('#zh-fuzzy')))
+  assert.equal(searchFuseIndex(fuseBundle, '', { category: '计算机基础' }).length, 1)
+  assert.equal(searchFuseIndex(fuseBundle, '', { tag: 'Hexo' }).length, 1)
+})
+
+test('零依赖时区日期格式化与内置外链 nofollow 滤波器', () => {
+  const { formatDateInTimezone } = require('../scripts/common/date')
+  assert.equal(formatDateInTimezone('2026-01-01 12:00:00', 'Asia/Shanghai'), '2026-01-01T12:00:00+08:00')
+  assert.equal(formatDateInTimezone(new Date('2026-07-01T12:00:00Z'), 'America/New_York'), '2026-07-01T12:00:00-04:00')
+  assert.equal(formatDateInTimezone(new Date('2026-01-01T12:00:00Z'), 'America/New_York'), '2026-01-01T12:00:00-05:00')
+  assert.equal(formatDateInTimezone('2026-03-08 03:30:00', 'America/New_York'), '2026-03-08T03:30:00-04:00')
+  assert.equal(formatDateInTimezone('2026-01-01T12:00:00Z', 'UTC'), '2026-01-01T12:00:00Z')
+  assert.equal(formatDateInTimezone('2026-01-01T12:00:00Z', ''), '2026-01-01T12:00:00.000Z')
+  assert.equal(formatDateInTimezone('not-a-date', 'Asia/Shanghai'), null)
+
+  const { addNofollow } = require('../scripts/common/nofollow')
+  const html = '<a href="https://ext.example/doc" target="_blank" rel="noopener">Ext</a>' +
+    '<a href="https://www.lynx3.me/about/">Self</a>' +
+    '<a href="https://trusted.example/">Trusted</a>' +
+    '<a href="/local/">Local</a>' +
+    '<a href="https://ext.example/dup" rel="nofollow external noreferrer">Dup</a>' +
+    '<pre><code><a href="https://code.example/">Code</a></code></pre>'
+  const out = addNofollow(html, { siteUrl: 'https://www.lynx3.me', exclude: ['trusted.example'] })
+  assert.ok(out.includes('href="https://ext.example/doc" target="_blank" rel="noopener external nofollow noreferrer"'))
+  assert.ok(out.includes('<a href="https://www.lynx3.me/about/">Self</a>'))
+  assert.ok(out.includes('<a href="https://trusted.example/">Trusted</a>'))
+  assert.ok(out.includes('<a href="/local/">Local</a>'))
+  assert.ok(out.includes('<a href="https://ext.example/dup" rel="nofollow external noreferrer">Dup</a>'))
+  assert.ok(out.includes('<pre><code><a href="https://code.example/">Code</a></code></pre>'))
 })

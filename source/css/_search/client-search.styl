@@ -1,28 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目文件；来源与署名见 NOTICE。
 #minisearch-search,
+#fuse-search,
 #pagefind-search
-  .search-dialog
-    .search-result-list
-      +maxWidth768()
-        if hexo-config('search.minisearch.pagination.enable') || hexo-config('search.pagefind.pagination.enable')
-          min-height: calc(var(--search-height) - 255px) !important
-        else
-          max-height: calc(var(--search-height) - 200px) !important
-
-  #minisearch-stats,
-  #pagefind-stats
-    .search-result-stats
-      text-align: left
-
   .search-keyword
     font-weight: 600
 
-  #loading-database ~ *
-    visibility: hidden
-
 .search-retry
-  padding: .4em .8em
+  padding: .45em 1em
+  border-radius: 6px
   background: var(--btn-bg)
   color: var(--btn-color)
   cursor: pointer
+  transition: background .16s ease
+
+  &:hover
+    background: var(--btn-hover-color)

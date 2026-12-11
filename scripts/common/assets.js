@@ -8,14 +8,14 @@ const internalAssets = Object.fromEntries(Object.entries({
   main: 'js/main.js', utils: 'js/utils.js', navigation: 'js/navigation.js',
   echarts_runtime: 'js/echarts.js', mermaid_runtime: 'js/mermaid.js', chartjs_runtime: 'js/chartjs.js',
   subtitle_runtime: 'js/subtitle.js', shuoshuo_runtime: 'js/shuoshuo.js', newest_comments: 'js/newest-comments.js',
-  minisearch: 'js/search/minisearch.js', pagefind: 'js/search/pagefind.js', algolia_js: 'js/search/algolia.js',
+  minisearch: 'js/search/minisearch.js', fuse: 'js/search/fuse.js', pagefind: 'js/search/pagefind.js',
   main_css: 'css/index.css'
 }).map(([key, file]) => [key, { name: 'hexo-theme-dragonfly', version, file, generated: key === 'main_css' }]))
 const providers = ['local', 'jsdelivr', 'unpkg', 'cdnjs', 'npmmirror', 'zstatic', 'custom']
 const minifyPath = file => file.replace(/(?<!\.min)\.(js|css)$/, '.min.$1')
 const validURL = (value, key) => {
   if (typeof value !== 'string' || !value.trim() || /[<>\s]|\$\{/.test(value) || (/^[\w+.-]+:/.test(value) && !/^https?:\/\//.test(value))) {
-    throw new Error(`CDN.${key}: invalid asset URL ${JSON.stringify(value)}`)
+    throw new Error(`cdn.${key}: invalid asset URL ${JSON.stringify(value)}`)
   }
   return value
 }
@@ -24,13 +24,13 @@ const resolveAssets = (config, thirdParty, internal = internalAssets) => {
   const cdn = { internal_provider: 'local', third_party_provider: 'jsdelivr', version: true, ...config }
   for (const group of ['internal', 'third_party']) {
     const value = cdn[`${group}_provider`]
-    if (!providers.includes(value)) throw new Error(`CDN.${group}_provider: unknown provider ${JSON.stringify(value)}`)
+    if (!providers.includes(value)) throw new Error(`cdn.${group}_provider: unknown provider ${JSON.stringify(value)}`)
   }
-  if (!['local', 'custom'].includes(cdn.internal_provider)) throw new Error('CDN.internal_provider: use local or custom for this fork; Dragonfly assets are not published on upstream CDNs')
+  if (!['local', 'custom'].includes(cdn.internal_provider)) throw new Error('cdn.internal_provider: use local or custom for this fork; Dragonfly assets are not published on upstream CDNs')
   const entries = { ...internal, ...thirdParty }
   const overrides = cdn.option || {}
   for (const key of Object.keys(overrides)) {
-    if (!(key in entries)) throw new Error(`CDN.option.${key}: unknown asset`)
+    if (!(key in entries)) throw new Error(`cdn.option.${key}: unknown asset`)
   }
   const result = {}
   for (const [key, data] of Object.entries(entries)) {
@@ -62,16 +62,16 @@ const resolveAssets = (config, thirdParty, internal = internalAssets) => {
       }
       if (provider === 'custom') {
         const format = own && cdn.internal_custom_format != null ? cdn.internal_custom_format : cdn.custom_format
-        if (typeof format !== 'string' || !format) throw new Error(`CDN.${own ? 'internal_custom_format/custom_format' : 'custom_format'}: required for ${key}`)
+        if (typeof format !== 'string' || !format) throw new Error(`cdn.${own ? 'internal_custom_format/custom_format' : 'custom_format'}: required for ${key}`)
         urls.custom = format.replace(/\$\{([^}]+)\}/g, (_, token) => {
-          if (!(token in values)) throw new Error(`CDN.custom_format: unknown placeholder ${token} for ${key}`)
+          if (!(token in values)) throw new Error(`cdn.custom_format: unknown placeholder ${token} for ${key}`)
           return values[token]
         })
       }
       // zstatic 使用 cdnjs 目录，缺少对应库时与 cdnjs 一样转用 unpkg。
       result[key] = validURL(['cdnjs', 'zstatic'].includes(provider) && data.cdnjs === false ? urls.unpkg : urls[provider], key)
     }
-    if (own && /hexo-theme-butterfly/.test(result[key])) throw new Error(`CDN.${key}: internal assets must belong to Dragonfly`)
+    if (own && /hexo-theme-butterfly/.test(result[key])) throw new Error(`cdn.${key}: internal assets must belong to Dragonfly`)
   }
   return result
 }

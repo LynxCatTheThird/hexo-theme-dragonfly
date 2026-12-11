@@ -88,11 +88,11 @@ test('resolveAiNotice 支持 Front-matter 字段、对象覆盖、显式关闭�
   })
 })
 
-test('filterVisibleTags 根据 ai_notice.hide_tags 开关隐藏或保留 A0–A4 标签，并保留 Query 对象', () => {
+test('filterVisibleTags 根据 notice.ai.hide_tags 开关隐藏或保留 A0–A4 标签，并保留 Query 对象', () => {
   const tags = [{ name: '前端' }, { name: 'A1' }, { name: 'a0' }, { name: '随感' }]
-  assert.deepEqual(filterVisibleTags(tags, { ai_notice: { enable: true, hide_tags: true } }).map(t => t.name), ['前端', '随感'])
-  assert.deepEqual(filterVisibleTags(tags, { ai_notice: { enable: true, hide_tags: false } }).map(t => t.name), ['前端', 'A1', 'a0', '随感'])
-  assert.deepEqual(filterVisibleTags(tags, { ai_notice: { enable: false, hide_tags: true } }).map(t => t.name), ['前端', 'A1', 'a0', '随感'])
+  assert.deepEqual(filterVisibleTags(tags, { notice: { ai: { enable: true, hide_tags: true } } }).map(t => t.name), ['前端', '随感'])
+  assert.deepEqual(filterVisibleTags(tags, { notice: { ai: { enable: true, hide_tags: false } } }).map(t => t.name), ['前端', 'A1', 'a0', '随感'])
+  assert.deepEqual(filterVisibleTags(tags, { notice: { ai: { enable: false, hide_tags: true } } }).map(t => t.name), ['前端', 'A1', 'a0', '随感'])
 
   // 非隐藏模式下必须原样保留 Hexo Warehouse Query，避免 tagcloud(site.tags) 调用 toArray() 崩溃。
   const mockQuery = {
@@ -100,10 +100,10 @@ test('filterVisibleTags 根据 ai_notice.hide_tags 开关隐藏或保留 A0–A4
     toArray: () => tags,
     filter: fn => ({ toArray: () => tags.filter(fn), length: tags.filter(fn).length })
   }
-  const unchanged = filterVisibleTags(mockQuery, { ai_notice: { enable: false, hide_tags: true } })
+  const unchanged = filterVisibleTags(mockQuery, { notice: { ai: { enable: false, hide_tags: true } } })
   assert.equal(unchanged, mockQuery)
   assert.equal(typeof unchanged.toArray, 'function')
-  const filtered = filterVisibleTags(mockQuery, { ai_notice: { enable: true, hide_tags: true } })
+  const filtered = filterVisibleTags(mockQuery, { notice: { ai: { enable: true, hide_tags: true } } })
   assert.equal(typeof filtered.toArray, 'function')
   assert.deepEqual(filtered.toArray().map(t => t.name), ['前端', '随感'])
 
@@ -122,7 +122,7 @@ test('filterVisibleTags 根据 ai_notice.hide_tags 开关隐藏或保留 A0–A4
 
 test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 隐式标识', () => {
   const theme = structuredClone(defaults)
-  theme.ai_notice.enable = true
+  theme.notice.ai.enable = true
   const config = { author: 'LynxCatTheThird', title: '猫说 Meow', url: 'https://www.lynx3.me' }
   const commonLocals = {
     theme,
@@ -132,7 +132,7 @@ test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 �
     url_for: value => value,
     full_url_for: value => 'https://www.lynx3.me' + value,
     ai_notice_info: page => resolveAiNotice(page),
-    aigc_meta_json: (aiInfo, page) => buildAigcMeta(aiInfo, page, theme.ai_notice, config, value => 'https://www.lynx3.me' + value)
+    aigc_meta_json: (aiInfo, page) => buildAigcMeta(aiInfo, page, theme.notice.ai, config, value => 'https://www.lynx3.me' + value)
   }
 
   // A0 不输出 AIGC meta，仅输出 ai-disclosure 与正文提示块。
@@ -171,7 +171,7 @@ test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 �
 
   // show_levels 支持大小写不敏感匹配。
   const lowerTheme = structuredClone(theme)
-  lowerTheme.ai_notice.show_levels = ['a2']
+  lowerTheme.notice.ai.show_levels = ['a2']
   const lowerNoticeHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/ai-notice.pug'), { ...commonLocals, theme: lowerTheme, page: postA2 })
   assert.ok(lowerNoticeHtml.includes('id="post-ai-notice"'))
 })
@@ -179,7 +179,7 @@ test('ai-notice 与 ai_meta 模板正确渲染显式提示块和 GB 45438-2025 �
 test('outdate-notice 模板与 addPostOutdateNotice 共用统一样式及多语言文案', async () => {
   const { pathToFileURL } = require('node:url')
   const theme = structuredClone(defaults)
-  theme.noticeOutdate.enable = true
+  theme.notice.outdate.enable = true
   const outdateHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/outdate-notice.pug'), {
     theme,
     page: { updated: new Date('2024-01-01T00:00:00Z') },

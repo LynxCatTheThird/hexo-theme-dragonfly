@@ -10,7 +10,7 @@
   flex: 1 auto
   margin: 0 auto
   padding: 40px 15px
-  max-width: 1200px
+  max-width: $layout-max-width
   width: 100%
 
   +maxWidth900()
@@ -20,7 +20,10 @@
     padding: 20px 5px
 
   +minWidth2000()
-    max-width: 60%
+    if hexo-config('layout.max_width')
+      max-width: s('max(60%, %s)', $layout-max-width)
+    else
+      max-width: 60%
 
   & > div:first-child:not(.nc)
     @extend .cardHover

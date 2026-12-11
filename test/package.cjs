@@ -30,7 +30,7 @@ try {
   for (const imports of Object.values(manifest.imports)) for (const item of imports) assert.ok(manifest.files.some(file => file.path === item.path))
   fs.mkdirSync(path.join(temp, 'source/_posts'), { recursive: true })
   fs.writeFileSync(path.join(temp, 'source/_posts/consumer.md'), '---\ntitle: Consumer\ndate: 2024-01-01\nmath: katex\n---\nFormula $x^2$\n\n<img src="/img/example.png" width="80" height="40">\n')
-  fs.writeFileSync(path.join(temp, '_config.yml'), JSON.stringify({ title: 'Consumer', url: 'https://example.test/blog', root: '/blog/', theme: 'dragonfly', permalink: ':title/', theme_config: { math: { use: 'katex' }, CDN: { internal_provider: 'local' } } }))
+  fs.writeFileSync(path.join(temp, '_config.yml'), JSON.stringify({ title: 'Consumer', url: 'https://example.test/blog', root: '/blog/', theme: 'dragonfly', permalink: ':title/', theme_config: { math: { use: 'katex' }, cdn: { internal_provider: 'local' } } }))
   const output = run(process.execPath, [path.join(temp, 'node_modules/hexo/bin/hexo'), 'generate'])
   assert.ok(!/^ERROR\b/m.test(output), output)
   const html = fs.readFileSync(path.join(temp, 'public/consumer/index.html'), 'utf8')

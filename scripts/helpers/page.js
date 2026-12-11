@@ -4,7 +4,7 @@
 
 const { truncateContent, postDesc } = require('../common/postDesc')
 const { prettyUrls, stripHTML, escapeHTML } = require('hexo-util')
-const moment = require('moment-timezone')
+const { formatDateInTimezone } = require('../common/date')
 
 const absoluteUrlPattern = /^(?:[a-z][a-z\d+.-]*:)?\/\//i
 const relativeUrlPattern = /^(\.\/|\.\.\/|\/|[^/]+\/).*$/
@@ -161,12 +161,8 @@ hexo.extend.helper.register('shuoshuoFN', (data, page) => {
   const mathConfig = hexo.theme?.config?.math
   const mathPlaceholderPattern = /<span class="math-source" data-display="([01])" data-tex="([^"]*)">[\s\S]*?<\/span>/g
   processedData.forEach(item => {
-    const parsed = moment.utc(item.date)
-    if (parsed.isValid()) {
-      item.date = timezone
-        ? moment.tz(parsed.format('YYYY-MM-DD HH:mm:ss'), timezone).format()
-        : parsed.toISOString()
-    }
+    const formatted = formatDateInTimezone(item.date, timezone)
+    if (formatted) item.date = formatted
 
     // 交由 Hexo 渲染标签插件和 Markdown。
     const mockPost = {

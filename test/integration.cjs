@@ -10,15 +10,20 @@ const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'dragonfly-test-'))
 const base = require('./site/config.cjs')
 const sitePackage = require('./site/package.json')
 const components = {
+  layout: { max_width: '1320px' },
+  appearance: { preloader: true },
+  article_style: { link: { enable: true, external_icon: true } },
   navigation: { enable: true, cache: true, preload: true, exclude: ['/policy/'] },
   visitor_counter: { site_uv: true, site_pv: true, page_pv: true, element_id: { site_uv: 'custom-uv', site_pv: 'custom-site-pv', page_pv: 'custom-page-pv' }, element_class: { site_uv: 'custom-count', site_pv: 'custom-count', page_pv: 'custom-count' } },
   darkmode: { enable: true, button: true },
-  structured_data: { enable: true },
+  seo: { structured_data: { enable: true }, nofollow: { enable: true, field: 'site' } },
   search: { use: 'minisearch' },
-  lightbox: 'fancybox', lightbox_options: { dragToClose: false },
-  echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
-  chartjs: { enable: true, options: { animation: false } },
-  mermaid: { enable: true, options: { fontFamily: 'monospace' } },
+  media: { lightbox: { use: 'fancybox', options: { dragToClose: false } } },
+  charts: {
+    echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
+    chartjs: { enable: true, options: { animation: false } },
+    mermaid: { enable: true, options: { fontFamily: 'monospace' } }
+  },
   math: { use: 'katex', per_page: true, mathjax: { mhchem: true, tex: { macros: { AuditSymbol: '\\mathbf{X}' } } }, katex: { copy_tex: true, mhchem: true, options: { macros: { '\\AuditSymbol': '\\mathbf{X}' } } } }
 }
 const run = (args, site, env = {}) => {
@@ -28,7 +33,7 @@ const run = (args, site, env = {}) => {
   if (result.status !== 0 || /^ERROR\b/m.test((result.stdout || '') + (result.stderr || ''))) throw result.error || new Error(`Test failed in ${site}: ${result.status}`)
 }
 try {
-  for (const variant of ['default', 'components', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'algolia', 'pagefind', 'legacy-images', 'npmmirror', 'zstatic']) {
+  for (const variant of ['default', 'components', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'fuse', 'pagefind', 'npmmirror', 'zstatic']) {
     if (process.env.TEST_VARIANT && process.env.TEST_VARIANT !== variant) continue
     const site = path.join(temp, variant)
     fs.mkdirSync(path.join(site, 'source/_posts'), { recursive: true })
@@ -37,38 +42,36 @@ try {
     fs.symlinkSync(path.join(theme, 'node_modules'), path.join(site, 'node_modules'), 'dir')
     fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify(sitePackage))
     const config = structuredClone(base)
-    const basic = ['default', 'development', 'algolia', 'pagefind', 'legacy-images'].includes(variant)
+    const basic = ['default', 'development', 'fuse', 'pagefind'].includes(variant)
     if (!basic) Object.assign(config.theme_config, structuredClone(components))
     if (variant === 'subpath') {
       config.root = '/blog/'
       config.url += '/blog'
-      config.theme_config.CDN = { internal_provider: 'local', third_party_provider: 'custom', custom_format: 'https://registry.npmmirror.com/${name}/${version}/files/${file}' }
+      config.theme_config.cdn = { internal_provider: 'local', third_party_provider: 'custom', custom_format: 'https://registry.npmmirror.com/${name}/${version}/files/${file}' }
     }
     if (variant === 'navigation-off') {
       config.theme_config.navigation.enable = false
-      config.theme_config.CDN = { internal_provider: 'local', third_party_provider: 'local' }
+      config.theme_config.cdn = { internal_provider: 'local', third_party_provider: 'local' }
     }
     if (variant === 'cdn-modules' || variant === 'development') {
-      config.theme_config.CDN.internal_provider = 'custom'
-      config.theme_config.CDN.internal_custom_format = 'https://dragonfly-assets.test/${file}'
-      config.theme_config.CDN.development = variant === 'development'
+      config.theme_config.cdn.internal_provider = 'custom'
+      config.theme_config.cdn.internal_custom_format = 'https://dragonfly-assets.test/${file}'
+      config.theme_config.cdn.development = variant === 'development'
     }
-    if (variant === 'algolia') {
-      config.algolia = { appId: 'TESTAPP', apiKey: 'test-only-key', indexName: 'fixture' }
-      config.theme_config.search = { use: 'algolia_search' }
+    if (variant === 'fuse') {
+      config.theme_config.search = { use: 'fuse' }
       config.theme_config.navigation = { enable: true }
     }
     if (variant === 'pagefind') {
       config.theme_config.search = { use: 'pagefind' }
       config.theme_config.navigation = { enable: true }
     }
-    if (variant === 'legacy-images') config.theme_config.lazyload = { enable: true, native: false, field: 'post' }
     if (['npmmirror', 'zstatic'].includes(variant)) {
       config.root = '/blog/'
       config.url += '/blog'
-      config.theme_config.CDN = { internal_provider: 'local', third_party_provider: variant }
+      config.theme_config.cdn = { internal_provider: 'local', third_party_provider: variant }
     }
-    if (process.env.TEST_PROVIDER) config.theme_config.CDN.third_party_provider = process.env.TEST_PROVIDER
+    if (process.env.TEST_PROVIDER) config.theme_config.cdn.third_party_provider = process.env.TEST_PROVIDER
     fs.writeFileSync(path.join(site, '_config.yml'), JSON.stringify(config))
     for (const slug of ['tags', 'about', 'policy']) {
       fs.mkdirSync(path.join(site, 'source', slug), { recursive: true })
@@ -125,8 +128,13 @@ ${encrypted ? 'password: component-test-only\nautoSave: false\n' : ''}---
 <picture><source srcset="/img/fixture.svg 1x, /img/fixture-2x.svg 2x"><img id="responsive-image" src="/img/fixture.svg" srcset="/img/fixture.svg 1x, /img/fixture-2x.svg 2x" sizes="80px" width="80" height="40" alt="Responsive image"></picture>
 <img id="ordinary-image" src="/img/fixture.svg" width="80" height="40" alt="Ordinary image">
 `)
-    // 通过固定夹具保持页面高度，验证滚动位置恢复。
-    for (let i = 0; i < 8; i++) fs.writeFileSync(path.join(site, 'source/_posts', `post-${i}.md`), `---\ntitle: Post ${i}\ndate: 2025-01-01\n---\nTest post ${i}.`)
+    // 通过固定夹具保持页面高度，验证滚动位置恢复；post-0 附带分类、标签、黑幕与外链夹具。
+    for (let i = 0; i < 8; i++) {
+      const postBody = i === 0
+        ? `---\ntitle: Post 0\ndate: 2025-01-01\ncategories:\n  - Tech\n  - Notes\ntags:\n  - AlphaTag\n  - BetaTag\n---\nTest post 0 with [External Doc](https://example.test/doc) and !!secret text with [hidden link](https://example.test/spoiler)!!.\n\n## Search Anchor Section\n\nDeep section details for anchor testing.\n`
+        : `---\ntitle: Post ${i}\ndate: 2025-01-01\n---\nTest post ${i}.`
+      fs.writeFileSync(path.join(site, 'source/_posts', `post-${i}.md`), postBody)
+    }
     const fixture = fs.readFileSync(path.join(__dirname, 'fixtures/components.md'), 'utf8')
     for (const engine of basic ? [] : ['katex', 'mathjax']) for (const encrypted of [false, true]) {
       const slug = `${engine === 'katex' ? 'component-test' : 'ssr-mathjax'}-${encrypted ? 'private' : 'public'}`

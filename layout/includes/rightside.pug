@@ -1,6 +1,7 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-- const { readmode, darkmode, aside } = theme
+- const { darkmode, aside } = theme
+- const readmode = theme.post.readmode
 
 mixin rightsideItem(array)
   each item in array
@@ -26,7 +27,7 @@ mixin rightsideItem(array)
           a#to_comment(href="#post-comment" title=_p("rightside.scroll_to_comment"))
             i.fas.fa-comments
 
-- const { enable, hide, show } = theme.rightside_item_order
+- const { enable, hide, show } = theme.rightside.item_order
 - const hideArray = enable && hide ? String(hide).split(',').map(s => s.trim()).filter(Boolean) : ['readmode','darkmode','hideAside']
 - const showArray = enable && show ? String(show).split(',').map(s => s.trim()).filter(Boolean) : ['toc','comment']
 -
@@ -48,7 +49,7 @@ mixin rightsideItem(array)
   #rightside-config-show
     if needCogBtn
       button#rightside-config(type="button" title=_p("rightside.setting"))
-        i.fas.fa-cog(class=theme.rightside_config_animation ? 'fa-spin' : '')
+        i.fas.fa-cog(class=theme.rightside.config_animation ? 'fa-spin' : '')
 
     if showArray.length
       +rightsideItem(showArray)

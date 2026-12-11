@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
+if hexo-config('darkmode.enable') || hexo-config('darkmode.default') == 'dark'
   [data-theme='dark']
     --global-bg: darken(#121212, 2)
     --font-color: alpha(#FFFFFF, .7)
@@ -9,8 +9,8 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
     --search-bg: #121212
     --search-input-color: alpha(#FFFFFF, .7)
     --search-a-color: alpha(#FFFFFF, .7)
-    --preloader-bg: darken(#121212, 2)
-    --preloader-color: alpha(#FFFFFF, .7)
+    --skeleton-bg: rgba(255, 255, 255, .08)
+    --skeleton-shine: rgba(255, 255, 255, .15)
     --tab-border-color: #2c2c2c
     --tab-button-bg: #2c2c2c
     --tab-button-color: alpha(#FFFFFF, .7)
@@ -34,6 +34,9 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
     --timeline-bg: lighten(#121212, 5)
     --zoom-bg: #121212
     --mark-bg: alpha($dark-black, .6)
+    --article-link-color: $themeColorEnable && hexo-config('theme_color.link_color') ? lighten(desaturate($theme-link-color, 10%), 8%) : #58a6ff
+    --article-link-hover-color: $themeColorEnable && hexo-config('theme_color.link_color') ? lighten($theme-link-color, 22%) : #8cc4ff
+    --article-link-hover-bg: $themeColorEnable && hexo-config('theme_color.link_color') ? alpha($theme-link-color, .16) : rgba(88, 166, 255, .14)
     --btn-color: darken($btn-color, 20%)
     --btn-default-color: lighten($btn-default-color, 20%)
     --tags-blue-color: desaturate(darken($tagsP-blue-color, 20%), 25%)
@@ -117,6 +120,14 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
         background-color: #525252
         color: #e2f1ff
 
+    #article-container span.spoiler
+      &:hover,
+      &:focus-visible,
+      &:has(:focus-visible),
+      &.revealed
+        code
+          background-color: #2c2c2c
+
     // 头部
     #page-header
       &.nav-fixed > #nav,
@@ -142,15 +153,7 @@ if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
       filter: brightness(.8)
 
     img:not(.cover)
-      if hexo-config('lazyload.enable') && hexo-config('lazyload.blur') && !hexo-config('lazyload.placeholder')
-        &:not([data-lazy-src]),
-        &.loaded
-          filter: blur(0) brightness(.88) contrast(.95)
-
-        &[data-lazy-src]:not(.loaded)
-          filter: blur(8px) brightness(.88) contrast(.95)
-      else
-        filter: brightness(.88) contrast(.95)
+      filter: brightness(.88) contrast(.95)
 
     #aside-content .aside-list > .aside-list-item:not(:last-child)
       border-bottom: 1px dashed alpha(#FFFFFF, .1)

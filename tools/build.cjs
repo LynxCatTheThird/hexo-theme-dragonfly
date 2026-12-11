@@ -17,8 +17,8 @@ const entries = {
   shuoshuo_runtime: 'shuoshuo.js',
   newest_comments: 'newest-comments.js',
   minisearch: 'search/minisearch.js',
-  pagefind: 'search/pagefind.js',
-  algolia_js: 'search/algolia.js'
+  fuse: 'search/fuse.js',
+  pagefind: 'search/pagefind.js'
 }
 
 function build ({ development = false } = {}) {
@@ -39,7 +39,11 @@ function build ({ development = false } = {}) {
   try {
     // 输入未变仍需校验每个输出，修复被删除或被外部修改的构建文件。
     const previous = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-    if (previous.sourceHash === sourceHash && previous.files.every(file => digest(fs.readFileSync(path.join(root, 'dist/source', file.path))) === file.sha256)) return previous
+    if (
+      previous.sourceHash === sourceHash &&
+      Object.keys(entries).every(key => typeof previous.entries?.[key] === 'string') &&
+      previous.files.every(file => digest(fs.readFileSync(path.join(root, 'dist/source', file.path))) === file.sha256)
+    ) return previous
   } catch {}
   const result = esbuild.buildSync({
     absWorkingDir: root,

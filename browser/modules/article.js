@@ -433,6 +433,35 @@ const tabsFn = ($article, mountSignal) => {
   }, { signal: mountSignal })
 }
 
+const spoilerFn = ($article, mountSignal) => {
+  const spoilers = $article.querySelectorAll('span.spoiler')
+  if (!spoilers.length) return
+
+  spoilers.forEach(spoiler => {
+    if (!spoiler.hasAttribute('tabindex') || spoiler.getAttribute('tabindex') === '-1') {
+      spoiler.setAttribute('tabindex', '0')
+    }
+  })
+
+  dragonfly.addPageEventListener($article, 'click', e => {
+    const spoiler = e.target.closest('span.spoiler')
+    if (!spoiler || !$article.contains(spoiler)) return
+    if (e.target.closest('a')) return
+    const selection = window.getSelection?.()
+    if (selection && !selection.isCollapsed && spoiler.contains(selection.anchorNode)) return
+    spoiler.classList.toggle('revealed')
+  }, { signal: mountSignal })
+
+  dragonfly.addPageEventListener($article, 'keydown', e => {
+    const spoiler = e.target.closest('span.spoiler')
+    if (!spoiler || e.target !== spoiler) return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      spoiler.classList.toggle('revealed')
+    }
+  }, { signal: mountSignal })
+}
+
 const articleControllers = new WeakMap()
 
 export const mountArticle = article => {
@@ -445,4 +474,5 @@ export const mountArticle = article => {
   addTableWrap(article)
   clickFnOfTagHide(article, signal)
   tabsFn(article, signal)
+  spoilerFn(article, signal)
 }

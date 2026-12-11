@@ -12,6 +12,6 @@ module.exports = {
     avatar: { img: '/img/favicon.ico' },
     error_404: { enable: true },
     menu: { Home: '/', Tags: '/tags/', About: '/about/' },
-    CDN: { internal_provider: 'local', third_party_provider: 'jsdelivr' }
+    cdn: { internal_provider: 'local', third_party_provider: 'jsdelivr' }
   }
 }

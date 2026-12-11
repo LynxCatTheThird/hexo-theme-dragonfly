@@ -65,9 +65,13 @@ search:
   title: 검색
   load_data: 데이터베이스 로드 중
   input_placeholder: 글 검색
-  algolia_search:
-    hits_empty: "${query}에 대한 결과를 찾을 수 없습니다."
-    hits_stats: "${hits}개의 결과를 ${time}ms 만에 찾음"
+  clear_input: 입력 지우기
+  recent_searches: 최근 검색
+  clear_history: 지우기
+  filter_all: 전체
+  shortcut_navigate: 이동
+  shortcut_select: 열기
+  shortcut_close: 닫기
   hits_empty: "${query}에 대한 결과를 찾을 수 없습니다."
   hits_stats: "${hits}개의 글을 찾음"
 

@@ -4,11 +4,8 @@ div
   script(src=url_for(theme.asset.utils))
   script(type="module" src=url_for(theme.asset.main))
 
-  if theme.echarts.enable
-    script(type="application/json" data-dragonfly-module="echarts_runtime" data-src=url_for(theme.asset.echarts_runtime) data-echarts-config=JSON.stringify({init_options: theme.echarts.init_options, theme: theme.echarts.theme, retryText: _p('chart_retry')}) data-echarts-src=url_for(theme.asset.echarts))
-
-  if theme.lazyload.enable && !theme.lazyload.native
-    script(src=url_for(theme.asset.lazyload))
+  if theme.charts.echarts.enable
+    script(type="application/json" data-dragonfly-module="echarts_runtime" data-src=url_for(theme.asset.echarts_runtime) data-echarts-config=JSON.stringify({init_options: theme.charts.echarts.init_options, theme: theme.charts.echarts.theme, retryText: _p('chart_retry')}) data-echarts-src=url_for(theme.asset.echarts))
 
   .page-scripts
     if theme.visitor_counter.site_uv || theme.visitor_counter.site_pv || theme.visitor_counter.page_pv
@@ -21,7 +18,6 @@ div
       include ./third-party/subtitle.pug
 
     include ./third-party/math/index.pug
-    include ./third-party/abcjs/index.pug
 
     if commentsJsLoad
       include ./third-party/comments/js.pug

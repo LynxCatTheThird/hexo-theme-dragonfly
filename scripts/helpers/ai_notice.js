@@ -12,5 +12,5 @@ hexo.extend.helper.register('aigc_meta_json', function (aiInfo, page) {
   const targetPage = page || this.page
   const themeConfig = this.theme || hexo.theme?.config || {}
   const siteConfig = this.config || hexo.config || {}
-  return buildAigcMeta(aiInfo, targetPage, themeConfig.ai_notice, siteConfig, this.full_url_for)
+  return buildAigcMeta(aiInfo, targetPage, themeConfig.notice?.ai, siteConfig, this.full_url_for)
 })

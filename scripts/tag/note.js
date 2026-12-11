@@ -9,7 +9,7 @@
 'use strict'
 
 const postNote = (args, content) => {
-  const styleConfig = hexo.theme.config.note.style
+  const styleConfig = hexo.theme.config.article_style.note.style
   const noteTag = ['flat', 'modern', 'simple', 'disabled']
   if (!noteTag.includes(args[args.length - 1])) {
     args.push(styleConfig)

@@ -1,0 +1,49 @@
+//- SPDX-License-Identifier: Apache-2.0
+//- Dragonfly 项目文件；来源与署名见 NOTICE。
+div(id=`${searchProvider}-search` data-search-provider=searchProvider)
+  dialog.search-dialog(id=`${searchProvider}-search-dialog` aria-label=_p('search.title'))
+    .search-header
+      .search-input
+        span.search-input-icon(aria-hidden="true")
+          i.fas.fa-search
+          span.df-spinner#loading-status(hidden)
+        input(
+          placeholder=theme.search.placeholder || _p('search.input_placeholder')
+          type="search"
+          aria-label=_p('search.input_placeholder')
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+        )
+        button.search-clear-button(type="button" aria-label=_p('search.clear_input') hidden)
+          i.fas.fa-times-circle
+      button.search-close-button(type="button" aria-label=_p('search.close'))
+        i.fas.fa-times
+
+    #loading-database.search-loading.text-center(role="status" aria-live="polite")
+      span.df-spinner(aria-hidden="true")
+      span= _p('search.load_data')
+
+    .search-filters(id=`${searchProvider}-filters` hidden)
+
+    .search-body
+      .search-zero-state(id=`${searchProvider}-zero-state` hidden)
+      div(id=`${searchProvider}-results`)
+      .ais-Pagination(id=`${searchProvider}-pagination` style="display:none;")
+        ul.ais-Pagination-list
+
+    .search-footer
+      .search-footer-stats(id=`${searchProvider}-stats` role="status" aria-live="polite")
+      .search-shortcuts(aria-hidden="true")
+        span.search-shortcut
+          kbd ↑
+          kbd ↓
+          span= _p('search.shortcut_navigate')
+        span.search-shortcut
+          kbd ↵
+          span= _p('search.shortcut_select')
+        span.search-shortcut
+          kbd Esc
+          span= _p('search.shortcut_close')
+
+  script(type="application/json" data-dragonfly-module=searchProvider data-src=url_for(theme.asset[searchProvider]))

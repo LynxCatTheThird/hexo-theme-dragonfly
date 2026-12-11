@@ -26,18 +26,8 @@ const server = http.createServer((req, res) => {
     await require('./vendors.cjs')(context)
     await context.route('https://events.vercount.one/**', route => route.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"status":"success","data":{"site_uv":1,"site_pv":1,"page_pv":1}}' }))
     const origin = `http://127.0.0.1:${server.address().port}`
-    if (process.env.TEST_VARIANT === 'legacy-images') {
-      await require('./image-checks.cjs')(browser, origin, mount, { legacy: true })
-      await context.close()
-      return
-    }
-    if (process.env.TEST_VARIANT === 'algolia') {
-      await require('./dialog-checks.cjs')(browser, origin, mount, 'algolia')
-      await context.close()
-      return
-    }
-    if (process.env.TEST_VARIANT === 'pagefind') {
-      await require('./dialog-checks.cjs')(browser, origin, mount, 'pagefind')
+    if (['pagefind', 'fuse'].includes(process.env.TEST_VARIANT)) {
+      await require('./dialog-checks.cjs')(browser, origin, mount, process.env.TEST_VARIANT)
       await context.close()
       return
     }
@@ -53,7 +43,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await page.evaluate(() => typeof window.swup), 'undefined')
     assert.ok(!requests.some(url => /\/(?:swup|echarts|chart\.js|mermaid|mathjax)\//.test(url)))
     if (['default', 'development'].includes(process.env.TEST_VARIANT)) {
-      assert.ok(!requests.some(url => /\/js\/build\/.*(?:article-|media-|gallery-|minisearch-|pagefind-|algolia_js-|echarts_runtime-|navigation-)/.test(url)), 'Default home must not download optional modules')
+      assert.ok(!requests.some(url => /\/js\/build\/.*(?:article-|media-|gallery-|minisearch-|fuse-|pagefind-|echarts_runtime-|navigation-)/.test(url)), 'Default home must not download optional modules')
     }
     if (process.env.TEST_VARIANT === 'development') {
       assert.ok(requests.some(url => /\/js\/build\/development\/main-/.test(url)))

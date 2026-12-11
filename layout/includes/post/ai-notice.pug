@@ -1,13 +1,13 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目文件；来源与署名见 NOTICE。
 - const aiInfo = ai_notice_info(page)
-- const showLevels = Array.isArray(theme.ai_notice.show_levels) ? theme.ai_notice.show_levels.map(level => String(level).trim().toUpperCase()) : []
+- const showLevels = Array.isArray(theme.notice.ai.show_levels) ? theme.notice.ai.show_levels.map(level => String(level).trim().toUpperCase()) : []
 if aiInfo && showLevels.includes(aiInfo.level)
-  - const aiStyle = theme.ai_notice.style || 'flat'
+  - const aiStyle = theme.notice.ai.style || 'flat'
   aside#post-ai-notice.post-notice(class=`ai-level-${aiInfo.level.toLowerCase()} post-notice-style-${aiStyle}` role="note" aria-label=_p('post.ai_notice.aria_label'))
     span.post-notice-badge= aiInfo.level
     .post-notice-body
       strong.post-notice-title= _p(`post.ai_notice.levels.${aiInfo.level}.name`)
       span.post-notice-desc= aiInfo.note || _p(`post.ai_notice.levels.${aiInfo.level}.desc`)
-      if theme.ai_notice.policy_url
-        a.post-notice-link(href=url_for(theme.ai_notice.policy_url))= _p('post.ai_notice.policy_link')
+      if theme.notice.ai.policy_url
+        a.post-notice-link(href=url_for(theme.notice.ai.policy_url))= _p('post.ai_notice.policy_link')

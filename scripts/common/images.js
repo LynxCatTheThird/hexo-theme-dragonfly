@@ -41,11 +41,6 @@ const setAttribute = (tag, name, value) => {
   if (found) return tag.slice(0, found.start) + attribute + tag.slice(found.end)
   return tag.replace(/\s*(\/?)>$/, (_, slash) => ` ${attribute}${slash}>`)
 }
-const removeAttribute = (tag, name) => {
-  const found = findAttributeRange(tag, name)
-  if (!found) return tag
-  return tag.slice(0, found.wsStart) + tag.slice(found.end)
-}
 const rootURL = (url, root) => url.startsWith('/') && !url.startsWith('//') && root !== '/' && !url.startsWith(root) ? root + url.slice(1) : url
 const srcsetURL = (source, root) => {
   // data URL 也可包含逗号，先读取完整候选地址，再处理描述符。
@@ -63,7 +58,7 @@ const srcsetURL = (source, root) => {
   for (const change of changes.reverse()) source = source.slice(0, change.start) + change.value + source.slice(change.end)
   return source
 }
-const rewriteImages = (html, { native = true, root = '/', placeholder = '' } = {}) => {
+const rewriteImages = (html, { root = '/' } = {}) => {
   const stack = [], changes = []
   const ignored = new Set(['script', 'style', 'textarea', 'pre', 'code', 'template'])
   const parser = new Parser({
@@ -79,21 +74,10 @@ const rewriteImages = (html, { native = true, root = '/', placeholder = '' } = {
         if (value !== attrs[attr]) tag = setAttribute(tag, attr, value)
         attrs[attr] = value
       }
-      if (name === 'img' && (attrs.src || attrs.srcset) && !('data-lazy-src' in attrs)) {
+      if (name === 'img' && (attrs.src || attrs.srcset)) {
         const eager = attrs.loading === 'eager' || attrs.fetchpriority === 'high' || (attrs.class || '').split(/\s+/).includes('no-lazyload')
-        if (native || eager) {
-          if (!('loading' in attrs)) tag = setAttribute(tag, 'loading', eager ? 'eager' : 'lazy')
-          if (!('decoding' in attrs)) tag = setAttribute(tag, 'decoding', 'async')
-        } else {
-          if (attrs.src) {
-            tag = setAttribute(tag, 'data-lazy-src', attrs.src)
-            tag = setAttribute(tag, 'src', placeholder || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')
-          }
-          if (attrs.srcset && !('data-lazy-srcset' in attrs)) {
-            tag = setAttribute(tag, 'data-lazy-srcset', attrs.srcset)
-            tag = removeAttribute(tag, 'srcset')
-          }
-        }
+        if (!('loading' in attrs)) tag = setAttribute(tag, 'loading', eager ? 'eager' : 'lazy')
+        if (!('decoding' in attrs)) tag = setAttribute(tag, 'decoding', 'async')
       }
       changes.push({ start: parser.startIndex, end: parser.endIndex + 1, value: tag })
     },

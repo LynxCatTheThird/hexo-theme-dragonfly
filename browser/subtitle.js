@@ -1,43 +1,155 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-import { escapeHtml } from './shared/html.js'
+
+const shuffleList = items => {
+  const list = items.slice()
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[list[i], list[j]] = [list[j], list[i]]
+  }
+  return list
+}
+
+const commonPrefixLength = (a, b) => {
+  const len = Math.min(a.length, b.length)
+  let i = 0
+  while (i < len && a[i] === b[i]) i++
+  return i
+}
+
+export const createTypewriter = (target, options = {}, { win = window, doc = document } = {}) => {
+  const rawStrings = Array.isArray(options.strings) ? options.strings.map(s => String(s ?? '')).filter(Boolean) : []
+  if (!target || !rawStrings.length) return { destroy () {} }
+
+  const {
+    startDelay = 300,
+    typeSpeed = 150,
+    backSpeed = 50,
+    backDelay = 700,
+    loop = true,
+    shuffle = false,
+    smartBackspace = true,
+    showCursor = true,
+    cursorChar = '|'
+  } = options
+
+  const strings = (shuffle ? shuffleList(rawStrings) : rawStrings).map(s => Array.from(s))
+  const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)
+
+  let destroyed = false
+  let timerId = null
+  let cursorEl = null
+
+  const removeCursor = () => {
+    cursorEl?.remove?.()
+    cursorEl = null
+  }
+
+  const destroy = () => {
+    destroyed = true
+    if (timerId !== null) {
+      clearTimeout(timerId)
+      timerId = null
+    }
+    removeCursor()
+  }
+
+  if (reducedMotion) {
+    target.textContent = strings[0].join('')
+    return { destroy }
+  }
+
+  if (showCursor && typeof doc.createElement === 'function' && target.parentNode) {
+    cursorEl = doc.createElement('span')
+    cursorEl.className = 'typed-cursor'
+    cursorEl.setAttribute('aria-hidden', 'true')
+    cursorEl.textContent = String(cursorChar)
+    target.insertAdjacentElement?.('afterend', cursorEl)
+  }
+
+  let strIdx = 0
+  let charIdx = 0
+  let deleting = false
+  let stopAt = 0
+
+  const schedule = (fn, delay) => {
+    if (destroyed) return
+    timerId = setTimeout(() => {
+      timerId = null
+      if (!destroyed) fn()
+    }, Math.max(0, delay))
+  }
+
+  const tick = () => {
+    const current = strings[strIdx]
+    if (!deleting) {
+      charIdx++
+      target.textContent = current.slice(0, charIdx).join('')
+      if (charIdx < current.length) {
+        schedule(tick, typeSpeed)
+        return
+      }
+      if (!loop && strIdx === strings.length - 1) return
+      if (strings.length === 1 && !loop) return
+      const nextIdx = (strIdx + 1) % strings.length
+      stopAt = smartBackspace && strings.length > 1 ? commonPrefixLength(current, strings[nextIdx]) : 0
+      deleting = true
+      schedule(tick, backDelay)
+    } else {
+      charIdx--
+      target.textContent = current.slice(0, Math.max(0, charIdx)).join('')
+      if (charIdx > stopAt) {
+        schedule(tick, backSpeed)
+        return
+      }
+      deleting = false
+      strIdx = (strIdx + 1) % strings.length
+      schedule(tick, typeSpeed)
+    }
+  }
+
+  target.textContent = ''
+  schedule(tick, startDelay)
+
+  return { destroy }
+}
 
 export const createSubtitleController = ({ win = window, doc = document, dragonfly = win.dragonfly, fetchImpl = win.fetch?.bind(win) } = {}) => {
   let seq = 0
+  let activeTypewriter = null
 
   const cleanup = () => {
     seq++
-    win.typed?.destroy()
-    win.typed = null
+    activeTypewriter?.destroy()
+    activeTypewriter = null
   }
 
-  const mount = (config, typedSrc) => {
+  const mount = config => {
     const target = doc.getElementById('subtitle')
     if (!target) return
-    const { effect, source, sub = [], typed_option = {} } = config || {}
+    const { effect, source, sub = [], option = {} } = config || {}
     const subContent = typeof sub === 'string' ? [sub] : (Array.isArray(sub) ? sub : [])
     const signal = dragonfly.pageSignal
 
-    const initTyped = strings => {
-      win.typed?.destroy()
-      win.typed = new win.Typed('#subtitle', Object.assign({
+    const startTyping = strings => {
+      activeTypewriter?.destroy()
+      activeTypewriter = createTypewriter(target, Object.assign({
         strings,
         startDelay: 300,
         typeSpeed: 150,
         loop: true,
         backSpeed: 50
-      }, typed_option))
+      }, option), { win, doc })
     }
 
-    const processSubtitle = (content, extraContents = [], { escapeForTyped = false } = {}) => {
+    const processSubtitle = (content, extraContents = []) => {
       if (signal?.aborted) return
       if (effect) {
-        const format = val => (escapeForTyped ? escapeHtml(val) : val)
         const list = content === subContent ? [] : subContent.slice()
-        if (extraContents.length > 0) list.unshift(...extraContents.map(format))
-        if (typeof content === 'string') list.unshift(format(content))
-        else if (Array.isArray(content)) list.unshift(...content.map(format))
-        if (list.length > 0) initTyped(list)
+        if (extraContents.length > 0) list.unshift(...extraContents)
+        if (typeof content === 'string') list.unshift(content)
+        else if (Array.isArray(content)) list.unshift(...content)
+        if (list.length > 0) startTyping(list)
       } else {
         target.textContent = typeof content === 'string'
           ? content
@@ -45,33 +157,20 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
       }
     }
 
-    const run = callback => {
-      const currentSeq = ++seq
-      const invoke = () => {
-        if (!signal?.aborted && currentSeq === seq) callback(currentSeq)
-      }
-      if (effect && typeof win.Typed !== 'function') {
-        dragonfly.getScript(typedSrc).then(invoke).catch(err => console.error('[subtitle] Failed to load typed.js:', err))
-      } else {
-        invoke()
-      }
-    }
-
     const fetchSubtitle = (fetcher, parser) => {
-      run(currentSeq => {
-        Promise.resolve()
-          .then(() => fetcher(signal))
-          .then(parser)
-          .then(({ content, extra = [] }) => {
-            if (signal?.aborted || currentSeq !== seq) return
-            processSubtitle(content, extra, { escapeForTyped: true })
-          })
-          .catch(err => {
-            if (signal?.aborted || currentSeq !== seq) return
-            console.error('Failed to get the subtitle API:', err)
-            processSubtitle(subContent)
-          })
-      })
+      const currentSeq = ++seq
+      Promise.resolve()
+        .then(() => fetcher(signal))
+        .then(parser)
+        .then(({ content, extra = [] }) => {
+          if (signal?.aborted || currentSeq !== seq) return
+          processSubtitle(content, extra)
+        })
+        .catch(err => {
+          if (signal?.aborted || currentSeq !== seq) return
+          console.error('Failed to get the subtitle API:', err)
+          processSubtitle(subContent)
+        })
     }
 
     if (source === 1) {
@@ -106,7 +205,8 @@ export const createSubtitleController = ({ win = window, doc = document, dragonf
         content => ({ content })
       )
     } else if (subContent.length > 0) {
-      run(() => processSubtitle(subContent))
+      ++seq
+      processSubtitle(subContent)
     }
   }
 
@@ -119,7 +219,7 @@ if (typeof document !== 'undefined' && typeof dragonfly !== 'undefined') {
     const scriptEl = document.querySelector('script[data-dragonfly-module="subtitle_runtime"]')
     if (!scriptEl) return
     const config = JSON.parse(scriptEl.dataset.subtitleConfig || '{}')
-    controller.mount(config, scriptEl.dataset.typedSrc)
+    controller.mount(config)
   }
   dragonfly.addAppEventListener(document, 'theme:page-leave', controller.cleanup)
   dragonfly.addAppEventListener(document, 'theme:page-load', refresh)

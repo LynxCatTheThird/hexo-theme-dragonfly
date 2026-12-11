@@ -263,19 +263,6 @@ document.addEventListener('DOMContentLoaded', () => {
     dragonfly.addPageEventListener(cardCategory, 'click', handleToggleBtn, true)
   }
 
-  const lazyloadImg = () => {
-    window.lazyLoadInstance = new LazyLoad({
-      elements_selector: 'img',
-      threshold: 0,
-      data_src: 'lazy-src',
-      data_srcset: 'lazy-srcset'
-    })
-
-    dragonfly.addGlobalFn('pageLoad', () => {
-      window.lazyLoadInstance.update()
-    }, 'lazyload')
-  }
-
   const unRefreshFn = () => {
     const resizeHandler = dragonfly.rafThrottle(() => {
       adjustMenu(false)
@@ -292,7 +279,6 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     clickFnOfSubMenu()
-    GLOBAL_CONFIG.islazyloadPlugin && lazyloadImg()
     if (GLOBAL_CONFIG.copy.tex || GLOBAL_CONFIG.copyright) import('./modules/copy.js').then(({ addCopyHandler }) => addCopyHandler())
 
 
@@ -336,7 +322,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const force = eventOrForce === true
     const article = document.getElementById('article-container')
     if (!article || mountEncryptedArticle(article)) return
-    window.lazyLoadInstance?.update()
     const signal = dragonfly.pageSignal
     let ready
     if (force || !mountedArticles.has(article)) {

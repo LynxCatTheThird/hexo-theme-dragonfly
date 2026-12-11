@@ -1,12 +1,12 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目文件；来源与署名见 NOTICE。
 //- 切页时需由 SwupHeadPlugin 按文章同步更新或清理，禁止添加 data-swup-theme。
-- const aiMetaEnabled = globalPageType === 'post' && theme.ai_notice && theme.ai_notice.enable && theme.ai_notice.meta && theme.ai_notice.meta.enable
+- const aiMetaEnabled = globalPageType === 'post' && theme.notice && theme.notice.ai && theme.notice.ai.enable && theme.notice.ai.meta && theme.notice.ai.meta.enable
 - const aiMetaInfo = aiMetaEnabled ? ai_notice_info(page) : null
 if aiMetaInfo
   meta(name="ai-disclosure" content=aiMetaInfo.level)
-  if theme.ai_notice.policy_url
-    link(rel="ai-policy" href=full_url_for(theme.ai_notice.policy_url))
+  if theme.notice.ai.policy_url
+    link(rel="ai-policy" href=full_url_for(theme.notice.ai.policy_url))
   - const aigcJson = aigc_meta_json(aiMetaInfo, page)
   if aigcJson
     meta(name="AIGC" content=aigcJson)

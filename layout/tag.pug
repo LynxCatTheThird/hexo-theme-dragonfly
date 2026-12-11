@@ -3,7 +3,7 @@
 extends includes/layout.pug
 
 block content
-  if theme.tag_ui == 'index'
+  if theme.home.tag_ui == 'index'
     include ./includes/mixins/indexPostUI.pug
     +indexPostUI
   else

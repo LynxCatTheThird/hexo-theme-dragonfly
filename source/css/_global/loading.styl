@@ -1,0 +1,47 @@
+// SPDX-License-Identifier: Apache-2.0
+// Dragonfly 项目文件；来源与署名见 NOTICE。
+// 局部轻量加载指示器与骨架屏占位。
+.df-spinner
+  display: inline-block
+  width: .92em
+  height: .92em
+  border: 2px solid currentColor
+  border-right-color: transparent
+  border-radius: 50%
+  vertical-align: -.12em
+  opacity: .75
+  animation: df-spin .75s linear infinite
+
+  &.df-spinner-sm
+    width: .8em
+    height: .8em
+    border-width: 1.5px
+    vertical-align: -.08em
+
+.df-skeleton
+  display: block
+  border-radius: 6px
+  background: linear-gradient(90deg, var(--skeleton-bg) 25%, var(--skeleton-shine) 50%, var(--skeleton-bg) 75%)
+  background-size: 200% 100%
+  animation: df-shimmer 1.5s ease-in-out infinite
+
+.df-skeleton-line
+  height: 12px
+  margin: 8px 0
+  border-radius: 4px
+
+@keyframes df-spin
+  to
+    transform: rotate(360deg)
+
+@keyframes df-shimmer
+  0%
+    background-position: 200% 0
+
+  100%
+    background-position: -200% 0
+
+@media (prefers-reduced-motion: reduce)
+  .df-spinner,
+  .df-skeleton
+    animation: none !important

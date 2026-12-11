@@ -9,7 +9,7 @@ if hexo-config('comments.use')
     .wl-comment-actions > button:not(:last-child)
       padding-right: 4px
 
-if hexo-config('artalk.vote')
+if hexo-config('comments.artalk.vote')
   .artalk-vote
     display: flex
     justify-content: center
@@ -111,10 +111,10 @@ if hexo-config('artalk.vote')
       opacity: 0
       transform: translate(-50%, -50%) scale(20)
 
-if hexo-config('waline.bg')
+if hexo-config('comments.waline.bg')
   #waline-wrap
     textarea
-      background: url(hexo-config('waline.bg')) 100% 100% no-repeat
+      background: url(hexo-config('comments.waline.bg')) 100% 100% no-repeat
 
       &:focus
         background-image: none
@@ -131,14 +131,14 @@ if hexo-config('waline.bg')
 .medium-zoom-overlay
   z-index: 99999 !important
 
-if hexo-config('mermaid.enable')
+if hexo-config('charts.mermaid.enable')
   .mermaid-wrap
     position: relative
     margin: 0 0 20px
     background: var(--card-bg)
     text-align: center
 
-    if hexo-config('mermaid.open_in_new_tab')
+    if hexo-config('charts.mermaid.open_in_new_tab')
       .mermaid-open-btn
         position: absolute
         top: 8px
@@ -177,7 +177,7 @@ if hexo-config('mermaid.enable')
       max-width: 100%
       height: 100%
 
-      if hexo-config('mermaid.zoom_pan')
+      if hexo-config('charts.mermaid.zoom_pan')
         cursor: grab
         -webkit-user-select: none
         user-select: none
@@ -186,12 +186,12 @@ if hexo-config('mermaid.enable')
         &:active
           cursor: grabbing
 
-  if hexo-config('mermaid.code_write')
+  if hexo-config('charts.mermaid.code_write')
     pre > code.mermaid,
     pre > code.language-mermaid
       display: none
 
-if hexo-config('chartjs.enable')
+if hexo-config('charts.chartjs.enable')
   .chartjs-container
     display: flex
     flex-direction: column
@@ -276,14 +276,6 @@ mjx-container
 mjx-assistive-mml
   right: 0
   bottom: 0
-
-.abc-music-sheet
-  margin: 0 0 20px
-  opacity: 0
-  transition: opacity .3s
-
-  &.abcjs-container
-    opacity: 1
 
 +maxWidth768()
   .fancybox__toolbar__column.is-middle,

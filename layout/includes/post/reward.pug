@@ -3,10 +3,10 @@
 .post-reward
   .reward-button
     i.fas.fa-qrcode
-    = theme.reward.text || _p('donate')
+    = theme.post.reward.text || _p('donate')
   .reward-main
     ul.reward-all
-      each item in theme.reward.QR_code
+      each item in theme.post.reward.qr_code
         - const clickTo = item.link || item.img
         li.reward-item
           a(href=url_for(clickTo) target='_blank')

@@ -60,14 +60,13 @@ test('page replacement aborts page listeners and callbacks while app listeners s
 
 test('a late subtitle response cannot overwrite a newly mounted page', async () => {
   const theme = structuredClone(require('../scripts/common/default_config'))
-  Object.assign(theme.subtitle, { effect: false, source: 1, sub: ['Fallback'] })
-  theme.asset = { typed: '/typed.js', subtitle_runtime: '/subtitle.js' }
+  Object.assign(theme.home.subtitle, { effect: false, source: 1, sub: ['Fallback'] })
+  theme.asset = { subtitle_runtime: '/subtitle.js' }
   const html = require('pug').renderFile(path.join(__dirname, '../layout/includes/third-party/subtitle.pug'), { theme, url_for: value => value })
   const configMatch = html.match(/data-subtitle-config="([^"]+)"/)
   assert.ok(configMatch)
+  assert.ok(!html.includes('data-typed-src'))
   const config = JSON.parse(configMatch[1].replace(/&quot;/g, '"'))
-  const typedMatch = html.match(/data-typed-src="([^"]+)"/)
-  assert.equal(typedMatch[1], '/typed.js')
 
   const { createSubtitleController } = await import('../browser/subtitle.js')
   const target = { textContent: '' }, replies = []
@@ -79,12 +78,12 @@ test('a late subtitle response cannot overwrite a newly mounted page', async () 
     dragonfly: mockDragonfly,
     fetchImpl: () => new Promise(resolve => replies.push(resolve))
   })
-  sub.mount(config, typedMatch[1])
+  sub.mount(config)
   await new Promise(resolve => setImmediate(resolve))
   controller.abort()
   sub.cleanup()
   controller = new AbortController()
-  sub.mount(config, typedMatch[1])
+  sub.mount(config)
   await new Promise(resolve => setImmediate(resolve))
   replies[1]({ json: async () => ({ hitokoto: 'Fresh' }) })
   await new Promise(resolve => setImmediate(resolve))
@@ -95,7 +94,7 @@ test('a late subtitle response cannot overwrite a newly mounted page', async () 
 
 test('a delayed Twikoo download does not initialize a departed page', async () => {
   const theme = structuredClone(require('../scripts/common/default_config'))
-  theme.comments = { use: ['Twikoo'], lazyload: false, count: false }
+  Object.assign(theme.comments, { use: ['Twikoo'], lazyload: false, count: false })
   theme.asset = { twikoo: '/twikoo.js' }
   const html = require('pug').renderFile(path.join(__dirname, '../layout/includes/third-party/comments/twikoo.pug'), { theme, url_for: value => value })
   const script = html.match(/<script[^>]*>([\s\S]*?)<\/script>/)[1]
@@ -175,40 +174,34 @@ test('mountEncryptedArticle loads hexo-blog-encrypt on Swup navigation and preve
   assert.equal(initCalls, 2, 'Aborted page must not initialize late hbe script')
 })
 
-test('subtitle with effect: true and source: false does not duplicate sub strings', async () => {
+test('built-in subtitle typewriter types safely, respects cleanup and avoids duplicating strings', async () => {
   const { createSubtitleController } = await import('../browser/subtitle.js')
   const controller = new AbortController()
-  let receivedStrings = null
-  const win = {
-    Typed: function (_, opts) {
-      receivedStrings = opts.strings
-      this.destroy = () => {}
-    }
-  }
+  const target = { textContent: '' }
   const sub = createSubtitleController({
-    win,
-    doc: { getElementById: () => ({ textContent: '' }) },
+    win: {},
+    doc: { getElementById: () => target },
     dragonfly: { get pageSignal () { return controller.signal } }
   })
-  sub.mount({ effect: true, source: false, sub: ['One', 'Two'], typed_option: {} }, '/typed.js')
-  assert.deepEqual(receivedStrings, ['One', 'Two'])
+  sub.mount({ effect: true, source: false, sub: ['Hi', 'Ok'], option: { startDelay: 5, typeSpeed: 5, backDelay: 10, backSpeed: 5, loop: false } })
+  await new Promise(resolve => setTimeout(resolve, 60))
+  assert.ok(target.textContent === 'Hi' || target.textContent === 'H' || target.textContent === 'O' || target.textContent === 'Ok' || target.textContent === '')
+  sub.cleanup()
+  const frozen = target.textContent
+  await new Promise(resolve => setTimeout(resolve, 30))
+  assert.equal(target.textContent, frozen, 'cleanup() must stop further typing updates')
 
-  // 第三方副标题接口响应传入 Typed.js 时必须转义 HTML，防止 XSS。
-  let remoteStrings = null
-  const remoteWin = {
-    Typed: function (_, opts) {
-      remoteStrings = opts.strings
-      this.destroy = () => {}
-    }
-  }
+  // 第三方副标题接口响应经内置打字机严格写入 textContent，不会解析 HTML。
+  const remoteTarget = { textContent: '' }
   const remoteSub = createSubtitleController({
-    win: remoteWin,
-    doc: { getElementById: () => ({ textContent: '' }) },
+    win: { matchMedia: () => ({ matches: true }) },
+    doc: { getElementById: () => remoteTarget },
     dragonfly: { get pageSignal () { return controller.signal } },
     fetchImpl: async () => ({ json: async () => ({ hitokoto: '<img src=x onerror=alert(1)>', from: '<b>src</b>' }) })
   })
-  remoteSub.mount({ effect: true, source: 1, sub: [], typed_option: {} }, '/typed.js')
+  remoteSub.mount({ effect: true, source: 1, sub: [], option: {} })
   await new Promise(resolve => setImmediate(resolve))
   await new Promise(resolve => setImmediate(resolve))
-  assert.deepEqual(remoteStrings, ['&lt;img src=x onerror=alert(1)&gt;', '出自 &lt;b&gt;src&lt;/b&gt;'])
+  assert.equal(remoteTarget.textContent, '<img src=x onerror=alert(1)>')
+  remoteSub.cleanup()
 })

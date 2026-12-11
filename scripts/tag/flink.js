@@ -27,7 +27,7 @@ const flinkFn = (args, content) => {
       <div class="flink-list-item">
         <a href="${safeEscape(link.link)}" title="${safeEscape(link.name)}" target="_blank">
           <div class="flink-item-icon">
-            <img class="no-lightbox" src="${safeEscape(link.avatar)}" onerror='this.onerror=null;this.src="${urlFor(hexo.theme.config.error_img.flink)}"' alt="${safeEscape(link.name)}" />
+            <img class="no-lightbox" src="${safeEscape(link.avatar)}" onerror='this.onerror=null;this.src="${urlFor(hexo.theme.config.media.error_img.flink)}"' alt="${safeEscape(link.name)}" />
           </div>
           <div class="flink-item-name">${safeEscape(link.name)}</div>
           <div class="flink-item-desc" title="${safeEscape(link.descr)}">${safeEscape(link.descr)}</div>

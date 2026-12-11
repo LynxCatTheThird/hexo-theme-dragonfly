@@ -1,7 +1,83 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-if theme.preloader.enable
-  if theme.preloader.source === 1
-    include ./fullpage-loading.pug
-  else
-    include ./pace.pug
+if theme.appearance.preloader
+  #dragonfly-progress(aria-hidden="true")
+  script.
+    (() => {
+      const bar = document.getElementById('dragonfly-progress')
+      if (!bar) return
+      const DELAY = 150
+      let delayTimer = null
+      let trickleTimer = null
+      let hideTimer = null
+      let rafId = null
+      let active = false
+      let value = 0
+
+      const setProgress = next => {
+        value = next
+        bar.style.transform = `scaleX(${value})`
+      }
+
+      const stopPending = () => {
+        clearTimeout(delayTimer)
+        clearInterval(trickleTimer)
+        cancelAnimationFrame(rafId)
+        delayTimer = trickleTimer = rafId = null
+      }
+
+      const show = () => {
+        active = true
+        bar.classList.remove('is-done')
+        bar.classList.add('is-active')
+        rafId = requestAnimationFrame(() => {
+          rafId = null
+          if (active) setProgress(0.18)
+        })
+        trickleTimer = setInterval(() => {
+          const step = value < 0.5 ? 0.09 : value < 0.8 ? 0.035 : 0.008
+          setProgress(Math.min(0.92, value + step))
+        }, 220)
+      }
+
+      const start = () => {
+        stopPending()
+        clearTimeout(hideTimer)
+        hideTimer = null
+        if (active) {
+          show()
+          return
+        }
+        bar.classList.remove('is-active', 'is-done')
+        bar.style.transform = ''
+        value = 0
+        delayTimer = setTimeout(show, DELAY)
+      }
+
+      const done = () => {
+        stopPending()
+        if (!active) return
+        active = false
+        clearTimeout(hideTimer)
+        bar.classList.add('is-done')
+        setProgress(1)
+        hideTimer = setTimeout(() => {
+          bar.classList.remove('is-active', 'is-done')
+          bar.style.transform = ''
+          value = 0
+          hideTimer = null
+        }, 280)
+      }
+
+      if (document.readyState === 'loading') {
+        start()
+        document.addEventListener('DOMContentLoaded', done, { once: true })
+        window.addEventListener('load', done, { once: true })
+      }
+
+      if (window.dragonfly?.addGlobalFn) {
+        dragonfly.addGlobalFn('navigationStart', start, 'progress_start')
+        dragonfly.addGlobalFn('pageLoad', done, 'progress_load')
+        dragonfly.addGlobalFn('navigationEnd', done, 'progress_end')
+      }
+    })()
