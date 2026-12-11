@@ -102,6 +102,10 @@ const server = http.createServer((req, res) => {
     let chartRequests = 0
     const moduleRequests = new Map()
     page.on('pageerror', e => errors.push(e.message))
+    page.on('console', msg => {
+      const text = msg.text()
+      if (/Unknown hook|Hook '.*' not found/i.test(text)) errors.push(text)
+    })
     page.on('request', r => {
       if (forbidden.test(r.url())) forbiddenRequests.push(r.url())
       if (/\/echarts(?:\/|@)/.test(r.url())) chartRequests++

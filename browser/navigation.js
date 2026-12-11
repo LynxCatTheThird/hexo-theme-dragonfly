@@ -66,7 +66,6 @@ import { createPageScriptsPlugin } from './page-scripts.js'
       dragonfly.resetPageScope()
       document.body.classList.remove('read-mode')
     })
-    swup.hooks.on('head:update', () => dragonfly.syncThemeColor?.())
     swup.hooks.on('content:replace', visit => {
       dragonfly.syncThemeColor?.()
       if (visit.done) return
