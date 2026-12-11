@@ -77,9 +77,12 @@ npx hexo generate
 
 自 Butterfly 或早期版本升级到当前版本时，需同步检查以下已移除或替换的配置项：
 
-- **本地搜索替换**：`search.use: local_search`、`search.local_search` 及对 `hexo-generator-searchdb` / 站点 `search.path` 的依赖已移除；改用内置的 `search.use: minisearch`（默认生成 `search.json`）或 `search.use: pagefind`（内置分片索引），详细参数见[配置指南](configuration.md#搜索与导航)。
-- **文章时效提示文案迁移**：`noticeOutdate.message_prev` 与 `noticeOutdate.message_next` 已移除，改由 `languages/*.yml` 中的 `post.outdate_notice` 统一管理，并与 `ai_notice` 共用 `.post-notice` 样式。
-- **已精简的旧项**：已移除 `css_prefix` 与依赖 `butterfly-extsrc` 的装饰动效；评论系统仅保留 `Artalk`、`Twikoo` 与 `Waline`。
+- **配置结构重组与全小写 `snake_case`**：6.0 alpha 将原有 80 个分散顶层键重组为 7 大类、36 个分组块（不保留旧平铺键兼容）：`CDN` 改为小写 `cdn`（含 `search.minisearch.cdn`）；顶部封面收拢至 `banner`；首页与副标题收拢至 `home`；外观细节与进度条收拢至 `appearance`；右侧工具栏收拢至 `rightside`；文章阅读功能收拢至 `post`；时效与 AI 提示收拢至 `notice.outdate` / `notice.ai`；正文样式收拢至 `article_style`；图表收拢至 `charts`；图片与灯箱收拢至 `media`；评论服务参数收拢至 `comments`；SEO 与内置外链 `nofollow` 收拢至 `seo`。请以 [\_config.yml](../_config.yml) 重新核对站点 `_config.dragonfly.yml`。
+- **老旧依赖精简**：移除 `moment-timezone`（改用原生 `Intl.DateTimeFormat`）、`typed.js`（改用内置零依赖打字机 `home.subtitle`）、`vanilla-lazyload`（统一使用原生 `<img loading="lazy">`）；内置外链 `seo.nofollow` 替代 `hexo-filter-nofollow`，排版层使用原生 CSS `text-autospace: normal` 替代 `hexo-pangu`。
+- **本地搜索替换**：`search.use: local_search`、`search.local_search` 及对 `hexo-generator-searchdb` / 站点 `search.path` 的依赖已移除；改用内置的 `search.use: minisearch`（默认生成 `search.json`，支持中文词典回溯模糊）、`search.use: fuse`（Fuse.js 字符级模糊与扩展语法）或 `search.use: pagefind`（内置分片 WASM 索引），三套引擎选型取舍与参数见[配置指南](configuration.md#搜索与导航)。
+- **文章时效提示文案迁移**：旧 `noticeOutdate.message_prev` 与 `message_next` 已移除，改由 `languages/*.yml` 中的 `post.outdate_notice` 统一管理，并与 `notice.ai` 共用 `.post-notice` 样式。
+- **加载提示重构**：已移除全屏遮罩预加载与第三方 `pace-js`，替换为零外部依赖的内置顶部细进度条（`appearance.preloader`）。
+- **已精简的旧项**：已移除 `css_prefix`、依赖 `butterfly-extsrc` 的装饰动效、乐谱组件 `abcjs`（含 `{% score %}` 标签）以及外部搜索服务 `algolia_search` 与 `docsearch`；评论系统仅保留 `Artalk`、`Twikoo` 与 `Waline`。
 
 ## 迁移后的检查
 

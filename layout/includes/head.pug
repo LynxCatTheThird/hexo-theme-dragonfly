@@ -19,7 +19,7 @@ case globalPageType
 - var pageCopyright = config.copyright || config.author
 - var themeColorLight = theme.theme_color && theme.theme_color.enable && theme.theme_color.meta_theme_color_light || '#ffffff'
 - var themeColorDark = theme.theme_color && theme.theme_color.enable && theme.theme_color.meta_theme_color_dark || '#0d0d0d'
-- var themeColor = theme.display_mode === 'dark' ? themeColorDark : themeColorLight
+- var themeColor = theme.darkmode.default === 'dark' ? themeColorDark : themeColorLight
 
 meta(charset='UTF-8')
 meta(http-equiv="X-UA-Compatible" content="IE=edge")
@@ -59,14 +59,14 @@ if needs_katex_css(page)
   //- 按页动态加载的样式禁止带 data-swup-theme，否则 SwupHeadPlugin 会在切页时忽略注入。
   link(rel='stylesheet' href=url_for(theme.asset.katex))
 
-if theme.lightbox === 'fancybox'
+if theme.media.lightbox.use === 'fancybox'
   link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fancybox_css) media="print" onload="this.media='all'")
 
 !=fragment_cache('injectHeadJs', function(){return inject_head_js()})
 
 //- 字体。
-if theme.blog_title_font && theme.blog_title_font.font_link
-  link(data-swup-theme rel='stylesheet' href=url_for(theme.blog_title_font.font_link) media="print" onload="this.media='all'")
+if theme.font && theme.font.title_link
+  link(data-swup-theme rel='stylesheet' href=url_for(theme.font.title_link) media="print" onload="this.media='all'")
 
 //- 浏览器配置。
 !=partial('includes/head/config', {}, {cache: true})

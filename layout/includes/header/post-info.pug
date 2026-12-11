@@ -6,8 +6,8 @@
 - let comments = theme.comments
 #post-info
   h1.post-title= page.title || _p('no_title')
-    if theme.post_edit.enable
-      a.post-edit-link(href=theme.post_edit.url + page.source title=_p('post.edit') target="_blank")
+    if theme.post.edit.enable
+      a.post-edit-link(href=theme.post.edit.url + page.source title=_p('post.edit') target="_blank")
         i.fas.fa-pencil-alt
 
   #post-meta
@@ -41,23 +41,23 @@
               i.fas.fa-angle-right.post-meta-separator
 
     .meta-secondline
-      - let postWordcount = theme.wordcount.enable && (theme.wordcount.post_wordcount || theme.wordcount.min2read)
+      - let postWordcount = theme.post.wordcount.enable && (theme.post.wordcount.post_wordcount || theme.post.wordcount.min2read)
       if postWordcount
         span.post-meta-separator |
         span.post-meta-wordcount
-          if theme.wordcount.post_wordcount
+          if theme.post.wordcount.post_wordcount
             i.fas.fa-file-word.fa-fw.post-meta-icon
             span.post-meta-label= _p('post.wordcount') + ':'
             span.word-count= wordcount(page)
-            if theme.wordcount.min2read
+            if theme.post.wordcount.min2read
               span.post-meta-separator |
-          if theme.wordcount.min2read
+          if theme.post.wordcount.min2read
             i.fas.fa-clock.fa-fw.post-meta-icon
             span.post-meta-label= _p('post.min2read') + ':'
             span= min2read(page) + ' ' + _p('post.min2read_unit')
 
       - const activeComments = page.comments !== false && !comments.lazyload && comments.use && comments.use[0]
-      - const commentViews = activeComments === 'Waline' && theme.waline.pageview ? 'Waline' : activeComments === 'Twikoo' && theme.twikoo.visitor ? 'Twikoo' : activeComments === 'Artalk' && theme.artalk.visitor ? 'Artalk' : null
+      - const commentViews = activeComments === 'Waline' && comments.waline.pageview ? 'Waline' : activeComments === 'Twikoo' && comments.twikoo.visitor ? 'Twikoo' : activeComments === 'Artalk' && comments.artalk.visitor ? 'Artalk' : null
       if commentViews || counter.page_pv
         span.post-meta-separator |
         span.post-meta-pv-cv
@@ -66,16 +66,16 @@
           case commentViews
             when 'Waline'
               span.waline-pageview-count(data-path=url_for(page.path))
-                i.fa-solid.fa-spinner.fa-spin
+                span.df-spinner.df-spinner-sm(aria-hidden="true")
             when 'Twikoo'
               span#twikoo_visitors
-                i.fa-solid.fa-spinner.fa-spin
+                span.df-spinner.df-spinner-sm(aria-hidden="true")
             when 'Artalk'
               span#ArtalkPV
-                i.fa-solid.fa-spinner.fa-spin
+                span.df-spinner.df-spinner-sm(aria-hidden="true")
             default
               span(id=counterId('page_pv', 'vercount_value_page_pv') class=counterClass('page_pv'))
-                i.fa-solid.fa-spinner.fa-spin
+                span.df-spinner.df-spinner-sm(aria-hidden="true")
 
       if comments.count && !comments.lazyload && page.comments !== false && comments.use
         - var whichCount = comments.use[0]
@@ -93,14 +93,14 @@
             +countBlock
               a(href=url_for(page.path) + '#post-comment')
                 span.waline-comment-count(data-path=url_for(page.path))
-                  i.fa-solid.fa-spinner.fa-spin
+                  span.df-spinner.df-spinner-sm(aria-hidden="true")
           when 'Twikoo'
             +countBlock
               a(href=url_for(page.path) + '#post-comment')
                 span#twikoo-count
-                  i.fa-solid.fa-spinner.fa-spin
+                  span.df-spinner.df-spinner-sm(aria-hidden="true")
           when 'Artalk'
             +countBlock
               a(href=url_for(page.path) + '#post-comment')
                 span#ArtalkCount
-                  i.fa-solid.fa-spinner.fa-spin
+                  span.df-spinner.df-spinner-sm(aria-hidden="true")

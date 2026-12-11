@@ -49,13 +49,13 @@
               for(let j = 0; j < lists.length; j++){
                 const itemLink = escapeHtml(safeUrl(lists[j].link, '#'))
                 const itemName = escapeHtml(lists[j].name || '')
-                const itemAvatar = escapeHtml(safeUrl(lists[j].avatar, '!{url_for(theme.error_img.flink)}'))
+                const itemAvatar = escapeHtml(safeUrl(lists[j].avatar, '!{url_for(theme.media.error_img.flink)}'))
                 const itemDescr = escapeHtml(lists[j].descr || '')
                 listResult += `
                   <div class="flink-list-item">
                     <a href="${itemLink}" title="${itemName}" target="_blank">
                       <div class="flink-item-icon">
-                        <img class="no-lightbox" src="${itemAvatar}" onerror='this.onerror=null;this.src="!{url_for(theme.error_img.flink)}"' alt="${itemName}" />
+                        <img class="no-lightbox" src="${itemAvatar}" onerror='this.onerror=null;this.src="!{url_for(theme.media.error_img.flink)}"' alt="${itemName}" />
                       </div>
                       <div class="flink-item-name">${itemName}</div>
                       <div class="flink-item-desc" title="${itemDescr}">${itemDescr}</div>
@@ -96,7 +96,7 @@
             if (/^[\w+.-]+:/i.test(trimmed) && !/^https?:/i.test(trimmed)) return fallback
             return trimmed
           }
-          const flinkErrorImg = escapeStaticHtml(url_for(theme.error_img.flink))
+          const flinkErrorImg = escapeStaticHtml(url_for(theme.media.error_img.flink))
         - let result = ""
         each i in site.data.link
           - let className = i.class_name ? markdown(`## ${i.class_name}`) : ""
@@ -108,7 +108,7 @@
             -
               const itemLink = escapeStaticHtml(safeStaticUrl(j.link, '#'))
               const itemName = escapeStaticHtml(j.name || '')
-              const itemAvatar = escapeStaticHtml(safeStaticUrl(j.avatar, url_for(theme.error_img.flink)))
+              const itemAvatar = escapeStaticHtml(safeStaticUrl(j.avatar, url_for(theme.media.error_img.flink)))
               const itemDescr = escapeStaticHtml(j.descr || '')
               listResult += `
                 <div class="flink-list-item">

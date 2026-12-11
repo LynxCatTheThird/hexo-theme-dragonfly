@@ -21,20 +21,19 @@ import { escapeHtml, safeUrl as resolveSafeUrl, safeMediaUrl } from './shared/ht
   }
 
   const generateHtml = (array, ele, config) => {
-    const { labels, avatar, lazyloadPlugin, lazyloadNative } = config
+    const { labels, avatar, lazyload } = config
     if (!array.length) {
       ele.textContent = labels.zero
       return
     }
 
-    const imgAttr = lazyloadPlugin ? 'data-lazy-src' : 'src'
-    const lazyAttr = lazyloadNative ? 'loading="lazy"' : ''
+    const lazyAttr = lazyload ? 'loading="lazy"' : ''
 
     ele.innerHTML = array.map(item => {
       const url = escapeHtml(safeUrl(item.url))
       const safeAvatar = avatar && item.avatar ? safeMediaUrl(item.avatar, '') : ''
       const avatarHtml = safeAvatar
-        ? `<a href="${url}" class="thumbnail"><img ${imgAttr}="${escapeHtml(safeAvatar)}" alt="${escapeHtml(item.nick)}" ${lazyAttr}></a>`
+        ? `<a href="${url}" class="thumbnail"><img src="${escapeHtml(safeAvatar)}" alt="${escapeHtml(item.nick)}" ${lazyAttr}></a>`
         : ''
       const content = escapeHtml(item.content)
       const nick = escapeHtml(item.nick)
@@ -44,8 +43,6 @@ import { escapeHtml, safeUrl as resolveSafeUrl, safeMediaUrl } from './shared/ht
         <div class="name"><span>${nick} / </span><time datetime="${date}">${dragonfly.diffDate(item.date, true)}</time></div>
       </div></div>`
     }).join('')
-
-    window.lazyLoadInstance?.update()
   }
 
   const fetchWaline = async (provider, limit, labels, signal) => {

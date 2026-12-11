@@ -137,84 +137,18 @@
         transition: all .3s
 
   .loading-container
-    display: inline-block
-    overflow: hidden
-    width: 154px
-    height: 154px
+    display: block
+    margin: 12px 0
+    width: 100%
 
-    .loading-item
-      position: relative
-      width: 100%
-      height: 100%
-      backface-visibility: hidden
-      transform: translateZ(0) scale(1)
-      transform-origin: 0 0
+    .loading-skeleton
+      display: grid
+      grid-template-columns: repeat(3, 1fr)
+      gap: 8px
 
-      div
-        position: absolute
-        width: 30.8px
-        height: 30.8px
-        border-radius: 50%
-        background: #e15b64
-        transform: translate(61.6px, 61.6px) scale(1)
-        animation: loading-ball 1.92s infinite cubic-bezier(0, .5, .5, 1)
+      +maxWidth600()
+        grid-template-columns: repeat(2, 1fr)
 
-        &:nth-child(1)
-          background: #f47e60
-          transform: translate(113.96px, 61.6px) scale(1)
-          animation: loading-ball-r .48s infinite cubic-bezier(0, .5, .5, 1), loading-ball-c 1.92s infinite step-start
-
-        &:nth-child(2)
-          background: #e15b64
-          animation-delay: -.48s
-
-        &:nth-child(3)
-          background: #f47e60
-          animation-delay: -.96s
-
-        &:nth-child(4)
-          background: #f8b26a
-          animation-delay: -1.44s
-
-        &:nth-child(5)
-          background: #abbd81
-          animation-delay: -1.92s
-
-@keyframes loading-ball
-  0%
-    transform: translate(9.24px, 61.6px) scale(0)
-
-  25%
-    transform: translate(9.24px, 61.6px) scale(0)
-
-  50%
-    transform: translate(9.24px, 61.6px) scale(1)
-
-  75%
-    transform: translate(61.6px, 61.6px) scale(1)
-
-  100%
-    transform: translate(113.96px, 61.6px) scale(1)
-
-@keyframes loading-ball-r
-  0%
-    transform: translate(113.96px, 61.6px) scale(1)
-
-  100%
-    transform: translate(113.96px, 61.6px) scale(0)
-
-@keyframes loading-ball-c
-  0%
-    background: #e15b64
-
-  25%
-    background: #abbd81
-
-  50%
-    background: #f8b26a
-
-  75%
-    background: #f47e60
-
-  100%
-    background: #e15b64
+      .df-skeleton
+        height: 120px
+        border-radius: 6px

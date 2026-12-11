@@ -220,9 +220,11 @@
     setLoading: {
       add: ele => {
         const html = `
-        <div class="loading-container">
-          <div class="loading-item">
-            <div></div><div></div><div></div><div></div><div></div>
+        <div class="loading-container" aria-hidden="true">
+          <div class="loading-skeleton">
+            <span class="df-skeleton"></span>
+            <span class="df-skeleton"></span>
+            <span class="df-skeleton"></span>
           </div>
         </div>
       `

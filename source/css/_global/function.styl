@@ -18,7 +18,7 @@
   -webkit-font-smoothing: antialiased
 
 addBorderRadius(x = 6, hide = false)
-  if hexo-config('rounded_corners_ui')
+  if hexo-config('appearance.rounded_corners')
     border-radius: unit(x, 'px')
 
     if hide
@@ -85,7 +85,7 @@ addBorderRadius(x = 6, hide = false)
   margin: 40px auto
   border: 2px dashed var(--hr-border)
 
-  if hexo-config('hr_icon.enable')
+  if hexo-config('appearance.hr_icon.enable')
     width: calc(100% - 4px)
 
     &:hover
@@ -147,7 +147,7 @@ minWidth2000()
     {block}
 
 // 动画。
-if hexo-config('enter_transitions')
+if hexo-config('appearance.enter_transitions')
   #content-inner,
   #footer
     animation: bottom-top 1s

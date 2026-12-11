@@ -65,9 +65,13 @@ search:
   title: 搜尋
   load_data: 正在加載數據庫
   input_placeholder: 搜尋文章
-  algolia_search:
-    hits_empty: "未找到相關內容：${query}"
-    hits_stats: "找到 ${hits} 條結果，耗時 ${time} 毫秒"
+  clear_input: 清空輸入
+  recent_searches: 最近搜尋
+  clear_history: 清空
+  filter_all: 全部
+  shortcut_navigate: 切換
+  shortcut_select: 開啟
+  shortcut_close: 關閉
   hits_empty: "未找到相關內容：${query}"
   hits_stats: "找到 ${hits} 篇文章"
 

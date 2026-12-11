@@ -1,28 +1,29 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 -
-  const returnTopImg = img => img !== false ? img || theme.default_top_img : false
+  const banner = theme.banner || {}
+  const returnTopImg = img => img !== false ? img || banner.default : false
   const isFixedClass = theme.nav.fixed ? ' fixed' : ''
   var top_img = false
   let headerClassName = 'not-top-img'
   var bg_img = ''
 
-if !theme.disable_top_img && page.top_img !== false
+if banner.enable && page.top_img !== false
   case globalPageType
     when 'post'
-      - top_img = page.top_img || page.cover || theme.default_top_img
+      - top_img = page.top_img || page.cover || banner.default
     when 'page'
-      - top_img = page.top_img || theme.default_top_img
+      - top_img = page.top_img || banner.default
     when 'tag'
-      - top_img = theme.tag_per_img && theme.tag_per_img[page.tag] || returnTopImg(theme.tag_img)
+      - top_img = banner.tag_per && banner.tag_per[page.tag] || returnTopImg(banner.tag)
     when 'category'
-      - top_img = theme.category_per_img && theme.category_per_img[page.category] || returnTopImg(theme.category_img)
+      - top_img = banner.category_per && banner.category_per[page.category] || returnTopImg(banner.category)
     when 'home'
-      - top_img = returnTopImg(theme.index_img)
+      - top_img = returnTopImg(banner.index)
     when 'archive'
-      - top_img = returnTopImg(theme.archive_img)
+      - top_img = returnTopImg(banner.archive)
     default
-      - top_img = page.top_img || theme.default_top_img
+      - top_img = page.top_img || banner.default
 
   if top_img !== false
     - bg_img = getBgPath(top_img)
@@ -36,7 +37,7 @@ header#page-header(class=`${headerClassName + isFixedClass}` style=bg_img)
     else if globalPageType === 'home'
       #site-info
         h1#site-title=config.title
-        if theme.subtitle.enable
+        if theme.home.subtitle.enable
           - var loadSubJs = true
           #site-subtitle
             span#subtitle

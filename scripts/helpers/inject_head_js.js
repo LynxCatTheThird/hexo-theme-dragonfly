@@ -109,7 +109,7 @@ hexo.extend.helper.register('inject_head_js', function () {
         : hour >= ${start} || hour < ${end}
       isNight ? activateDarkMode() : activateLightMode()
     `
-    const autoMode = darkmode.autoChangeMode
+    const autoMode = darkmode.auto_change
     const automatic = autoMode === 1 ? `
       const dark = window.matchMedia('(prefers-color-scheme: dark)')
       const light = window.matchMedia('(prefers-color-scheme: light)')

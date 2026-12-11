@@ -65,9 +65,13 @@ search:
   title: 検索
   load_data: データベースを読み込んでいます
   input_placeholder: 記事を検索
-  algolia_search:
-    hits_empty: "${query} の検索結果が見つかりませんでした。"
-    hits_stats: "${hits} 件の結果が ${time}ms で見つかりました"
+  clear_input: 入力をクリア
+  recent_searches: 最近の検索
+  clear_history: クリア
+  filter_all: すべて
+  shortcut_navigate: 移動
+  shortcut_select: 開く
+  shortcut_close: 閉じる
   hits_empty: "${query} の検索結果が見つかりませんでした。"
   hits_stats: "${hits} 件の記事が見つかりました"
 

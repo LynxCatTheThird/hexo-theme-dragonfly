@@ -1,41 +1,51 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 -
-  let algolia
-  if (theme.search.use === 'algolia_search') {
-    const { ALGOLIA_APP_ID, ALGOLIA_API_KEY, ALGOLIA_INDEX_NAME } = process.env
-    const { appId, applicationID, apiKey, indexName } = config.algolia || {}
-    algolia = {
-      appId: ALGOLIA_APP_ID || appId || applicationID,
-      apiKey: ALGOLIA_API_KEY || apiKey,
-      indexName: ALGOLIA_INDEX_NAME || indexName,
-      hitsPerPage: theme.search.algolia_search.hitsPerPage,
-      // 搜索提示文案。
-      languages: {
-        hits_empty: _p('search.algolia_search.hits_empty'),
-        hits_stats: _p('search.algolia_search.hits_stats')
-      }
-    }
+  const searchLanguages = {
+    retry: _p('search.retry'),
+    hits_empty: _p('search.hits_empty'),
+    hits_stats: _p('search.hits_stats'),
+    clear_input: _p('search.clear_input'),
+    recent_searches: _p('search.recent_searches'),
+    clear_history: _p('search.clear_history'),
+    filter_all: _p('search.filter_all')
   }
 
   let minisearch
   if (theme.search.use === 'minisearch') {
-    const { CDN, path, preload, top_n_per_article, pagination } = theme.search.minisearch || {}
+    const { cdn, path, preload, top_n_per_article, sub_results, fuzzy_distance, pagination } = theme.search.minisearch || {}
     const searchPath = String(path || 'search.json').replace(/^\/+/, '') || 'search.json'
     minisearch = {
-      path: CDN || url_for(searchPath),
+      path: cdn || url_for(searchPath),
       preload: Boolean(preload),
       top_n_per_article: top_n_per_article ?? 1,
+      sub_results: sub_results ?? 3,
+      fuzzy_distance: fuzzy_distance ?? 1,
       pagination: {
         enable: Boolean(pagination && pagination.enable),
         hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
       },
-      languages: {
-        // 搜索提示文案。
-        retry: _p('search.retry'),
-        hits_empty: _p('search.hits_empty'),
-        hits_stats: _p('search.hits_stats')
-      }
+      languages: searchLanguages
+    }
+  }
+
+  let fuse
+  if (theme.search.use === 'fuse') {
+    const { cdn, path, preload, top_n_per_article, sub_results, threshold, min_match_char_length, use_extended_search, pagination } = theme.search.fuse || {}
+    const searchPath = String(path || 'search.json').replace(/^\/+/, '') || 'search.json'
+    fuse = {
+      path: cdn || url_for(searchPath),
+      preload: Boolean(preload),
+      top_n_per_article: top_n_per_article ?? 1,
+      sub_results: sub_results ?? 3,
+      threshold: threshold ?? 0.35,
+      min_match_char_length: min_match_char_length ?? 1,
+      use_extended_search: use_extended_search !== false,
+      pagination: {
+        enable: Boolean(pagination && pagination.enable),
+        hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
+      },
+      languages: searchLanguages
     }
   }
 
@@ -51,19 +61,14 @@
         enable: Boolean(pagination && pagination.enable),
         hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
       },
-      languages: {
-        // 搜索提示文案。
-        retry: _p('search.retry'),
-        hits_empty: _p('search.hits_empty'),
-        hits_stats: _p('search.hits_stats')
-      }
+      languages: searchLanguages
     }
   }
 
   let copyright
-  if (theme.copy.enable && theme.copy.copyright.enable) {
+  if (theme.post.copy.enable && theme.post.copy.copyright.enable) {
     copyright = {
-      limitCount: theme.copy.copyright.limit_count,
+      limitCount: theme.post.copy.copyright.limit_count,
       languages: {
         author: _p('copy_copyright.author') + ': ' + config.author,
         link: _p('copy_copyright.link') + ': ',
@@ -89,12 +94,12 @@
 script(data-swup-theme).
   const GLOBAL_CONFIG = {
     root: !{safeJSON(config.root || '/')},
-    algolia: !{safeJSON(algolia)},
     minisearch: !{safeJSON(minisearch)},
+    fuse: !{safeJSON(fuse)},
     pagefind: !{safeJSON(pagefind)},
     highlight: !{safeJSON(highlight)},
     copy: {
-      tex: !{Boolean(theme.copy.enable && theme.math.katex.copy_tex)},
+      tex: !{Boolean(theme.post.copy.enable && theme.math.katex.copy_tex)},
       success: !{safeJSON(_p('copy.success'))},
       error: !{safeJSON(_p('copy.error'))},
       noSupport: !{safeJSON(_p('copy.noSupport'))}
@@ -112,18 +117,17 @@ script(data-swup-theme).
       month: !{safeJSON(_p('date_suffix.month'))}
     },
     copyright: !{safeJSON(copyright)},
-    lightbox: !{safeJSON(theme.lightbox || 'null')},
-    lightboxSrc: !{safeJSON(theme.lightbox ? url_for(theme.asset[theme.lightbox]) : '')},
-    lightboxOptions: !{safeJSON(theme.lightbox_options || {})},
+    lightbox: !{safeJSON(theme.media.lightbox.use || 'null')},
+    lightboxSrc: !{safeJSON(theme.media.lightbox.use ? url_for(theme.asset[theme.media.lightbox.use]) : '')},
+    lightboxOptions: !{safeJSON(theme.media.lightbox.options || {})},
     infinitegrid: {
       js: !{safeJSON(url_for(theme.asset.egjs_infinitegrid))},
       buttonText: !{safeJSON(_p('load_more'))}
     },
-    isPhotoFigcaption: !{Boolean(theme.photofigcaption)},
-    islazyloadPlugin: !{Boolean(theme.lazyload.enable && !theme.lazyload.native)},
-    isAnchor: !{Boolean(theme.anchor.auto_update)},
+    isPhotoFigcaption: !{Boolean(theme.media.figcaption)},
+    isAnchor: !{Boolean(theme.post.anchor.auto_update)},
     percent: {
       toc: !{Boolean(theme.toc.scroll_percent)},
-      rightside: !{Boolean(theme.rightside_scroll_percent)}
+      rightside: !{Boolean(theme.rightside.scroll_percent)}
     }
   }

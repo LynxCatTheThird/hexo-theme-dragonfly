@@ -132,7 +132,7 @@ const orderPostTags = (post, hexo) => {
   return ordered
 }
 
-const shouldHideAiTags = themeConfig => Boolean(themeConfig?.ai_notice?.enable && themeConfig?.ai_notice?.hide_tags)
+const shouldHideAiTags = themeConfig => Boolean(themeConfig?.notice?.ai?.enable && themeConfig?.notice?.ai?.hide_tags)
 
 const filterVisibleTags = (tags, themeConfig) => {
   if (!tags) return []

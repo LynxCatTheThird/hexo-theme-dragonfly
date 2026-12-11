@@ -11,21 +11,21 @@ if use
     if (provider === 'Waline') {
       providerConfig = {
         type: 'waline',
-        serverURL: theme.waline.serverURL ? theme.waline.serverURL.replace(/\/$/, '') : ''
+        serverURL: theme.comments.waline.serverURL ? theme.comments.waline.serverURL.replace(/\/$/, '') : ''
       }
     } else if (provider === 'Twikoo') {
       providerConfig = {
         type: 'twikoo',
-        envId: theme.twikoo.envId || '',
-        region: theme.twikoo.region || '',
+        envId: theme.comments.twikoo.envId || '',
+        region: theme.comments.twikoo.region || '',
         scriptSrc: url_for(theme.asset.twikoo)
       }
     } else if (provider === 'Artalk') {
-      const opt = theme.artalk.option
+      const opt = theme.comments.artalk.option
       providerConfig = {
         type: 'artalk',
-        server: theme.artalk.server ? theme.artalk.server.replace(/\/$/, '') : '',
-        site: theme.artalk.site || '',
+        server: theme.comments.artalk.server ? theme.comments.artalk.server.replace(/\/$/, '') : '',
+        site: theme.comments.artalk.site || '',
         avatarCdn: (opt && opt.gravatar && opt.gravatar.mirror) || '',
         avatarDefault: (opt && opt.gravatar && (opt.gravatar.params || opt.gravatar.default)) || ''
       }
@@ -38,8 +38,7 @@ if use
         limit: newestCommentsLimit,
         storage,
         avatar: Boolean(avatar),
-        lazyloadPlugin: Boolean(theme.lazyload.enable && !theme.lazyload.native),
-        lazyloadNative: Boolean(theme.lazyload.enable && theme.lazyload.native),
+        lazyload: Boolean(theme.media.lazyload.enable),
         labels: {
           image: _p('aside.card_newest_comments.image'),
           code: _p('aside.card_newest_comments.code'),

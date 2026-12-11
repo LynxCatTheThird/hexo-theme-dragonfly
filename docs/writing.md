@@ -27,7 +27,7 @@ comments: true
 | `ai`                       | AI 参与等级（`A0`–`A4`、对象 `{ level, note, producer }` 或 `false`）；未填时兼容回退 `A0`–`A4` 标签 |
 | `cover`                    | 文章列表封面，也可作为文章顶部图片的回退值                        |
 | `top_img`                  | 当前页顶部图片；`false` 关闭顶部封面                          |
-| `description`              | 摘要来源之一，是否使用由 `index_post_content.method` 决定     |
+| `description`              | 摘要来源之一，是否使用由 `home.excerpt.method` 决定           |
 | `math`                     | `katex`、`mathjax` 或 `false`，覆盖默认公式引擎               |
 | `toc`                      | 当前文章或独立页面的目录开关                                  |
 | `toc_number`、`toc_expand` | 覆盖目录编号与默认展开行为                                    |
@@ -37,7 +37,6 @@ comments: true
 | `noticeOutdate`            | `false` 关闭当前文章的时效过期提示                            |
 | `indexing`                 | `false` 将当前文章或页面排除出内置搜索索引                    |
 | `series`                   | 当前文章所属系列名称，用于系列标签与侧栏卡片                  |
-| `abcjs`                    | 在 `abcjs.enable: true`、`per_page: false` 时为当前页启用乐谱 |
 
 目录根据正文标题生成。归档、标签和分类详情页的侧栏由主题 `aside.display` 控制。
 
@@ -55,11 +54,11 @@ $$
 
 化学公式如 `$\ce{H2O}$` 需要所选引擎的 `mhchem: true`。宏写在对应引擎的参数中，例如 KaTeX 的 `math.katex.options.macros`、MathJax 的 `math.mathjax.tex.macros`。代码块和行内代码中的公式保持字面量。
 
-## 图表与乐谱
+## 图表
 
 ### ECharts
 
-开启 `echarts.enable` 后，使用语言标记为 `echarts` 的 JSON 围栏：
+开启 `charts.echarts.enable` 后，使用语言标记为 `echarts` 的 JSON 围栏：
 
 ````markdown
 ```echarts
@@ -71,11 +70,11 @@ $$
 ```
 ````
 
-内容必须是 JSON 对象。全局 `echarts.option` 与单图配置按顶层键合并；例如单图的 `series` 会替换同名默认值。解析失败会保留原代码块并输出构建警告。高度来自 `echarts.height`，渲染器由 `echarts.init_options.renderer` 选择。
+内容必须是 JSON 对象。全局 `charts.echarts.option` 与单图配置按顶层键合并；例如单图的 `series` 会替换同名默认值。解析失败会保留原代码块并输出构建警告。高度来自 `charts.echarts.height`，渲染器由 `charts.echarts.init_options.renderer` 选择。
 
 ### Mermaid
 
-开启 `mermaid.enable` 后，可直接使用标签：
+开启 `charts.mermaid.enable` 后，可直接使用标签：
 
 ```markdown
 {% mermaid %}
@@ -84,11 +83,11 @@ A[开始] --> B[完成]
 {% endmermaid %}
 ```
 
-`mermaid.code_write` 适配渲染后形如 `pre > code.mermaid` 的代码块。当前内置渲染器配合默认高亮时，普通围栏会成为代码展示，使用上述标签即可生成图表。单图参数可写在标签首个参数中，例如 `{% mermaid {"theme":"forest"} %}`；使用紧凑 JSON，避免空格拆分参数。
+`charts.mermaid.code_write` 适配渲染后形如 `pre > code.mermaid` 的代码块。当前内置渲染器配合默认高亮时，普通围栏会成为代码展示，使用上述标签即可生成图表。单图参数可写在标签首个参数中，例如 `{% mermaid {"theme":"forest"} %}`；使用紧凑 JSON，避免空格拆分参数。
 
 ### Chart.js
 
-开启 `chartjs.enable`，将配置放在 `chart` 标记之间：
+开启 `charts.chartjs.enable`，将配置放在 `chart` 标记之间：
 
 ```markdown
 {% chartjs 90,,example-chart %}
@@ -108,23 +107,6 @@ A[开始] --> B[完成]
 ```
 
 三个参数依次为宽度百分比、并排布局标记和图表 ID。第二项留空或写 `false` 使用上下布局，填写 `true` 使用并排布局。ID 在同一页中保持唯一，`desc` 部分可省略。
-
-### ABC 乐谱
-
-开启 `abcjs.enable`，并设置 `per_page: true` 或当前文章 `abcjs: true`：
-
-```markdown
-{% score %}
-X:1
-T:示例旋律
-M:4/4
-L:1/4
-K:C
-C D E F | G A B c |
-{% endscore %}
-```
-
-需要渲染参数时，在乐谱前放置 JSON 对象，再以独立一行 `------` 分隔。主题会将 `responsive` 设置为 `resize`。
 
 ## 常用标签
 

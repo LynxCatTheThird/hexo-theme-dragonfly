@@ -5,8 +5,8 @@ case math_engine(page)
     if theme.math.mathjax.render === 'client'
       include ./mathjax.pug
 
-if theme.mermaid.enable
+if theme.charts.mermaid.enable
   include ./mermaid.pug
 
-if theme.chartjs.enable
+if theme.charts.chartjs.enable
   include ./chartjs.pug

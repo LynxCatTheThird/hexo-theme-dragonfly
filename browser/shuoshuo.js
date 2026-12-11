@@ -62,15 +62,8 @@ import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
     if (!lazyConfig.enable || lazyConfig.field !== 'site' || html.indexOf('<img') === -1) return html
     const doc = new DOMParser().parseFromString(html, 'text/html')
     doc.querySelectorAll('img').forEach(img => {
-      if (lazyConfig.native) {
-        img.setAttribute('loading', 'lazy')
-      } else {
-        const src = img.getAttribute('src')
-        if (!src) return
-        img.setAttribute('data-lazy-src', src)
-        if (lazyConfig.placeholder) img.setAttribute('src', lazyConfig.placeholder)
-        else img.removeAttribute('src')
-      }
+      if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy')
+      if (!img.hasAttribute('decoding')) img.setAttribute('decoding', 'async')
     })
     return doc.body.innerHTML
   }
@@ -174,7 +167,6 @@ import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
       }).join('')
 
       article.innerHTML = content
-      window.lazyLoadInstance?.update()
       document.dispatchEvent(new Event('shuoshuo:rendered'))
     }
 
@@ -266,7 +258,18 @@ import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
       try {
         let originData = []
         if (config.shuoshuoUrl) {
-          article.innerHTML = '<div class="shuoshuo-loading"><i class="fa-solid fa-circle-notch fa-spin"></i></div>'
+          article.innerHTML = `<div class="shuoshuo-loading" aria-busy="true">${Array.from({ length: 3 }, () => `
+            <div class="shuoshuo-skeleton-card" aria-hidden="true">
+              <div class="shuoshuo-skeleton-header">
+                <span class="df-skeleton shuoshuo-skeleton-avatar"></span>
+                <div class="shuoshuo-skeleton-meta">
+                  <span class="df-skeleton df-skeleton-line" style="width:96px"></span>
+                  <span class="df-skeleton df-skeleton-line" style="width:140px;height:10px"></span>
+                </div>
+              </div>
+              <span class="df-skeleton df-skeleton-line" style="width:92%"></span>
+              <span class="df-skeleton df-skeleton-line" style="width:68%"></span>
+            </div>`).join('')}</div>`
           const response = await fetch(config.shuoshuoUrl, { signal: pageSignal })
           if (!response.ok) throw new Error(`HTTP ${response.status}`)
           originData = await response.json()

@@ -10,18 +10,18 @@
 - var htmlLang = Array.isArray(config.language) ? (config.language.find(item => item != null && String(item).trim()) || 'en') : config.language
 
 doctype html
-html(lang=htmlLang data-theme=theme.display_mode class=htmlClassHideAside)
+html(lang=htmlLang data-theme=theme.darkmode.default class=htmlClassHideAside)
   head
     include ./head.pug
   body
     !=partial('includes/loading/index', {}, {cache: true})
 
-    if theme.background
-      if !Array.isArray(theme.background)
-        #web_bg.bg-animation(style=getBgPath(theme.background))
+    if theme.appearance.background
+      if !Array.isArray(theme.appearance.background)
+        #web_bg.bg-animation(style=getBgPath(theme.appearance.background))
       else
         #web_bg.bg-animation
-        - const bgStyleArr = theme.background.map(getBgPath)
+        - const bgStyleArr = theme.appearance.background.map(getBgPath)
         script.
           (() => {
             const arr = !{JSON.stringify(bgStyleArr)}
@@ -58,7 +58,7 @@ html(lang=htmlLang data-theme=theme.display_mode class=htmlClassHideAside)
           if theme.aside.enable && page.aside !== false
             include widget/index.pug
 
-      - const footerBg = theme.footer_img
+      - const footerBg = theme.footer.bg
       - const footer_bg = footerBg ? footerBg === true ? bg_img : getBgPath(footerBg) : ''
       footer#footer(style=footer_bg)
         !=partial('includes/footer', {}, {cache: true})

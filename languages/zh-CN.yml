@@ -66,9 +66,13 @@ search:
   title: 搜索
   load_data: 数据加载中
   input_placeholder: 搜索文章
-  algolia_search:
-    hits_empty: "未找到符合您查询的内容：${query}"
-    hits_stats: "找到 ${hits} 条结果，耗时 ${time} 毫秒"
+  clear_input: 清空输入
+  recent_searches: 最近搜索
+  clear_history: 清空
+  filter_all: 全部
+  shortcut_navigate: 切换
+  shortcut_select: 打开
+  shortcut_close: 关闭
   hits_empty: "未找到符合您查询的内容：${query}"
   hits_stats: "共找到 ${hits} 篇文章"
 

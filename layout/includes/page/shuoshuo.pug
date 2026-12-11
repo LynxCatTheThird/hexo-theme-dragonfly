@@ -15,15 +15,13 @@
       script#shuoshuo-data(type='application/json')!= safeJSON(localDate)
 
     -
-      const { enable, native, placeholder, field } = theme.lazyload
+      const { enable, field } = theme.media.lazyload
       const shuoshuoConfig = {
         limit: page.limit || {},
         timezone: config.timezone || '',
         lazyload: {
           enable: Boolean(enable),
-          native: Boolean(native),
-          field: field || '',
-          placeholder: placeholder ? url_for(placeholder) : ''
+          field: field || ''
         },
         avatar: theme.avatar.img ? url_for(theme.avatar.img) : '',
         author: config.author || '',

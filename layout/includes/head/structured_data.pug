@@ -1,7 +1,7 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 - let jsonLdScript
-if theme.structured_data && theme.structured_data.enable
+if theme.seo && theme.seo.structured_data && theme.seo.structured_data.enable
   if page.layout === 'post'
     -
       // 文章结构化数据说明：https://developers.google.com/search/docs/appearance/structured-data/article
@@ -13,7 +13,7 @@ if theme.structured_data && theme.structured_data.enable
       const datePublished = page.date.toISOString()
       const dateModified = (page.updated || page.date).toISOString()
       const author = page.copyright_author || config.author
-      const authorHrefVal = page.copyright_author_href || theme.post_copyright.author_href || config.url
+      const authorHrefVal = page.copyright_author_href || (theme.post && theme.post.copyright && theme.post.copyright.author_href) || config.url
       const authorHref = full_url_for(authorHrefVal)
 
       const jsonLd = {
@@ -47,7 +47,7 @@ if theme.structured_data && theme.structured_data.enable
         try {
           domain = config.url ? new URL(config.url).hostname : ''
         } catch {}
-        const rawAlternate = theme.structured_data.alternate_name
+        const rawAlternate = theme.seo.structured_data.alternate_name
         const alternateNames = Array.isArray(rawAlternate)
           ? [...rawAlternate]
           : (typeof rawAlternate === 'string' && rawAlternate.trim() ? [rawAlternate.trim()] : [])

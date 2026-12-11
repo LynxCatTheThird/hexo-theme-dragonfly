@@ -36,23 +36,44 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 ## 常用功能
 
 - 布局：响应式页面、侧栏、文章目录、阅读模式与深色模式。
-- 内容：代码工具栏、标签插件、KaTeX 与 MathJax 预渲染、ECharts、Chart.js、Mermaid 和 ABCJS。
-- 交互：Swup 导航、内置 MiniSearch / Pagefind 双搜索引擎、Algolia、DocSearch、原生图片懒加载与图片灯箱。
+- 内容：代码工具栏、标签插件、KaTeX 与 MathJax 预渲染、ECharts、Chart.js 和 Mermaid。
+- 交互：Swup 导航、内置 MiniSearch / Fuse.js / Pagefind 三套本地搜索引擎、原生图片懒加载与图片灯箱。
 - 站点：Artalk、Twikoo、Waline 评论，访问统计、结构化数据与 CDN 配置。
 
 具体开关、默认值和第三方服务参数以 [\_config.yml](_config.yml) 为准。更新前保存站点配置，更新后按[迁移说明](docs/migration.md)核对公开接口。
 
-## 贡献与来源
+## 贡献
 
-欢迎通过 [Issue](https://github.com/LynxCatTheThird/hexo-theme-dragonfly/issues) 或 Pull Request 提交问题、改进和测试结果。
+欢迎通过 [Issue](https://github.com/LynxCatTheThird/hexo-theme-dragonfly/issues) 或 Pull Request 提交问题、改进和测试结果。Dragonfly 独立维护，问题反馈请使用本仓库的入口。
 
-Dragonfly 基于 Jerry（CrazyWong）及贡献者维护的 [Butterfly](https://github.com/jerryc127/hexo-theme-butterfly)，其历史基础是 Molunerfinn 的 [Melody](https://github.com/Molunerfinn/hexo-theme-melody)。感谢原作者与各项目贡献者提供的基础。Dragonfly 独立维护，问题反馈请使用本仓库的入口。
+## 鸣谢
 
-感谢 EvanNotFound 和 [Redefine](https://github.com/EvanNotFound/hexo-theme-redefine) 的贡献者。Dragonfly 在设计 CDN 配置时参考了 Redefine 的做法。
+### 上游与主题基础
+
+- **[Butterfly](https://github.com/jerryc127/hexo-theme-butterfly)**（Jerry / CrazyWong 及贡献者）：Dragonfly 的直接上游基础。
+- **[Melody](https://github.com/Molunerfinn/hexo-theme-melody)**（Molunerfinn 及贡献者）：Butterfly 的历史基础。
+- **[NexT](https://github.com/iissnan/hexo-theme-next)**（iissnan 及贡献者）：上游保留的 `note` 与 `tabs` 标签插件历史来源。
+
+### 设计与实现参考
+
+- **[Redefine](https://github.com/EvanNotFound/hexo-theme-redefine)**（EvanNotFound 及贡献者）：参考了其 CDN 配置体系、Swup 无刷新导航接入以及主题架构设计。
+- **[@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)**：内置 MiniSearch 引擎的客户端中文词典回溯切分与多级模糊召回级联借鉴了其实现思路。
+- **[VitePress](https://github.com/vuejs/vitepress)** 与 **[Pagefind](https://github.com/Pagefind/pagefind)**：命令面板式搜索弹层布局、分类/标签快筛与小节 `#` 标题锚点子结果交互参考了二者的实践。
+- **[Emil Kowalski](https://emilkowal.ski/)**、**[Josh W. Comeau](https://www.joshwcomeau.com/)** 与 **[CSS-Tricks](https://css-tricks.com/)**：正文多行链接（`article_style.link`）的双层底线阻尼划过、`@media (hover: hover)` 触屏防粘滞隔离、外链图标悬停微动以及暗色低眩光配色（参照 GitHub Dark 柔和亮蓝原则）参考了其前端交互与排版实践。
+- **[NProgress](https://github.com/rstacruz/nprogress)**：零外部依赖内置顶部细进度条（`appearance.preloader`）的防闪烁延迟与渐进推进体验参考了这一交互范式。
+- **[Apache Software Foundation](https://www.apache.org/foundation/license-faq.html#LicenseHeader)** 与 **[LLVM Project](https://github.com/llvm/llvm-project)**：源码 SPDX 版权短头与第三方许可归档组织方式参考了其通行规范。
+
+### 核心内置引擎与视觉资源
+
+- **[MiniSearch](https://github.com/lucaong/minisearch)**（Luca Ongaro）、**[Fuse.js](https://github.com/krisk/Fuse)**（Kiro Risk）与 **[Pagefind](https://github.com/Pagefind/pagefind)**：驱动内置的三套本地搜索引擎。
+- **[Swup](https://github.com/swup/swup)**：提供无刷新页面导航与插件生命周期机制。
+- **[markdown-it](https://github.com/markdown-it/markdown-it)** 与 **[mdit-plugins](https://github.com/mdit-plugins/mdit-plugins)**（`@mdit/plugin-*`）：驱动内置 Markdown 渲染与扩展语法。
+- **[normalize.css](https://github.com/necolas/normalize.css)**、**[Prism](https://github.com/PrismJS/prism)** 与 **[Prism Themes](https://github.com/PrismJS/prism-themes)**：提供基础样式重置与代码差异高亮适配。
+- **[Lorc — Dragonfly](https://game-icons.net/1x1/lorc/dragonfly.html)**（Game-icons.net）：项目蜻蜓标志与站点图标原图，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用，调整了配色和显示尺寸。
+
+## 许可证
 
 主题采用 [Apache License 2.0](LICENSE)，原始来源、保留署名和第三方许可见 [NOTICE](NOTICE) 与 [LICENSES](LICENSES)。站点文章的版权设置独立于主题代码许可。
-
-蜻蜓标志采用 Lorc 的 [Dragonfly](https://game-icons.net/1x1/lorc/dragonfly.html)，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用，调整了配色和显示尺寸。
 
 ## 星标历史
 

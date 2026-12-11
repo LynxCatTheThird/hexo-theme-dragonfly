@@ -9,7 +9,7 @@
 | `scripts/events/markdown.js`                            | 在插件注册完成后选择 Markdown 渲染器 |
 | `scripts/common/math.js`、`scripts/filters/math.js`     | 选择文章公式引擎，完成构建时渲染     |
 | `scripts/common/assets.js`、`scripts/events/cdn.js`     | 解析资源地址，将构建清单接入主题     |
-| `scripts/common/search-content.js`、`scripts/generators/search.js` | 清洗正文噪音并生成 MiniSearch / Pagefind 索引 |
+| `scripts/common/search-content.js`、`scripts/generators/search.js` | 清洗正文噪音、提取小节锚点并生成 MiniSearch / Fuse / Pagefind 索引 |
 | `layout/`、`source/css/`                                | Pug 页面结构与 Stylus 样式           |
 | `browser/main.js`、`browser/modules/`、`browser/search/` | 页面挂载、按需文章/媒体/图库模块与客户端搜索运行时 |
 | `browser/navigation.js`、`browser/page-scripts.js`      | Swup 导航、页面清理与显式脚本执行    |
@@ -32,7 +32,7 @@ npm run test:integration
 | 命令                                      | 验证范围                                 |
 | ----------------------------------------- | ---------------------------------------- |
 | `npm test`                                | 配置、渲染、生命周期、构建清单和归档内容 |
-| `npm run test:integration`                | 独立站点的十一组配置与浏览器交互         |
+| `npm run test:integration`                | 独立站点的十组配置与浏览器交互           |
 | `npm run test:package`                    | 打包后安装生产依赖，验证实际消费端构建   |
 | `npm run test:site -- /path/to/site`      | 在现有博客中添加临时组件文章，验证后清理 |
 | `npm run test:browser -- /path/to/public` | 检查已生成的完整回归夹具站点             |
@@ -40,7 +40,7 @@ npm run test:integration
 
 最后一个命令需要测试夹具中的固定页面，普通博客使用 `test:site`。`test:site` 会运行现有博客的构建插件；使用已有备份或测试副本更便于保留构建状态。
 
-十一组配置为 `default`、`components`、`subpath`、`navigation-off`、`cdn-modules`、`development`、`algolia`、`pagefind`、`legacy-images`、`npmmirror`、`zstatic`。测试默认将第三方 URL 映射到本地安装的实际发行文件。
+十组配置为 `default`、`components`、`subpath`、`navigation-off`、`cdn-modules`、`development`、`fuse`、`pagefind`、`npmmirror`、`zstatic`。测试默认将第三方 URL 映射到本地安装的实际发行文件。
 
 ```sh
 # 单独检查子路径部署，并保留生成目录。
@@ -143,7 +143,7 @@ async function updateWidget(element, url) {
 
 ## 构建与缓存
 
-`npm run build` 生成生产 ESM，`npm run build:dev` 生成便于调试的版本；Hexo 生成时也会按 `CDN.development` 自动构建。直接修改 `browser/`，构建目录 `dist/` 由工具维护。
+`npm run build` 生成生产 ESM，`npm run build:dev` 生成便于调试的版本；Hexo 生成时也会按 `cdn.development` 自动构建。直接修改 `browser/`，构建目录 `dist/` 由工具维护。
 
 构建清单记录入口、完整 import 图、文件大小和 SHA-256。缓存命中同时要求输入摘要一致、输出文件存在且校验和匹配。输入包含浏览器源码、构建脚本、包元数据和许可文件，因此仅更新署名也会刷新构建清单。
 

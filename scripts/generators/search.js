@@ -32,10 +32,10 @@ const PAGEFIND_EXCLUDE_SELECTORS = [
   '.chartjs-container',
   '.chartjs-src',
   '.gallery-items',
-  '.abc-music-sheet',
   '.header-anchor',
   '.headerlink',
-  '.hide-button'
+  '.hide-button',
+  '.post-notice'
 ]
 
 const buildPagefindHtml = (doc, lang) => {
@@ -44,18 +44,21 @@ const buildPagefindHtml = (doc, lang) => {
     ...doc.tags.map(tag => `<meta data-pagefind-filter="tag[content]" content="${escapeHTML(tag)}">`),
     ...doc.categories.map(cat => `<meta data-pagefind-filter="category[content]" content="${escapeHTML(cat)}">`)
   ].join('')
+  const taxonomyText = [...doc.categories, ...doc.tags].filter(Boolean).join(' ')
+  const taxonomyNode = taxonomyText
+    ? `<span data-pagefind-weight="5" data-pagefind-index-attrs="data-taxonomy" data-taxonomy="${escapeHTML(taxonomyText)}"></span>`
+    : ''
   const body = doc.encrypted
-    ? '<span data-pagefind-meta="encrypted:true"></span>'
-    : doc.html
+    ? `<span data-pagefind-meta="encrypted:true"></span>${taxonomyNode}`
+    : `${doc.html}${taxonomyNode}`
   return `<!DOCTYPE html><html lang="${escapeHTML(lang)}"><head><meta charset="utf-8"><title>${safeTitle}</title>${metaFilters}</head><body><main data-pagefind-body><h1 data-pagefind-meta="title">${safeTitle}</h1>${body}</main></body></html>`
 }
 
-const generateMinisearch = (locals, hexo) => {
-  const cfg = hexo.theme?.config?.search?.minisearch || {}
+const generateJsonSearch = (locals, hexo, cfg = {}) => {
   const outPath = String(cfg.path || 'search.json').replace(/^\/+/, '') || 'search.json'
   const docs = collectSearchDocs(locals, cfg.field, hexo)
   const records = docs.map(doc => {
-    const { content, headings } = doc.encrypted ? { content: '', headings: '' } : extractCleanText(doc.html)
+    const { content, headings, sections } = doc.encrypted ? { content: '', headings: '', sections: [] } : extractCleanText(doc.html)
     const record = {
       title: doc.title,
       url: doc.url,
@@ -64,6 +67,7 @@ const generateMinisearch = (locals, hexo) => {
       tags: doc.tags,
       categories: doc.categories
     }
+    if (sections.length) record.sections = sections
     if (doc.encrypted) record.encrypted = true
     return record
   })
@@ -72,6 +76,10 @@ const generateMinisearch = (locals, hexo) => {
     data: JSON.stringify(records)
   }]
 }
+
+const generateMinisearch = (locals, hexo) => generateJsonSearch(locals, hexo, hexo.theme?.config?.search?.minisearch || {})
+
+const generateFuse = (locals, hexo) => generateJsonSearch(locals, hexo, hexo.theme?.config?.search?.fuse || {})
 
 const generatePagefind = async (locals, hexo) => {
   const cfg = hexo.theme?.config?.search?.pagefind || {}
@@ -123,6 +131,11 @@ if (typeof hexo !== 'undefined') {
     return generateMinisearch(locals, this)
   })
 
+  hexo.extend.generator.register('dragonfly_search_fuse', function (locals) {
+    if (this.theme?.config?.search?.use !== 'fuse') return []
+    return generateFuse(locals, this)
+  })
+
   hexo.extend.generator.register('dragonfly_search_pagefind', async function (locals) {
     if (this.theme?.config?.search?.use !== 'pagefind') return []
     return generatePagefind(locals, this)
@@ -132,6 +145,8 @@ if (typeof hexo !== 'undefined') {
 module.exports = {
   PAGEFIND_EXCLUDE_SELECTORS,
   buildPagefindHtml,
+  generateJsonSearch,
   generateMinisearch,
+  generateFuse,
   generatePagefind
 }

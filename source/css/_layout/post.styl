@@ -75,7 +75,7 @@ beautify()
   word-wrap: break-word
   overflow-wrap: break-word
 
-  if hexo-config('text_align_justify')
+  if hexo-config('appearance.text_align_justify')
     text-align: justify
 
   a
@@ -111,7 +111,7 @@ beautify()
     line-height: 1em
     addBorderRadius(3)
 
-  if hexo-config('anchor.click_to_scroll')
+  if hexo-config('post.anchor.click_to_scroll')
     h1,
     h2,
     h3,
@@ -152,10 +152,10 @@ beautify()
   hr
     margin: 20px 0
 
-  if hexo-config('beautify.enable')
-    if hexo-config('beautify.field') == 'site'
+  if hexo-config('article_style.beautify.enable')
+    if hexo-config('article_style.beautify.field') == 'site'
       beautify()
-    else if hexo-config('beautify.field') == 'post'
+    else if hexo-config('article_style.beautify.field') == 'post'
       &.post-content
         beautify()
 
@@ -309,27 +309,109 @@ beautify()
         text-decoration: underline
 
 #article-container span.spoiler
-  padding: 1px 4px
-  border-radius: 3px
-  background-color: #252525
+  padding: 0 2px
+  background-color: transparent
   color: transparent
-  text-shadow: none
-  transition: background-color .2s ease, color .2s ease
+  text-shadow: 0 0 9px var(--spoiler-mist)
+  filter: blur(3.5px)
+  cursor: pointer
+  user-select: none
+  transition: filter .32s cubic-bezier(.16, 1, .3, 1), color .26s ease, text-shadow .26s ease
 
   a,
   code
     background-color: transparent
     color: transparent
-    transition: color .2s ease
+    text-shadow: 0 0 9px var(--spoiler-mist)
+    transition: color .26s ease, background-color .26s ease, text-shadow .26s ease
+
+  a
+    pointer-events: none
 
   &:hover,
-  &:focus,
-  &:focus-within
-    background-color: rgba(128, 128, 128, .2)
+  &:focus-visible,
+  &:has(:focus-visible),
+  &.revealed
+    filter: blur(0)
+    user-select: text
     color: var(--font-color)
+    text-shadow: none
 
     a
-      color: $a-link-color
+      color: var(--article-link-color)
+      text-shadow: none
+      text-decoration: underline
+      text-underline-offset: 3px
 
     code
+      background-color: $code-background
       color: $code-foreground
+      text-shadow: none
+
+  &.revealed a,
+  &:has(:focus-visible) a
+    pointer-events: auto
+
+  @media (hover: hover) and (pointer: fine)
+    &:hover a
+      pointer-events: auto
+
+if hexo-config('article_style.link.enable')
+  #article-container a:not(:has(img)):not([data-fancybox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)
+    color: var(--article-link-color)
+
+  #article-container a:not(:has(img)):not([data-fancybox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a),
+  #post .post-copyright .post-copyright-info a
+    padding: 1px 3px 3px
+    margin: 0 1px
+    border-radius: 4px
+    text-decoration: none
+    background-image: linear-gradient(currentColor, currentColor), unquote('linear-gradient(color-mix(in srgb, currentColor 32%, transparent), color-mix(in srgb, currentColor 32%, transparent))')
+    background-size: 0% 2px, 100% 1.5px
+    background-position: 0 100%, 0 100%
+    background-repeat: no-repeat
+    box-decoration-break: clone
+    -webkit-box-decoration-break: clone
+    transition: background-size .34s cubic-bezier(.16, 1, .3, 1), background-color .2s ease, color .2s ease
+
+    &:hover
+      text-decoration: none
+
+    &:focus-visible
+      color: var(--article-link-hover-color)
+      background-size: 100% 2px, 100% 1.5px
+      background-color: var(--article-link-hover-bg)
+      text-decoration: none
+
+    @media (hover: hover)
+      &:hover
+        color: var(--article-link-hover-color)
+        background-size: 100% 2px, 100% 1.5px
+        background-color: var(--article-link-hover-bg)
+        text-decoration: none
+
+    if hexo-config('article_style.link.external_icon')
+      &[href^="http://"]::before,
+      &[href^="https://"]::before
+        content: ''
+        display: inline-block
+        width: .84em
+        height: .84em
+        margin-right: 3px
+        vertical-align: -.1em
+        background-color: currentColor
+        opacity: .82
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5 7 9'/%3E%3C/svg%3E") no-repeat center / contain
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5 7 9'/%3E%3C/svg%3E") no-repeat center / contain
+        transition: transform .22s cubic-bezier(.16, 1, .3, 1), opacity .2s ease
+
+      &[href^="http://"]:focus-visible::before,
+      &[href^="https://"]:focus-visible::before
+        opacity: 1
+        transform: translate(1.5px, -1.5px)
+
+      @media (hover: hover)
+        &[href^="http://"]:hover::before,
+        &[href^="https://"]:hover::before
+          opacity: 1
+          transform: translate(1.5px, -1.5px)

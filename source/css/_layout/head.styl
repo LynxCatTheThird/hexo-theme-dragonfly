@@ -9,7 +9,7 @@
   background-repeat: no-repeat
   transition: all .5s
 
-  if hexo-config('mask.header')
+  if hexo-config('appearance.mask.header')
     &:not(.not-top-img):before
       position: absolute
       width: 100%
@@ -51,6 +51,14 @@
 
     +minWidth768()
       font-size: 1.72em
+
+    .typed-cursor
+      margin-left: 2px
+      opacity: 1
+      animation: typed-cursor-blink .75s infinite
+
+      @media (prefers-reduced-motion: reduce)
+        display: none
 
   #site_social_icons
     display: none
@@ -385,7 +393,7 @@
           &:hover
             background: var(--text-bg-hover)
 
-          if hexo-config('rounded_corners_ui')
+          if hexo-config('appearance.rounded_corners')
             &:first-child
               border-top-left-radius: 5px
               border-top-right-radius: 5px
@@ -474,3 +482,9 @@
       & > :first-child
         opacity: 0
         transform: translateY(10px)
+
+@keyframes typed-cursor-blink
+  0%, 100%
+    opacity: 1
+  50%
+    opacity: 0

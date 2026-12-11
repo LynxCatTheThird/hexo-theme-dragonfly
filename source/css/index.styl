@@ -16,20 +16,20 @@
 @import '_layout/third-party'
 if hexo-config('comments.use')
   @import '_layout/comments'
-if hexo-config('echarts.enable')
+if hexo-config('charts.echarts.enable')
   @import '_layout/echarts'
-if hexo-config('preloader.enable')
+if hexo-config('appearance.preloader')
   @import '_layout/loading'
-if hexo-config('related_post.enable')
+if hexo-config('post.related.enable')
   @import '_layout/relatedposts'
-if hexo-config('reward.enable')
+if hexo-config('post.reward.enable')
   @import '_layout/reward'
 
 @import '_tags/*'
 
-if hexo-config('darkmode.enable') || hexo-config('display_mode') == 'dark'
+if hexo-config('darkmode.enable') || hexo-config('darkmode.default') == 'dark'
   @import '_mode/darkmode'
-if hexo-config('readmode')
+if hexo-config('post.readmode')
   @import '_mode/readmode'
 
 // 搜索。

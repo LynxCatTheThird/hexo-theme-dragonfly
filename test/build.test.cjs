@@ -23,6 +23,7 @@ test('production and development builds include every module dependency and sour
     }
     assert.ok(files.has('entries') || manifest.entries.minisearch)
     assert.ok(files.has(manifest.entries.minisearch), 'minisearch entry')
+    assert.ok(files.has(manifest.entries.fuse), 'fuse entry')
     assert.ok(files.has(manifest.entries.pagefind), 'pagefind entry')
     assert.ok([...files].some(file => /chunks\/article-/.test(file)))
     assert.ok([...files].some(file => /chunks\/gallery-/.test(file)))
@@ -46,7 +47,7 @@ test('consumer package contains the complete production graph and no test output
   for (const file of manifest.files) assert.ok(files.has('dist/source/' + file.path), file.path)
   assert.ok(files.has('tools/build.cjs'))
   assert.ok(files.has('browser/main.js'))
-  for (const file of ['LICENSE', 'NOTICE', 'LICENSES/minisearch-MIT.txt', 'LICENSES/pagefind-MIT.txt', 'LICENSES/lorc-CC-BY-3.0.txt', 'source/img/dragonfly.svg.license', 'source/img/favicon.ico.license', 'dist/source/licenses/dragonfly/NOTICE', 'dist/source/licenses/dragonfly/LICENSES/pagefind-MIT.txt']) assert.ok(files.has(file), file)
+  for (const file of ['LICENSE', 'NOTICE', 'LICENSES/minisearch-MIT.txt', 'LICENSES/fuse-Apache-2.0.txt', 'LICENSES/pagefind-MIT.txt', 'LICENSES/lorc-CC-BY-3.0.txt', 'source/img/dragonfly.svg.license', 'source/img/favicon.ico.license', 'dist/source/licenses/dragonfly/NOTICE', 'dist/source/licenses/dragonfly/LICENSES/fuse-Apache-2.0.txt', 'dist/source/licenses/dragonfly/LICENSES/pagefind-MIT.txt']) assert.ok(files.has(file), file)
   const expectedLicenseFiles = new Set(manifest.files.filter(file => file.path.startsWith('licenses/dragonfly/')).map(file => 'dist/source/' + file.path))
   const packedLicenseFiles = [...files].filter(file => file.startsWith('dist/source/licenses/dragonfly/'))
   assert.deepEqual(packedLicenseFiles.sort(), [...expectedLicenseFiles].sort(), 'dist/source/licenses/dragonfly must not keep stale deleted license files')

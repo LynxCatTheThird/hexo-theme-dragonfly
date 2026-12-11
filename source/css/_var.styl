@@ -23,22 +23,23 @@ else
   $default-code-font = ui-monospace, 'SF Mono', SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC', monospace
 $font-family = hexo-config('font.font_family') ? unquote(hexo-config('font.font_family')) : $default-font-family
 $code-font-family = hexo-config('font.code_font_family') ? unquote(hexo-config('font.code_font_family')) : $default-code-font
-$site-name-font = hexo-config('blog_title_font.font_family') && unquote(hexo-config('blog_title_font.font_family'))
+$site-name-font = hexo-config('font.title_family') && unquote(hexo-config('font.title_family'))
 // 分隔线。
-$hrEnable = hexo-config('hr_icon') && hexo-config('hr_icon.enable')
-$hr-icon = $hrEnable && hexo-config('hr_icon.icon') ? hexo-config('hr_icon.icon') : '\f0c4'
-$hr-icon-top = $hrEnable && hexo-config('hr_icon.icon_top') ? convert(hexo-config('hr_icon.icon_top')) : -10px
+$hrEnable = hexo-config('appearance.hr_icon') && hexo-config('appearance.hr_icon.enable')
+$hr-icon = $hrEnable && hexo-config('appearance.hr_icon.icon') ? hexo-config('appearance.hr_icon.icon') : '\f0c4'
+$hr-icon-top = $hrEnable && hexo-config('appearance.hr_icon.icon_top') ? convert(hexo-config('appearance.hr_icon.icon_top')) : -10px
 // 文章美化。
-$beautifyEnable = hexo-config('beautify.enable')
-$title-prefix-icon = $beautifyEnable && hexo-config('beautify.title_prefix_icon') ? hexo-config('beautify.title_prefix_icon') : '\f0c1'
-$title-prefix-icon-color = $beautifyEnable && hexo-config('beautify.title_prefix_icon_color') ? convert(hexo-config('beautify.title_prefix_icon_color')) : $light-red
+$beautifyEnable = hexo-config('article_style.beautify.enable')
+$title-prefix-icon = $beautifyEnable && hexo-config('article_style.beautify.title_prefix_icon') ? hexo-config('article_style.beautify.title_prefix_icon') : '\f0c1'
+$title-prefix-icon-color = $beautifyEnable && hexo-config('article_style.beautify.title_prefix_icon_color') ? convert(hexo-config('article_style.beautify.title_prefix_icon_color')) : $light-red
 // 全局变量。
 $font-size = hexo-config('font.global_font_size') ? convert(hexo-config('font.global_font_size')) : 14px
 $code-font-size = hexo-config('font.code_font_size') ? convert(hexo-config('font.code_font_size')) : var(--global-font-size)
 $font-color = #1F2D3D
 $text-line-height = 2
-$index_top_img_height = hexo-config('index_top_img_height') ? convert(hexo-config('index_top_img_height')) : 100vh
-$index_site_info_top = hexo-config('index_site_info_top') ? convert(hexo-config('index_site_info_top')) : 43%
+$index_top_img_height = hexo-config('home.top_img_height') ? convert(hexo-config('home.top_img_height')) : 100vh
+$index_site_info_top = hexo-config('home.site_info_top') ? convert(hexo-config('home.site_info_top')) : 43%
+$layout-max-width = hexo-config('layout.max_width') ? convert(hexo-config('layout.max_width')) : 1200px
 // 全局配色与 SVG。
 $light-blue = $theme-color
 $dark-black = #000000
@@ -98,13 +99,10 @@ $gallery-color = #fff
 // 隐藏内容标签。
 $tag-hide-bg = $theme-color
 $tag-hide-toggle-bg = #f0f0f0
-// 加载提示。
-$preloader-bg = #37474f
-$preloader-word-color = #fff
 // 右侧工具栏。
-$rightside-bottom = hexo-config('rightside_bottom') ? convert(hexo-config('rightside_bottom')) : 40px
+$rightside-bottom = hexo-config('rightside.bottom') ? convert(hexo-config('rightside.bottom')) : 40px
 // 提示块标签。
-hexo-config('note.light_bg_offset') is a 'unit' ? ($lbg = unit(hexo-config('note.light_bg_offset'), '%')) : ($lbg = 0)
+hexo-config('article_style.note.light_bg_offset') is a 'unit' ? ($lbg = unit(hexo-config('article_style.note.light_bg_offset'), '%')) : ($lbg = 0)
 $note-types = 'default' 'primary' 'info' 'success' 'warning' 'danger'
 // 默认样式。
 $note-default-border = #777

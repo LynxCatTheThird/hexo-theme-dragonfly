@@ -16,7 +16,7 @@ const postDesc = (data, hexo) => {
 
   if (postDesc) return postDesc
 
-  const { length, method } = hexo.theme.config.index_post_content
+  const { length, method } = hexo.theme.config.home.excerpt
 
   if (method === false) return
 

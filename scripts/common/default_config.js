@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-// Dragonfly 默认配置，与 _config.yml 的 10 个分组顺序保持一致。
+// Dragonfly 默认配置，与 _config.yml 的 7 个分组顺序保持一致。
 module.exports = {
-  // 1. 站点标识与导航
+  // 1. 站点与导航
   favicon: '/img/favicon.svg',
   avatar: {
     img: '/img/dragonfly.svg',
@@ -16,13 +16,18 @@ module.exports = {
   },
   menu: null,
   social: null,
+  error_404: {
+    enable: false,
+    subtitle: 'Page Not Found',
+    background: '/img/error-page.png'
+  },
 
-  // 2. 主题配色与视觉基础
-  display_mode: 'light',
+  // 2. 外观与布局
   darkmode: {
+    default: 'light',
     enable: true,
     button: true,
-    autoChangeMode: false,
+    auto_change: false,
     start: null,
     end: null
   },
@@ -44,30 +49,69 @@ module.exports = {
     meta_theme_color_light: '#ffffff',
     meta_theme_color_dark: '#0d0d0d'
   },
-  background: null,
   font: {
     global_font_size: null,
     code_font_size: null,
     font_family: null,
-    code_font_family: null
+    code_font_family: null,
+    title_link: null,
+    title_family: null
   },
-  blog_title_font: {
-    font_link: null,
-    font_family: null
+  appearance: {
+    background: null,
+    rounded_corners: true,
+    text_align_justify: false,
+    enter_transitions: true,
+    preloader: false,
+    mask: {
+      header: true,
+      footer: true
+    },
+    hr_icon: {
+      enable: true,
+      icon: null,
+      icon_top: null
+    }
   },
-  rounded_corners_ui: true,
-  text_align_justify: false,
-  mask: {
-    header: true,
-    footer: true
-  },
-  hr_icon: {
-    enable: true,
-    icon: null,
-    icon_top: null
+  layout: {
+    max_width: null
   },
 
-  // 3. 页面结构：侧栏、页脚与工具栏
+  // 3. 页面框架与封面
+  banner: {
+    enable: true,
+    default: null,
+    index: null,
+    archive: null,
+    tag: null,
+    tag_per: null,
+    category: null,
+    category_per: null
+  },
+  cover: {
+    index_enable: true,
+    aside_enable: true,
+    archives_enable: true,
+    default_cover: null
+  },
+  home: {
+    site_info_top: null,
+    top_img_height: null,
+    layout: 3,
+    excerpt: {
+      method: 3,
+      length: 500
+    },
+    subtitle: {
+      enable: false,
+      effect: true,
+      option: null,
+      source: false,
+      sub: null
+    },
+    category_ui: null,
+    tag_ui: null
+  },
   aside: {
     enable: true,
     hide: false,
@@ -144,6 +188,7 @@ module.exports = {
     }
   },
   footer: {
+    bg: false,
     nav: null,
     owner: {
       enable: true,
@@ -155,70 +200,18 @@ module.exports = {
     },
     custom_text: null
   },
-  rightside_bottom: null,
-  rightside_scroll_percent: false,
-  rightside_item_order: {
-    enable: false,
-    hide: null,
-    show: null
+  rightside: {
+    bottom: null,
+    scroll_percent: false,
+    config_animation: true,
+    item_order: {
+      enable: false,
+      hide: null,
+      show: null
+    }
   },
-  rightside_config_animation: true,
 
-  // 4. 封面、图片与灯箱
-  disable_top_img: false,
-  default_top_img: null,
-  index_img: null,
-  archive_img: null,
-  tag_img: null,
-  tag_per_img: null,
-  category_img: null,
-  category_per_img: null,
-  footer_img: false,
-  cover: {
-    index_enable: true,
-    aside_enable: true,
-    archives_enable: true,
-    default_cover: null
-  },
-  error_img: {
-    flink: '/img/friend_404.gif',
-    post_page: '/img/404.jpg'
-  },
-  error_404: {
-    enable: false,
-    subtitle: 'Page Not Found',
-    background: '/img/error-page.png'
-  },
-  photofigcaption: false,
-  lazyload: {
-    enable: true,
-    native: true,
-    field: 'post',
-    placeholder: null,
-    blur: false
-  },
-  lightbox: null,
-  lightbox_options: {},
-
-  // 5. 首页与列表页
-  index_site_info_top: null,
-  index_top_img_height: null,
-  index_layout: 3,
-  index_post_content: {
-    method: 3,
-    length: 500
-  },
-  subtitle: {
-    enable: false,
-    effect: true,
-    typed_option: null,
-    source: false,
-    sub: null
-  },
-  category_ui: null,
-  tag_ui: null,
-
-  // 6. 文章阅读与元数据
+  // 4. 文章阅读与互动
   post_meta: {
     page: {
       date_type: 'created',
@@ -244,66 +237,76 @@ module.exports = {
     style_simple: false,
     scroll_percent: true
   },
-  readmode: true,
-  anchor: {
-    auto_update: false,
-    click_to_scroll: false
-  },
-  wordcount: {
-    enable: false,
-    post_wordcount: true,
-    min2read: true,
-    total_wordcount: true
-  },
-  copy: {
-    enable: true,
-    copyright: {
+  post: {
+    readmode: true,
+    pagination: 1,
+    anchor: {
+      auto_update: false,
+      click_to_scroll: false
+    },
+    wordcount: {
       enable: false,
-      limit_count: 150
-    }
-  },
-  post_copyright: {
-    enable: true,
-    decode: false,
-    author_href: null,
-    license: 'CC BY-NC-SA 4.0',
-    license_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/'
-  },
-  post_edit: {
-    enable: false,
-    url: null
-  },
-  reward: {
-    enable: false,
-    text: null,
-    QR_code: null
-  },
-  related_post: {
-    enable: true,
-    limit: 6,
-    date_type: 'created'
-  },
-  post_pagination: 1,
-  noticeOutdate: {
-    enable: false,
-    style: 'flat',
-    limit_day: 365,
-    position: 'top'
-  },
-  ai_notice: {
-    enable: false,
-    style: 'flat',
-    policy_url: '/policy/ai/',
-    hide_tags: true,
-    show_levels: ['A0', 'A1', 'A2', 'A3', 'A4'],
-    meta: {
+      post_wordcount: true,
+      min2read: true,
+      total_wordcount: true
+    },
+    copy: {
       enable: true,
-      producer: null,
-      propagator: null
+      copyright: {
+        enable: false,
+        limit_count: 150
+      }
+    },
+    copyright: {
+      enable: true,
+      decode: false,
+      author_href: null,
+      license: 'CC BY-NC-SA 4.0',
+      license_url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/'
+    },
+    edit: {
+      enable: false,
+      url: null
+    },
+    reward: {
+      enable: false,
+      text: null,
+      qr_code: null
+    },
+    related: {
+      enable: true,
+      limit: 6,
+      date_type: 'created'
     }
+  },
+  notice: {
+    outdate: {
+      enable: false,
+      style: 'flat',
+      limit_day: 365,
+      position: 'top'
+    },
+    ai: {
+      enable: false,
+      style: 'flat',
+      policy_url: '/policy/ai/',
+      hide_tags: true,
+      show_levels: ['A0', 'A1', 'A2', 'A3', 'A4'],
+      meta: {
+        enable: true,
+        producer: null,
+        propagator: null
+      }
+    }
+  },
+  series: {
+    enable: false,
+    orderBy: 'title',
+    order: 1,
+    number: true
   },
 
-  // 7. Markdown、公式与图表渲染
+  // 5. 内容渲染、图表与媒体
   markdown: {
     renderer: 'auto',
     html: true,
@@ -378,87 +381,114 @@ module.exports = {
       copy_tex: false
     }
   },
-  beautify: {
-    enable: false,
-    field: 'post',
-    title_prefix_icon: null,
-    title_prefix_icon_color: null
-  },
-  series: {
-    enable: false,
-    orderBy: 'title',
-    order: 1,
-    number: true
-  },
-  note: {
-    style: 'flat',
-    icons: true,
-    border_radius: 3,
-    light_bg_offset: 0
-  },
-  mermaid: {
-    enable: false,
-    code_write: false,
-    theme: {
-      light: 'default',
-      dark: 'dark'
+  article_style: {
+    beautify: {
+      enable: false,
+      field: 'post',
+      title_prefix_icon: null,
+      title_prefix_icon_color: null
     },
-    open_in_new_tab: true,
-    zoom_pan: true,
-    options: {}
-  },
-  echarts: {
-    enable: true,
-    height: 400,
-    init_options: {
-      renderer: 'canvas'
+    link: {
+      enable: false,
+      external_icon: true
     },
-    theme: {
-      light: null,
-      dark: 'dark'
-    },
-    option: {
-      animation: false
+    note: {
+      style: 'flat',
+      icons: true,
+      border_radius: 3,
+      light_bg_offset: 0
     }
   },
-  chartjs: {
-    enable: false,
-    options: {},
-    fontColor: {
-      light: 'rgba(0, 0, 0, 0.8)',
-      dark: 'rgba(255, 255, 255, 0.8)'
+  charts: {
+    mermaid: {
+      enable: false,
+      code_write: false,
+      theme: {
+        light: 'default',
+        dark: 'dark'
+      },
+      open_in_new_tab: true,
+      zoom_pan: true,
+      options: {}
     },
-    borderColor: {
-      light: 'rgba(0, 0, 0, 0.1)',
-      dark: 'rgba(255, 255, 255, 0.2)'
+    echarts: {
+      enable: true,
+      height: 400,
+      init_options: {
+        renderer: 'canvas'
+      },
+      theme: {
+        light: null,
+        dark: 'dark'
+      },
+      option: {
+        animation: false
+      }
     },
-    scale_ticks_backdropColor: {
-      light: 'transparent',
-      dark: 'transparent'
+    chartjs: {
+      enable: false,
+      options: {},
+      fontColor: {
+        light: 'rgba(0, 0, 0, 0.8)',
+        dark: 'rgba(255, 255, 255, 0.8)'
+      },
+      borderColor: {
+        light: 'rgba(0, 0, 0, 0.1)',
+        dark: 'rgba(255, 255, 255, 0.2)'
+      },
+      scale_ticks_backdropColor: {
+        light: 'transparent',
+        dark: 'transparent'
+      }
     }
   },
-  abcjs: {
-    enable: false,
-    per_page: true
+  media: {
+    figcaption: false,
+    lazyload: {
+      enable: true,
+      field: 'post'
+    },
+    lightbox: {
+      use: null,
+      options: {}
+    },
+    error_img: {
+      flink: '/img/friend_404.gif',
+      post_page: '/img/404.jpg'
+    }
   },
 
-  // 8. 搜索、评论与访问统计
+  // 6. 搜索、评论与访问统计
   search: {
     use: null,
     placeholder: null,
-    algolia_search: {
-      hitsPerPage: 6
-    },
     minisearch: {
       path: 'search.json',
       field: 'post',
       preload: false,
       top_n_per_article: 1,
+      sub_results: 3,
+      fuzzy_distance: 1,
       pagination: {
         enable: false,
         hitsPerPage: 8
       },
-      CDN: null
+      cdn: null
+    },
+    fuse: {
+      path: 'search.json',
+      field: 'post',
+      preload: false,
+      top_n_per_article: 1,
+      sub_results: 3,
+      threshold: 0.35,
+      min_match_char_length: 1,
+      use_extended_search: true,
+      pagination: {
+        enable: false,
+        hitsPerPage: 8
+      },
+      cdn: null
     },
     pagefind: {
       bundle_path: 'pagefind',
@@ -469,12 +499,6 @@ module.exports = {
         enable: false,
         hitsPerPage: 8
       }
-    },
-    docsearch: {
-      appId: null,
-      apiKey: null,
-      indices: null,
-      option: null
     }
   },
   comments: {
@@ -482,26 +506,26 @@ module.exports = {
     text: true,
     lazyload: false,
     count: false,
-    card_post_count: false
-  },
-  artalk: {
-    server: null,
-    site: null,
-    visitor: false,
-    vote: false,
-    option: null
-  },
-  twikoo: {
-    envId: null,
-    region: null,
-    visitor: false,
-    option: null
-  },
-  waline: {
-    serverURL: null,
-    bg: null,
-    pageview: false,
-    option: null
+    card_post_count: false,
+    artalk: {
+      server: null,
+      site: null,
+      visitor: false,
+      vote: false,
+      option: null
+    },
+    twikoo: {
+      envId: null,
+      region: null,
+      visitor: false,
+      option: null
+    },
+    waline: {
+      serverURL: null,
+      bg: null,
+      pageview: false,
+      option: null
+    }
   },
   visitor_counter: {
     site_uv: true,
@@ -521,15 +545,22 @@ module.exports = {
     }
   },
 
-  // 9. SEO、PWA 与站长集成
-  site_verification: null,
-  Open_Graph_meta: {
-    enable: true,
-    option: null
-  },
-  structured_data: {
-    enable: false,
-    alternate_name: null
+  // 7. SEO、导航与资源托管
+  seo: {
+    site_verification: null,
+    open_graph: {
+      enable: true,
+      option: null
+    },
+    structured_data: {
+      enable: false,
+      alternate_name: null
+    },
+    nofollow: {
+      enable: false,
+      field: 'site',
+      exclude: null
+    }
   },
   pwa: {
     enable: false,
@@ -540,8 +571,6 @@ module.exports = {
     favicon_16_16: null,
     mask_icon: null
   },
-
-  // 10. 导航性能、资源托管与交互动效
   navigation: {
     enable: false,
     cache: true,
@@ -549,7 +578,7 @@ module.exports = {
     timeout: 10000,
     exclude: null
   },
-  CDN: {
+  cdn: {
     internal_provider: 'local',
     third_party_provider: 'npmmirror',
     version: false,
@@ -557,12 +586,6 @@ module.exports = {
     custom_format: null,
     internal_custom_format: null,
     option: null
-  },
-  enter_transitions: true,
-  preloader: {
-    enable: false,
-    source: 1,
-    pace_css_url: null
   },
   inject: {
     head: null,

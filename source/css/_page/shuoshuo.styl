@@ -79,6 +79,32 @@
     &.no-comment
       display: none
 
+  .shuoshuo-skeleton-card
+    @extend .cardHover
+    margin-bottom: 20px
+    padding: 35px 30px 30px
+
+    +maxWidth768()
+      padding: 25px 20px 20px
+
+  .shuoshuo-skeleton-header
+    display: flex
+    align-items: center
+    margin-bottom: 16px
+
+  .shuoshuo-skeleton-avatar
+    flex-shrink: 0
+    width: 40px
+    height: 40px
+    border-radius: 50%
+
+  .shuoshuo-skeleton-meta
+    flex: 1
+    margin-left: 10px
+
+    .df-skeleton-line
+      margin: 4px 0
+
 .shuoshuo-navigation
   display: flex
   justify-content: center

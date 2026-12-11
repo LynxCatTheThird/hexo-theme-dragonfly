@@ -33,10 +33,10 @@ const SKIP_CLASSES = new Set([
   'chartjs-container',
   'chartjs-src',
   'gallery-items',
-  'abc-music-sheet',
   'header-anchor',
   'headerlink',
-  'hide-button'
+  'hide-button',
+  'post-notice'
 ])
 
 const BLOCK_TAGS = new Set([
@@ -128,22 +128,28 @@ const normalizeWhitespace = text => text
   .trim()
 
 const extractCleanText = html => {
-  if (!html) return { content: '', headings: '' }
+  if (!html) return { content: '', headings: '', sections: [] }
   const contentParts = []
   const headingParts = []
+  const sections = []
+  const seenSectionIds = new Set()
   const tagStack = []
   let skipDepth = 0
   let headingDepth = 0
+  let activeSection = null
 
   const parser = new Parser({
     onopentag (name, attrs) {
       const tag = name.toLowerCase()
       const skipped = skipDepth > 0 || shouldSkipElement(tag, attrs)
       const isHeading = !skipped && HEADING_TAGS.has(tag)
+      const sectionId = isHeading && attrs.id ? String(attrs.id).trim() : ''
+      const startedSection = isHeading && headingDepth === 0 && sectionId && !seenSectionIds.has(sectionId)
       if (!VOID_TAGS.has(tag)) {
-        tagStack.push({ tag, inSkip: skipped, isHeading })
+        tagStack.push({ tag, inSkip: skipped, isHeading, startedSection })
         if (skipped) skipDepth++
         if (isHeading) headingDepth++
+        if (startedSection) activeSection = { id: sectionId, parts: [] }
       }
       if (skipDepth === 0 && BLOCK_TAGS.has(tag)) {
         contentParts.push(' ')
@@ -153,7 +159,10 @@ const extractCleanText = html => {
     ontext (text) {
       if (skipDepth > 0) return
       contentParts.push(text)
-      if (headingDepth > 0) headingParts.push(text)
+      if (headingDepth > 0) {
+        headingParts.push(text)
+        if (activeSection) activeSection.parts.push(text)
+      }
     },
     onclosetag (name) {
       const tag = name.toLowerCase()
@@ -164,6 +173,14 @@ const extractCleanText = html => {
         contentParts.push(' ')
         if (headingDepth > 0) headingParts.push(' ')
       }
+      if (frame.startedSection && activeSection) {
+        const title = normalizeWhitespace(activeSection.parts.join(''))
+        if (title) {
+          seenSectionIds.add(activeSection.id)
+          sections.push({ id: activeSection.id, title })
+        }
+        activeSection = null
+      }
       if (frame.inSkip && skipDepth > 0) skipDepth--
       if (frame.isHeading && headingDepth > 0) headingDepth--
     }
@@ -173,7 +190,8 @@ const extractCleanText = html => {
 
   return {
     content: normalizeWhitespace(contentParts.join('')),
-    headings: normalizeWhitespace(headingParts.join(''))
+    headings: normalizeWhitespace(headingParts.join('')),
+    sections
   }
 }
 

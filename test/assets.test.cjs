@@ -38,7 +38,7 @@ test('internal assets have a separate identity and development always uses local
   assert.match(dev.main, /^js\/main.js/)
   assert.match(resolveAssets({ ...config, option: { main_css: 'https://assets.test/site.css' } }, thirdParty).main_css, /^https:/)
   for (const provider of ['npmmirror', 'zstatic']) {
-    assert.throws(() => resolveAssets({ internal_provider: provider }, thirdParty), /CDN.internal_provider/)
+    assert.throws(() => resolveAssets({ internal_provider: provider }, thirdParty), /cdn.internal_provider/)
   }
 })
 
@@ -107,7 +107,13 @@ test('预连接跟随注入资源和导航配置，保留手动提示并跳过�
     '<link rel="preconnect" href="https://custom.test" crossorigin><link rel="preconnect" href="https://nav.test" crossorigin>')
 })
 
-test('plugins.yml 与 package.json 的重叠依赖版本完全同步且不含 butterfly-extsrc', () => {
+test('plugins.yml 与 package.json 的重叠依赖版本完全同步且不含已移除的旧依赖', () => {
+  const fs = require('node:fs')
+  const path = require('node:path')
+  const plugins = loadPluginsYaml(fs.readFileSync(path.join(__dirname, '../plugins.yml'), 'utf8'))
+  for (const removed of ['pace_js', 'pace_default_css', 'abcjs_basic_js', 'algolia_search', 'docsearch_css', 'docsearch_js', 'lazyload', 'typed']) {
+    assert.equal(plugins[removed], undefined)
+  }
   const { mismatches } = checkOrSync({ write: false })
   assert.deepEqual(mismatches, [])
 })

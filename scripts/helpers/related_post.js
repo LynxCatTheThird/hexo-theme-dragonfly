@@ -51,8 +51,8 @@ hexo.extend.helper.register('related_posts', function (currentPost) {
   const hexoConfig = hexo.config
   const config = hexo.theme.config
 
-  const limitNum = config.related_post.limit || 6
-  const dateType = config.related_post.date_type || 'created'
+  const limitNum = config.post.related.limit || 6
+  const dateType = config.post.related.date_type || 'created'
   const headlineLang = this._p('post.recommend')
 
   const relatedPostsList = Array.from(relatedPosts.values()).sort((a, b) => {
