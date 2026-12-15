@@ -105,9 +105,10 @@ appearance:
   # 水平分割线图标。
   hr_icon:
     enable: true
-    # Font Awesome Unicode，例如 \f0c4。
+    # 图标的 Font Awesome Unicode，留空默认剪刀图标 \f0c4。
     icon: null
-    icon_top: null
+    # 图标垂直偏移量，留空默认 -10px；更换图标后若未与虚线居中可微调此值。
+    offset_top: null
 
 # 主内容区布局。
 layout:
@@ -154,7 +155,7 @@ home:
     enable: false
     # 开启打字动画，关闭时直接显示首条可用文案。
     effect: true
-    # 内置打字机参数：startDelay、typeSpeed、backSpeed、backDelay、loop、shuffle、smartBackspace、showCursor、cursorChar。
+    # 内置打字机参数：start_delay、type_speed、back_speed、back_delay、loop、shuffle、smart_backspace、show_cursor、cursor_char。
     option:
     # 外部文案源：1 一言 Hitokoto，2 一言备用接口，3 今日诗词，false 仅用下方 sub。
     source: false
@@ -196,6 +197,7 @@ aside:
     limit: 5
     # 排序依据：date / updated。
     sort: date
+    # 侧栏卡片显示顺序，CSS flex order 整数，越小越靠前，留空按模板默认顺序。
     sort_order: null
   card_newest_comments:
     enable: false
@@ -216,7 +218,7 @@ aside:
     color: false
     custom_colors: null
     # 排序方式：random / name / length。
-    orderby: random
+    order_by: random
     # 1 升序，-1 降序。
     order: 1
     sort_order: null
@@ -224,6 +226,7 @@ aside:
     enable: true
     # 归档粒度：monthly / yearly。
     type: monthly
+    # 归档日期标题格式，使用 Moment 格式串。
     format: MMMM YYYY
     order: -1
     limit: 8
@@ -233,7 +236,7 @@ aside:
     # true 使用系列名作卡片标题，false 使用默认标题。
     series_title: false
     # 排序字段：title / date。
-    orderBy: date
+    order_by: date
     order: -1
   card_webinfo:
     enable: true
@@ -265,10 +268,12 @@ rightside:
   scroll_percent: false
   # 设置齿轮图标旋转动画。
   config_animation: true
-  # 自定义按钮分组顺序，可选项：readmode, darkmode, hideAside, toc, comment。
+  # 自定义按钮分组顺序，逗号分隔：readmode, darkmode, hide_aside, toc, comment。
   item_order:
     enable: false
+    # 折叠在设置齿轮内的按钮。
     hide: null
+    # 常驻显示的按钮。
     show: null
 
 # 4. 文章阅读与互动
@@ -318,6 +323,7 @@ post:
   wordcount:
     enable: false
     post_wordcount: true
+    # 显示预计阅读时长。
     min2read: true
     total_wordcount: true
   copy:
@@ -327,6 +333,7 @@ post:
       limit_count: 150
   copyright:
     enable: true
+    # 对版权区文章链接做 URI 解码，适合中文路径。
     decode: false
     author_href: null
     license: CC BY-NC-SA 4.0
@@ -379,7 +386,7 @@ notice:
 series:
   enable: false
   # 排序字段：title / date。
-  orderBy: title
+  order_by: title
   order: 1
   number: true
 
@@ -391,25 +398,25 @@ markdown:
   # auto 仅在站点未装其他 Markdown 渲染器时启用，theme 强制启用，external 交给站点插件。
   renderer: auto
   html: true
-  xhtmlOut: true
+  xhtml_out: true
   breaks: false
   linkify: true
   typographer: true
   quotes: '“”‘’'
-  langPrefix: language-
-  maxNesting: 100
+  lang_prefix: language-
+  max_nesting: 100
   anchor:
     enable: true
     level: 1
-    uniqueSlugStartIndex: 2
-    tabIndex: false
+    unique_slug_start_index: 2
+    tab_index: false
     permalink: false
   tex:
     enable: true
     # 定界符风格：all / dollars / brackets。
     delimiters: all
-    mathFence: false
-    allowInlineWithSpace: false
+    math_fence: false
+    allow_inline_with_space: false
   plugins:
     abbr: true
     dl: true
@@ -426,9 +433,10 @@ markdown:
 
 # 代码块外观与工具栏。
 code_blocks:
-  # 配色主题：darker / pale night / light / ocean / mac / mac light / false。
+  # Highlight.js 配色主题：darker / pale night / light / ocean / false。
   theme: light
-  macStyle: false
+  # 在代码块顶部工具栏显示 macOS 风格三色圆点。
+  mac_style: false
   # 超出指定像素高度自动折叠，false 关闭。
   height_limit: false
   word_wrap: false
@@ -437,6 +445,17 @@ code_blocks:
   # 默认折叠状态：true 折叠，false 展开，none 隐藏折叠按钮。
   shrink: false
   fullpage: false
+  # 内置 Shiki 构建期双主题高亮；需在站点 _config.yml 设置 syntax_highlighter: shiki。
+  shiki:
+    themes:
+      light: material-theme-lighter
+      dark: material-theme-darker
+    line_number: true
+    # 超过此行数才显示行号，0 表示始终显示。
+    line_threshold: 0
+    # 将制表符替换为指定字符串，留空不替换。
+    tab_replace: ''
+    exclude_languages: []
 
 # 数学公式引擎。
 math:
@@ -449,15 +468,18 @@ math:
     # server 构建期预渲染 SVG，client 浏览器端加载运行时。
     render: server
     mhchem: false
-    enableMenu: true
+    # 客户端模式下是否启用右键公式菜单。
+    enable_menu: true
+    # 客户端懒排版预加载视口边距。
+    lazy_margin: 200px
     tags: none
     loader: {}
     output: {}
     tex: {}
     chtml:
       scale: 1.1
-    options:
-      lazyMargin: 200px
+    # 透传给 MathJax 客户端的原始 options 覆写项。
+    options: {}
   katex:
     mhchem: false
     options: {}
@@ -471,7 +493,9 @@ article_style:
     enable: false
     # 作用范围：site / post。
     field: post
+    # 标题前置图标的 Font Awesome Unicode，留空默认 \f0c1。
     title_prefix_icon: null
+    # 标题前置图标颜色，留空跟随主题强调色。
     title_prefix_icon_color: null
   # 正文链接下划线动效与站外链接前置图标。
   link:
@@ -483,6 +507,7 @@ article_style:
     style: flat
     icons: true
     border_radius: 3
+    # 浅色模式下提示块背景亮度偏移百分比。
     light_bg_offset: 0
 
 # 图表渲染。
@@ -510,13 +535,13 @@ charts:
   chartjs:
     enable: false
     options: {}
-    fontColor:
+    font_color:
       light: rgba(0, 0, 0, 0.8)
       dark: rgba(255, 255, 255, 0.8)
-    borderColor:
+    border_color:
       light: rgba(0, 0, 0, 0.1)
       dark: rgba(255, 255, 255, 0.2)
-    scale_ticks_backdropColor:
+    scale_ticks_backdrop_color:
       light: transparent
       dark: transparent
 
@@ -530,9 +555,10 @@ media:
     # 作用范围：post / site。
     field: post
   lightbox:
-    # fancybox / medium_zoom；留空关闭。
+    # photoswipe / medium_zoom；留空关闭。
     use: null
     options: {}
+  # 图片加载失败时的默认占位图。
   error_img:
     flink: /img/friend_404.gif
     post_page: /img/404.jpg
@@ -558,7 +584,7 @@ search:
     fuzzy_distance: 1
     pagination:
       enable: false
-      hitsPerPage: 8
+      hits_per_page: 8
     # 自定义索引地址，留空使用站点生成的 path。
     cdn: null
   fuse:
@@ -575,7 +601,7 @@ search:
     use_extended_search: true
     pagination:
       enable: false
-      hitsPerPage: 8
+      hits_per_page: 8
     cdn: null
   pagefind:
     bundle_path: pagefind
@@ -585,7 +611,7 @@ search:
     preload: false
     pagination:
       enable: false
-      hitsPerPage: 8
+      hits_per_page: 8
 
 # 评论系统，最多同时选择两个：Artalk、Twikoo、Waline。
 comments:
@@ -603,12 +629,12 @@ comments:
     vote: false
     option: null
   twikoo:
-    envId: null
+    env_id: null
     region: null
     visitor: false
     option: null
   waline:
-    serverURL: null
+    server_url: null
     bg: null
     pageview: false
     option: null
@@ -653,16 +679,6 @@ seo:
     field: site
     exclude:
 
-# PWA 图标与清单。
-pwa:
-  enable: false
-  manifest: null
-  theme_color: null
-  apple_touch_icon: null
-  favicon_32_32: null
-  favicon_16_16: null
-  mask_icon: null
-
 # Swup 无刷新导航。
 navigation:
   enable: false
@@ -678,6 +694,7 @@ cdn:
   internal_provider: local
   # 第三方库来源：local / jsdelivr / unpkg / cdnjs / npmmirror / zstatic / custom。
   third_party_provider: npmmirror
+  # 为内置 provider 资源地址显式附加版本号。
   version: false
   # true 时使用未压缩源码并固定走本地内部产物。
   development: false
@@ -722,15 +739,13 @@ cdn:
     # chartjs:
     # mermaid:
 
-    # 图片、字体与代码高亮
-    # fancybox:
-    # fancybox_css:
+    # 图片与字体
+    # photoswipe:
+    # photoswipe_core:
+    # photoswipe_css:
     # medium_zoom:
     # egjs_infinitegrid:
     # fontawesome:
-    # prismjs_js:
-    # prismjs_autoloader:
-    # prismjs_lineNumber_js:
 
 # 自定义 HTML 片段注入。
 inject:

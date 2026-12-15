@@ -132,7 +132,7 @@
     loadLightbox: async ele => {
       const signal = dragonfly.pageSignal
       const service = GLOBAL_CONFIG.lightbox
-      if (!ele.length || !['medium_zoom', 'fancybox'].includes(service)) return
+      if (!ele.length || !['medium_zoom', 'photoswipe'].includes(service)) return
       try {
         await dragonfly.getScript(GLOBAL_CONFIG.lightboxSrc)
       } catch (error) { console.error('[lightbox]', error); return }
@@ -151,12 +151,8 @@
         return
       }
 
-      if (service === 'fancybox') {
-        if (typeof window.Fancybox?.bind !== 'function') return
-        dragonfly.addGlobalFn('pageCleanup', () => {
-          Fancybox.destroy()
-          window.fancyboxRun = false
-        }, 'fancybox')
+      if (service === 'photoswipe') {
+        if (typeof window.PhotoSwipeLightbox !== 'function') return
         const safeLightboxHref = raw => {
           const trimmed = String(raw ?? '').trim()
           if (!trimmed) return ''
@@ -168,51 +164,112 @@
             return ''
           }
         }
+        const syncAnchorSize = (anchor, img) => {
+          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+            anchor.dataset.pswpWidth = String(img.naturalWidth)
+            anchor.dataset.pswpHeight = String(img.naturalHeight)
+            return
+          }
+          const attrW = parseInt(img.getAttribute('width'), 10)
+          const attrH = parseInt(img.getAttribute('height'), 10)
+          if (attrW > 0 && attrH > 0) {
+            anchor.dataset.pswpWidth = String(attrW)
+            anchor.dataset.pswpHeight = String(attrH)
+          }
+          dragonfly.addPageEventListener(img, 'load', () => {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              anchor.dataset.pswpWidth = String(img.naturalWidth)
+              anchor.dataset.pswpHeight = String(img.naturalHeight)
+            }
+          }, { once: true })
+        }
+
         ele.forEach(i => {
-          const target = i.parentNode.tagName === 'PICTURE' ? i.parentNode : i
-          if (target.parentNode.tagName !== 'A') {
+          const target = i.parentNode?.tagName === 'PICTURE' ? i.parentNode : i
+          let anchor = target.parentNode?.tagName === 'A' ? target.parentNode : null
+          if (!anchor) {
             const dataSrc = safeLightboxHref(i.dataset.lazySrc || i.src)
             if (!dataSrc) return
             const dataCaption = i.title || i.alt || ''
-            dragonfly.wrap(target, 'a', { href: dataSrc, 'data-fancybox': 'gallery', 'data-caption': dataCaption, 'data-thumb': dataSrc })
+            dragonfly.wrap(target, 'a', {
+              href: dataSrc,
+              'data-pswp-lightbox': 'gallery',
+              'data-pswp-caption': dataCaption
+            })
+            anchor = target.parentNode
+          }
+          if (anchor?.hasAttribute('data-pswp-lightbox')) {
+            syncAnchorSize(anchor, i)
           }
         })
 
-        if (!window.fancyboxRun) {
-          const options = {
-            Hash: false,
-            Carousel: {
-              transition: 'slide',
-              Thumbs: {
-                showOnStart: false
-              },
-              Toolbar: {
-                display: {
-                  left: ['counter'],
-                  middle: [
-                    'zoomIn',
-                    'zoomOut',
-                    'toggle1to1',
-                    'rotateCCW',
-                    'rotateCW',
-                    'flipX',
-                    'flipY',
-                    'reset'
-                  ],
-                  right: ['autoplay', 'thumbs', 'close']
-                }
-              },
-              Zoomable: {
-                Panzoom: {
-                  maxScale: 4
-                }
-              }
+        if (!window.photoswipeLightbox) {
+          const lightbox = new window.PhotoSwipeLightbox({
+            gallery: document.body,
+            children: 'a[data-pswp-lightbox]',
+            bgOpacity: 0.85,
+            wheelToZoom: true,
+            padding: { top: 24, bottom: 48, left: 20, right: 20 },
+            pswpModule: async () => {
+              await dragonfly.getScript(GLOBAL_CONFIG.lightboxCoreSrc)
+              return window.PhotoSwipe
             },
-            hideScrollbar: false
-          }
+            ...GLOBAL_CONFIG.lightboxOptions
+          })
+          lightbox.addFilter('domItemData', (itemData, element) => {
+            const img = element.querySelector('img')
+            if (img && (!itemData.width || !itemData.height)) {
+              itemData.w = itemData.width = img.naturalWidth || parseInt(img.getAttribute('width'), 10) || img.clientWidth || 1200
+              itemData.h = itemData.height = img.naturalHeight || parseInt(img.getAttribute('height'), 10) || img.clientHeight || 800
+            }
+            return itemData
+          })
+          lightbox.on('uiRegister', () => {
+            lightbox.pswp.ui.registerElement({
+              name: 'custom-caption',
+              order: 9,
+              isButton: false,
+              appendTo: 'root',
+              html: '',
+              onInit: (el, pswp) => {
+                pswp.on('change', () => {
+                  const curr = pswp.currSlide?.data?.element
+                  const caption = curr?.dataset?.pswpCaption || ''
+                  el.textContent = caption
+                  el.hidden = !caption
+                })
+              }
+            })
+          })
+          lightbox.on('afterInit', () => {
+            const pswp = lightbox.pswp
+            pswp.on('loadComplete', ({ content, slide }) => {
+              const el = content.data?.element
+              const loaded = content.element
+              if (!el || !loaded?.naturalWidth || !loaded?.naturalHeight) return
+              if (Number(el.dataset.pswpWidth) === loaded.naturalWidth && Number(el.dataset.pswpHeight) === loaded.naturalHeight) return
+              el.dataset.pswpWidth = String(loaded.naturalWidth)
+              el.dataset.pswpHeight = String(loaded.naturalHeight)
+              content.data.width = content.width = loaded.naturalWidth
+              content.data.height = content.height = loaded.naturalHeight
+              slide?.updateContentSize(true)
+            })
+          })
+          lightbox.init()
+          window.photoswipeLightbox = lightbox
 
-          Fancybox.bind('[data-fancybox]', { ...options, ...GLOBAL_CONFIG.lightboxOptions })
-          window.fancyboxRun = true
+          dragonfly.addGlobalFn('pageCleanup', () => {
+            if (window.photoswipeLightbox) {
+              const pswp = window.photoswipeLightbox.pswp || window.pswp
+              if (pswp && !pswp.opener?.isOpen) {
+                pswp.animations?.stopAll()
+                pswp.isDestroying = true
+                pswp.destroy()
+              }
+              window.photoswipeLightbox.destroy()
+              window.photoswipeLightbox = null
+            }
+          }, 'photoswipe')
         }
       }
     },

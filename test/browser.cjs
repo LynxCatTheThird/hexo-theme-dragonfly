@@ -531,9 +531,9 @@ const server = http.createServer((req, res) => {
         const el = document.querySelector('.echarts-container')
         return !!el.querySelector('svg') && echarts.getInstanceByDom(el).getHeight() === 320 && Chart.getChart(document.querySelector('.chartjs-wrap canvas')).options.animation === false
       }))
-      await encrypted.locator('#article-container a[data-fancybox]').click()
-      await encrypted.waitForFunction(() => !!Fancybox.getInstance())
-      assert.equal(await encrypted.evaluate(() => Fancybox.getInstance().getOptions().dragToClose), false)
+      await encrypted.locator('#article-container a[data-pswp-lightbox]').click()
+      await encrypted.waitForFunction(() => !!window.photoswipeLightbox?.pswp?.isOpen)
+      assert.equal(await encrypted.evaluate(() => window.photoswipeLightbox.pswp.options.bgOpacity), 0.72)
       assert.equal(new URL(encrypted.url()).pathname, encryptedPath)
       await encrypted.evaluate(() => {
         window.__componentState = {
@@ -543,7 +543,7 @@ const server = http.createServer((req, res) => {
         }
       })
       await encrypted.evaluate(() => new Promise(resolve => { document.addEventListener('theme:page-load', resolve, { once: true }); swup.navigate(window.__testRoot) }))
-      assert.equal(await encrypted.evaluate(() => !!Fancybox.getInstance()), false)
+      assert.equal(await encrypted.evaluate(() => !!window.photoswipeLightbox || !!window.pswp), false)
       assert.ok(await encrypted.evaluate(() => __componentState.echarts.isDisposed() && __componentState.chart.ctx === null && __componentState.mermaid.signal.aborted))
       await encrypted.evaluate(path => new Promise(resolve => { document.addEventListener('theme:page-load', resolve, { once: true }); swup.navigate(path) }), encryptedPath)
       assert.equal(await encrypted.locator('input[type=password]').count(), 1, 'Cached navigation must not restore decrypted HTML')
@@ -697,7 +697,51 @@ const server = http.createServer((req, res) => {
       return style.content === '""' && style.display === 'inline-block'
     }), true)
     assert.equal(await spoiler.locator('a').evaluate(el => getComputedStyle(el, '::before').content), 'none')
-    console.log('PASS: built-in progress bar, layout max_width, interactive spoiler and article_link styles')
+    assert.equal(await page.evaluate(() => GLOBAL_CONFIG?.highlight?.plugin), 'highlight.js')
+    const hlFig = page.locator('#article-container figure.highlight.js').first()
+    await hlFig.locator('.highlight-tools').waitFor()
+    assert.equal(await hlFig.evaluate(el => el.classList.contains('shiki')), false)
+    assert.equal((await hlFig.locator('.code-lang').textContent()).trim().toLowerCase(), 'js')
+    assert.equal(await hlFig.locator('td.code pre .line.marked').count(), 1)
+    console.log('PASS: built-in progress bar, layout max_width, interactive spoiler, article_link and highlight.js styles')
+
+    // 回归：从滚动中的首页点击进入文章时应立刻归零（不闪现文章中部、不触发平滑回滚），且刷新/初始停在中部时顶栏不主动漂浮。
+    await go('/')
+    await page.evaluate(() => window.scrollTo({ top: 500, behavior: 'instant' }))
+    await page.waitForFunction(() => window.scrollY >= 400)
+    await page.evaluate(() => {
+      window.__scrollDuringNav = []
+      window.__navDone = new Promise(resolve => {
+        swup.hooks.once('content:replace', () => window.__scrollDuringNav.push(window.scrollY))
+        document.addEventListener('theme:page-load', () => {
+          window.__scrollDuringNav.push(window.scrollY)
+          resolve()
+        }, { once: true })
+      })
+    })
+    await page.locator('#recent-posts a.article-title').first().click()
+    await page.evaluate(() => window.__navDone)
+    const navScrollState = await page.evaluate(() => ({
+      samples: window.__scrollDuringNav,
+      finalY: window.scrollY,
+      navFixed: document.getElementById('page-header')?.classList.contains('nav-fixed'),
+      navVisible: document.getElementById('page-header')?.classList.contains('nav-visible')
+    }))
+    assert.deepEqual(navScrollState.samples, [0, 0], `Article navigation must reset scroll immediately before paint: ${JSON.stringify(navScrollState)}`)
+    assert.equal(navScrollState.finalY, 0)
+    assert.equal(navScrollState.navFixed, false)
+    assert.equal(navScrollState.navVisible, false)
+
+    // 回归：向下滚动隐藏顶栏、向上滚动显示顶栏、回到顶部（含小数误差）彻底移除 nav-fixed/nav-visible。
+    await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
+    await page.waitForFunction(() => document.getElementById('page-header')?.classList.contains('nav-fixed'))
+    assert.equal(await page.evaluate(() => document.getElementById('page-header')?.classList.contains('nav-visible')), false)
+    await page.evaluate(() => window.scrollTo({ top: 180, behavior: 'instant' }))
+    await page.waitForFunction(() => document.getElementById('page-header')?.classList.contains('nav-visible'))
+    await page.evaluate(() => window.scrollTo({ top: 1, behavior: 'instant' }))
+    await page.waitForFunction(() => !document.getElementById('page-header')?.classList.contains('nav-fixed'))
+    assert.equal(await page.evaluate(() => document.getElementById('page-header')?.classList.contains('nav-visible')), false)
+    console.log('PASS: instant scroll reset on article navigation and non-floating navbar state machine')
     await require('./image-checks.cjs')(browser, origin, mount, { lightbox: true, navigation: true })
   } finally { await browser.close() }
 })().catch(e => { console.error(e); process.exitCode = 1 }).finally(() => server.close())

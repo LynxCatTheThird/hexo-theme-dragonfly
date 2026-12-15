@@ -11,12 +11,12 @@ if use
     if (provider === 'Waline') {
       providerConfig = {
         type: 'waline',
-        serverURL: theme.comments.waline.serverURL ? theme.comments.waline.serverURL.replace(/\/$/, '') : ''
+        serverURL: theme.comments.waline.server_url ? theme.comments.waline.server_url.replace(/\/$/, '') : ''
       }
     } else if (provider === 'Twikoo') {
       providerConfig = {
         type: 'twikoo',
-        envId: theme.comments.twikoo.envId || '',
+        envId: theme.comments.twikoo.env_id || '',
         region: theme.comments.twikoo.region || '',
         scriptSrc: url_for(theme.asset.twikoo)
       }

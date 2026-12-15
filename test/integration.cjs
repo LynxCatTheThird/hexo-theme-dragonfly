@@ -18,7 +18,7 @@ const components = {
   darkmode: { enable: true, button: true },
   seo: { structured_data: { enable: true }, nofollow: { enable: true, field: 'site' } },
   search: { use: 'minisearch' },
-  media: { lightbox: { use: 'fancybox', options: { dragToClose: false } } },
+  media: { lightbox: { use: 'photoswipe', options: { bgOpacity: 0.72 } } },
   charts: {
     echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
     chartjs: { enable: true, options: { animation: false } },
@@ -33,7 +33,7 @@ const run = (args, site, env = {}) => {
   if (result.status !== 0 || /^ERROR\b/m.test((result.stdout || '') + (result.stderr || ''))) throw result.error || new Error(`Test failed in ${site}: ${result.status}`)
 }
 try {
-  for (const variant of ['default', 'components', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'fuse', 'pagefind', 'npmmirror', 'zstatic']) {
+  for (const variant of ['default', 'components', 'shiki', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'fuse', 'pagefind', 'npmmirror', 'zstatic']) {
     if (process.env.TEST_VARIANT && process.env.TEST_VARIANT !== variant) continue
     const site = path.join(temp, variant)
     fs.mkdirSync(path.join(site, 'source/_posts'), { recursive: true })
@@ -42,7 +42,7 @@ try {
     fs.symlinkSync(path.join(theme, 'node_modules'), path.join(site, 'node_modules'), 'dir')
     fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify(sitePackage))
     const config = structuredClone(base)
-    const basic = ['default', 'development', 'fuse', 'pagefind'].includes(variant)
+    const basic = ['default', 'development', 'fuse', 'pagefind', 'shiki'].includes(variant)
     if (!basic) Object.assign(config.theme_config, structuredClone(components))
     if (variant === 'subpath') {
       config.root = '/blog/'
@@ -57,6 +57,24 @@ try {
       config.theme_config.cdn.internal_provider = 'custom'
       config.theme_config.cdn.internal_custom_format = 'https://dragonfly-assets.test/${file}'
       config.theme_config.cdn.development = variant === 'development'
+    }
+    if (variant === 'shiki') {
+      config.syntax_highlighter = 'shiki'
+      config.theme_config.darkmode = { enable: true, button: true }
+      config.theme_config.navigation = { enable: true, cache: true, preload: true }
+      config.theme_config.search = { use: 'minisearch' }
+      config.theme_config.code_blocks = {
+        mac_style: true,
+        height_limit: 160,
+        copy: true,
+        language: true,
+        shrink: false,
+        fullpage: true,
+        shiki: {
+          themes: { light: 'material-theme-lighter', dark: 'material-theme-darker' },
+          line_number: true
+        }
+      }
     }
     if (variant === 'fuse') {
       config.theme_config.search = { use: 'fuse' }
@@ -127,11 +145,17 @@ ${encrypted ? 'password: component-test-only\nautoSave: false\n' : ''}---
 <img id="critical-image" src="/img/fixture.svg" width="80" height="40" fetchpriority="high" alt="Critical image">
 <picture><source srcset="/img/fixture.svg 1x, /img/fixture-2x.svg 2x"><img id="responsive-image" src="/img/fixture.svg" srcset="/img/fixture.svg 1x, /img/fixture-2x.svg 2x" sizes="80px" width="80" height="40" alt="Responsive image"></picture>
 <img id="ordinary-image" src="/img/fixture.svg" width="80" height="40" alt="Ordinary image">
+
+\`\`\`rust
+fn greet(name: &str) -> String {
+    format!("Hello, {}!", name)
+}
+\`\`\`
 `)
-    // 通过固定夹具保持页面高度，验证滚动位置恢复；post-0 附带分类、标签、黑幕与外链夹具。
+    // 通过固定夹具保持页面高度，验证滚动位置恢复；post-0 附带分类、标签、黑幕、外链与多语言代码块夹具。
     for (let i = 0; i < 8; i++) {
       const postBody = i === 0
-        ? `---\ntitle: Post 0\ndate: 2025-01-01\ncategories:\n  - Tech\n  - Notes\ntags:\n  - AlphaTag\n  - BetaTag\n---\nTest post 0 with [External Doc](https://example.test/doc) and !!secret text with [hidden link](https://example.test/spoiler)!!.\n\n## Search Anchor Section\n\nDeep section details for anchor testing.\n`
+        ? `---\ntitle: Post 0\ndate: 2025-01-01\ncategories:\n  - Tech\n  - Notes\ntags:\n  - AlphaTag\n  - BetaTag\n---\nTest post 0 with [External Doc](https://example.test/doc) and !!secret text with [hidden link](https://example.test/spoiler)!!.\n\n\`\`\`js mark:2\nfunction greet(name) {\n  const msg = \`Hello, \${name}!\`\n  return msg\n}\n\`\`\`\n\n\`\`\`\nplain text line 1\nplain text line 2\n\`\`\`\n\n## Search Anchor Section\n\nDeep section details for anchor testing.\n`
         : `---\ntitle: Post ${i}\ndate: 2025-01-01\n---\nTest post ${i}.`
       fs.writeFileSync(path.join(site, 'source/_posts', `post-${i}.md`), postBody)
     }

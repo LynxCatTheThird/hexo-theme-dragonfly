@@ -1,78 +1,74 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+// 对齐 Highlight.js 11 的无前缀语法类名（highlight.hljs: false）。
 figure.highlight
   table
     @extend $scrollbar-style
 
-  pre .deletion
-    color: $highlight-deletion
-
-  pre .addition
-    color: $highlight-addition
-
-  pre .meta
-    color: $highlight-purple
-
   pre
-    .comment
+    .comment,
+    .quote
       color: $highlight-comment
 
+    .deletion
+      color: $highlight-deletion
+
+    .addition
+      color: $highlight-addition
+
+    .meta
+      color: $highlight-purple
+
     .variable,
+    .template-variable,
     .attribute,
     .regexp,
-    .ruby .constant,
-    .xml .tag .title,
-    .xml .pi,
-    .xml .doctype,
-    .html .doctype,
-    .css .id,
     .tag .name,
-    .css .class,
-    .css .pseudo
+    .selector-id,
+    .selector-class,
+    .selector-attr,
+    .selector-pseudo,
+    .doctag
       color: $highlight-red
 
-    .tag
-      color: $highlight-aqua
-
     .number,
-    .preprocessor,
     .literal,
     .params,
-    .constant,
-    .command
+    .link,
+    .meta .keyword
       color: $highlight-orange
 
-    .built_in
+    .built_in,
+    .type,
+    .class .title,
+    .title.class_
       color: $highlight-yellow
 
-    .ruby .class .title,
-    .css .rules .attribute,
     .string,
-    .value,
-    .inheritance,
-    .header,
-    .ruby .symbol,
-    .xml .cdata,
-    .special,
-    .number,
-    .formula
+    .symbol,
+    .bullet,
+    .formula,
+    .template-tag
       color: $highlight-green
 
+    .tag,
     .keyword,
-    .title,
-    .css .hexcolor
+    .selector-tag,
+    .operator
       color: $highlight-aqua
 
-    .function,
-    .python .decorator,
-    .python .title,
-    .ruby .function .title,
-    .ruby .title .keyword,
-    .perl .sub,
-    .javascript .title,
-    .coffeescript .title
+    .title,
+    .title.function_,
+    .section,
+    .property,
+    .attr
       color: $highlight-blue
 
-    .tag .attr,
-    .javascript .function
-      color: $highlight-purple
+    .subst
+      color: var(--hl-color)
+
+    .emphasis
+      font-style: italic
+
+    .strong
+      font-weight: bold

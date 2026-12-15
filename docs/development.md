@@ -8,6 +8,7 @@
 | ------------------------------------------------------- | ------------------------------------ |
 | `scripts/events/markdown.js`                            | 在插件注册完成后选择 Markdown 渲染器 |
 | `scripts/common/math.js`、`scripts/filters/math.js`     | 选择文章公式引擎，完成构建时渲染     |
+| `scripts/common/shiki.js`、`scripts/filters/shiki.js`   | 按需预热 Shiki 语言与主题并注册构建期双主题高亮 |
 | `scripts/common/assets.js`、`scripts/events/cdn.js`     | 解析资源地址，将构建清单接入主题     |
 | `scripts/common/search-content.js`、`scripts/generators/search.js` | 清洗正文噪音、提取小节锚点并生成 MiniSearch / Fuse / Pagefind 索引 |
 | `layout/`、`source/css/`                                | Pug 页面结构与 Stylus 样式           |
@@ -20,34 +21,34 @@
 
 ## 本地验证
 
-在主题目录安装开发依赖：
+在主题目录安装开发依赖（优先使用 `pnpm`，亦兼容 `npm`）：
 
 ```sh
-npm install --no-package-lock
-npm test
-npx playwright install chromium
-npm run test:integration
+pnpm install --config.lockfile=false
+pnpm test
+pnpm exec playwright install chromium
+pnpm run test:integration
 ```
 
-| 命令                                      | 验证范围                                 |
-| ----------------------------------------- | ---------------------------------------- |
-| `npm test`                                | 配置、渲染、生命周期、构建清单和归档内容 |
-| `npm run test:integration`                | 独立站点的十组配置与浏览器交互           |
-| `npm run test:package`                    | 打包后安装生产依赖，验证实际消费端构建   |
-| `npm run test:site -- /path/to/site`      | 在现有博客中添加临时组件文章，验证后清理 |
-| `npm run test:browser -- /path/to/public` | 检查已生成的完整回归夹具站点             |
-| `npm run sync:vendors`                    | 按 `plugins.yml` 校验并同步 `package.json` 依赖版本 |
+| 命令                                       | 验证范围                                            |
+| ------------------------------------------ | --------------------------------------------------- |
+| `pnpm test`                                | 配置、渲染、生命周期、构建清单和归档内容            |
+| `pnpm run test:integration`                | 独立站点的十一组配置与浏览器交互                    |
+| `pnpm run test:package`                    | 打包后安装生产依赖，验证实际消费端构建              |
+| `pnpm run test:site -- /path/to/site`      | 在现有博客中添加临时组件文章，验证后清理            |
+| `pnpm run test:browser -- /path/to/public` | 检查已生成的完整回归夹具站点                        |
+| `pnpm run sync:vendors`                    | 按 `plugins.yml` 校验并同步 `package.json` 依赖版本 |
 
-最后一个命令需要测试夹具中的固定页面，普通博客使用 `test:site`。`test:site` 会运行现有博客的构建插件；使用已有备份或测试副本更便于保留构建状态。
+最后一个命令需要测试夹具中的固定页面，普通博客使用 `test:site`。`test:site` 会运行现有博客的构建插件；使用已有备份或测试副本更便于保留构建状态。工具层（`tools/pm.cjs`）默认优先调用 `pnpm` 并在缺失时自动回退至 `npm`（可设置 `DRAGONFLY_PM=npm` 显式验证 `npm` 路径）。
 
-十组配置为 `default`、`components`、`subpath`、`navigation-off`、`cdn-modules`、`development`、`fuse`、`pagefind`、`npmmirror`、`zstatic`。测试默认将第三方 URL 映射到本地安装的实际发行文件。
+十一组配置为 `default`、`components`、`shiki`、`subpath`、`navigation-off`、`cdn-modules`、`development`、`fuse`、`pagefind`、`npmmirror`、`zstatic`。测试默认将第三方 URL 映射到本地安装的实际发行文件。
 
 ```sh
 # 单独检查子路径部署，并保留生成目录。
-TEST_VARIANT=subpath TEST_KEEP_OUTPUT=1 npm run test:integration
+TEST_VARIANT=subpath TEST_KEEP_OUTPUT=1 pnpm run test:integration
 
 # 使用已有 Chromium；路径按本机安装位置填写。
-CHROMIUM_PATH=/usr/bin/google-chrome-stable npm run test:integration
+CHROMIUM_PATH=/usr/bin/google-chrome-stable pnpm run test:integration
 ```
 
 `TEST_PROVIDER` 覆盖第三方 provider，`TEST_SCREENSHOTS` 指定截图目录。`TEST_REAL_CDN=1` 使用真实网络资源，结果也受网络状况影响。独立站点输出写入系统临时目录，保留时日志会打印位置。
@@ -143,7 +144,7 @@ async function updateWidget(element, url) {
 
 ## 构建与缓存
 
-`npm run build` 生成生产 ESM，`npm run build:dev` 生成便于调试的版本；Hexo 生成时也会按 `cdn.development` 自动构建。直接修改 `browser/`，构建目录 `dist/` 由工具维护。
+`pnpm run build` 生成生产 ESM，`pnpm run build:dev` 生成便于调试的版本（`npm` 等效）；Hexo 生成时也会按 `cdn.development` 自动构建。直接修改 `browser/`，构建目录 `dist/` 由工具维护。
 
 构建清单记录入口、完整 import 图、文件大小和 SHA-256。缓存命中同时要求输入摘要一致、输出文件存在且校验和匹配。输入包含浏览器源码、构建脚本、包元数据和许可文件，因此仅更新署名也会刷新构建清单。
 
@@ -171,11 +172,11 @@ Apache 2.0 第 4 条规定了许可证副本、修改声明、原始署名与上
 在 Git 工作副本中执行：
 
 ```sh
-npm run release:prepare
-npm run test:package -- /path/to/hexo-theme-dragonfly-X.Y.Z.tgz
+pnpm run release:prepare
+pnpm run test:package -- /path/to/hexo-theme-dragonfly-X.Y.Z.tgz
 ```
 
-默认输出目录为 `dist/release/`；可通过 `npm run release:prepare -- /path/to/output` 指定其他目录。
+默认输出目录为 `dist/release/`；可通过 `pnpm run release:prepare -- /path/to/output` 指定其他目录。
 
 | 文件                                       | 内容                                           |
 | ------------------------------------------ | ---------------------------------------------- |
@@ -184,7 +185,7 @@ npm run test:package -- /path/to/hexo-theme-dragonfly-X.Y.Z.tgz
 | `release.json`                             | 包名、版本、Git 提交、源码摘要和逐文件校验信息 |
 | `SHA256SUMS`                               | 两种归档及 release.json 的校验和               |
 
-归档先构建，再以 `npm pack --ignore-scripts` 打包，避免打包时生成另一份资源。`release:prepare` 只准备文件；本地未设置 `RELEASE_TAG` 时允许工作区草稿，此时提交 SHA 不能单独代表草稿内容。
+归档先构建，再通过 `pnpm pack`（缺失时回退 `npm pack --ignore-scripts`）打包；构建缓存按 SHA-256 校验幂等复用，避免打包时生成另一份资源。若站点以 `node_modules` 包形式（而非 `themes/dragonfly/` 目录）配合 `pnpm` 安装主题，因 Hexo 的主题脚本与渲染器加载器不追踪 pnpm symlink，需在安装时启用 `shamefullyHoist`（pnpm 10+ 写入 `pnpm-workspace.yaml` 的 `shamefullyHoist: true` 或传 `--config.shamefully-hoist=true`）。`release:prepare` 只准备文件；本地未设置 `RELEASE_TAG` 时允许工作区草稿，此时提交 SHA 不能单独代表草稿内容。
 
 正式演练使用与版本一致的标签，并设置 `RELEASE_TAG`。工具会验证标签版本、标签对应的 HEAD 和干净工作区。GitHub 发布工作流执行测试、准备归档、用归档验证独立安装，然后将同一产物交给发布任务。
 

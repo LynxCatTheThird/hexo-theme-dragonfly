@@ -22,7 +22,8 @@ hexo.extend.helper.register('postDesc', data => {
 
 hexo.extend.helper.register('cloudTags', function (options = {}) {
   const env = this
-  let { source, minfontsize, maxfontsize, limit, unit = 'px', orderby, order = 1, page = 'tags', custom_colors } = options
+  let { source, minfontsize, maxfontsize, limit, unit = 'px', order_by, orderby, order = 1, page = 'tags', custom_colors } = options
+  orderby = order_by || orderby
 
   const list = typeof source?.toArray === 'function' ? source.toArray() : Array.from(source || [])
 

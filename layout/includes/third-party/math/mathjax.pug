@@ -36,9 +36,10 @@ script(data-swup-reload-script).
           tex: !{JSON.stringify(tex).replace(/</g, '\\u003c')},
           chtml: !{JSON.stringify(mathjax.chtml).replace(/</g, '\\u003c')},
           options: {
-            enableMenu: !{mathjax.enableMenu},
+            enableMenu: !{mathjax.enable_menu},
+            lazyMargin: !{JSON.stringify(mathjax.lazy_margin || '200px')},
             menuOptions: { settings: { enrich: false } },
-            ...!{JSON.stringify(mathjax.options).replace(/</g, '\\u003c')}
+            ...!{JSON.stringify(mathjax.options || {}).replace(/</g, '\\u003c')}
           },
           startup: { typeset: false }
         }

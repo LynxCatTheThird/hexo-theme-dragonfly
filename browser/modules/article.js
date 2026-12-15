@@ -9,11 +9,10 @@ const addHighlightTool = $article => {
   const { highlightCopy, highlightLang, highlightHeightLimit, highlightFullpage, highlightMacStyle, plugin } = highLight
   const isHighlightShrink = GLOBAL_CONFIG_SITE.isHighlightShrink
   const isShowTool = highlightCopy || highlightLang || isHighlightShrink !== undefined || highlightFullpage || highlightMacStyle
-  const isNotHighlightJs = plugin !== 'highlight.js'
-  const isPrismjs = plugin === 'prismjs'
-  const $figureHighlight = isNotHighlightJs
-    ? [...new Set(Array.from($article.querySelectorAll('pre > code[class*="language-"]')).map(code => code.parentElement))]
-    : $article.querySelectorAll('figure.highlight')
+  const isWrappedHighlight = plugin === 'highlight.js' || plugin === 'shiki'
+  const $figureHighlight = isWrappedHighlight
+    ? $article.querySelectorAll('figure.highlight')
+    : [...new Set(Array.from($article.querySelectorAll('pre > code[class*="language-"]')).map(code => code.parentElement))]
 
   if (!((isShowTool || highlightHeightLimit) && $figureHighlight.length)) return
 
@@ -90,7 +89,7 @@ const addHighlightTool = $article => {
   const highlightCopyFn = (ele, clickEle) => {
     const $buttonParent = ele.parentNode
     $buttonParent.classList.add('copy-true')
-    const preCodeSelector = isNotHighlightJs ? 'pre code' : 'table .code pre'
+    const preCodeSelector = isWrappedHighlight ? 'table .code pre' : 'pre code'
     const codeElement = $buttonParent.querySelector(preCodeSelector)
     if (!codeElement) return
     copy(codeElement.innerText, clickEle)
@@ -162,14 +161,13 @@ const addHighlightTool = $article => {
       fragment.appendChild(ele)
     }
 
-    isNotHighlightJs ? item.parentNode.insertBefore(fragment, item) : item.insertBefore(fragment, item.firstChild)
+    isWrappedHighlight ? item.insertBefore(fragment, item.firstChild) : item.parentNode.insertBefore(fragment, item)
   }
 
   $figureHighlight.forEach(item => {
     let langName = ''
-    if (isNotHighlightJs) {
-      const newClassName = isPrismjs ? 'prismjs' : 'default'
-      dragonfly.wrap(item, 'figure', { class: `highlight ${newClassName}` })
+    if (!isWrappedHighlight) {
+      dragonfly.wrap(item, 'figure', { class: 'highlight default' })
     }
 
     if (!highlightLang) {
@@ -177,17 +175,14 @@ const addHighlightTool = $article => {
       return
     }
 
-    if (isNotHighlightJs) {
-      if (isPrismjs) {
-        langName = item.getAttribute('data-language') || 'Code'
-      } else {
-        const codeEl = item.querySelector('code')
-        const langClass = codeEl ? Array.from(codeEl.classList).find(cls => cls.startsWith('language-')) : ''
-        langName = langClass ? langClass.slice('language-'.length) : 'Code'
-      }
+    if (isWrappedHighlight) {
+      const dataLang = item.getAttribute('data-lang')
+      langName = dataLang || item.getAttribute('class').split(' ')[1]
+      if (!langName || langName === 'plain' || langName === 'text' || langName === 'shiki') langName = 'Code'
     } else {
-      langName = item.getAttribute('class').split(' ')[1]
-      if (langName === 'plain' || langName === undefined) langName = 'Code'
+      const codeEl = item.querySelector('code')
+      const langClass = codeEl ? Array.from(codeEl.classList).find(cls => cls.startsWith('language-')) : ''
+      langName = langClass ? langClass.slice('language-'.length) : 'Code'
     }
     createEle(`<div class="code-lang">${escapeHtml(langName)}</div>`, item)
   })

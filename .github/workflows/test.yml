@@ -14,11 +14,14 @@ jobs:
         node: [22, 24]
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: npm install --ignore-scripts --no-package-lock
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:integration
-      - run: npm run test:package
+      - run: pnpm install --ignore-scripts --config.lockfile=false
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:integration
+      - run: pnpm run test:package

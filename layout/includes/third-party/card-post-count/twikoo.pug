@@ -16,7 +16,7 @@ script(data-swup-reload-script).
       const runTwikoo = () => {
         if (signal.aborted) return
         twikoo.getCommentsCount({
-          envId: '!{theme.comments.twikoo.envId}',
+          envId: '!{theme.comments.twikoo.env_id}',
           region: '!{theme.comments.twikoo.region}',
           urls: getCommentUrl(),
           includeReply: false

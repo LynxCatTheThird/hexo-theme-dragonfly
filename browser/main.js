@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isShortDoc) return
 
       const currentTop = window.scrollY || document.documentElement.scrollTop
-      const isDown = isInitial ? false : currentTop > initTop
+      const delta = currentTop - initTop
       initTop = currentTop
       if (currentTop > 56) {
         if (flag === '') {
@@ -80,18 +80,23 @@ document.addEventListener('DOMContentLoaded', () => {
           $rightside?.classList.add('rightside-show')
         }
 
-        if (isDown) {
+        if (isInitial) {
+          // 初始加载、刷新或恢复滚动位置时停留在页面中部，不主动弹出漂浮顶栏，仅在真正上滚时显示。
+          $header?.classList.remove('nav-visible')
+          flag = 'down'
+        } else if (delta > 0) {
           if (flag !== 'down') {
             $header?.classList.remove('nav-visible')
             flag = 'down'
           }
-        } else if (flag !== 'up') {
+        } else if (delta < 0 && flag !== 'up') {
           $header?.classList.add('nav-visible')
           flag = 'up'
         }
       } else {
         flag = ''
-        if (currentTop === 0) {
+        // 兼容高分屏小数 scrollY（如 0.5px）以及在顶部 56px 内初次挂载或向下滚的情况，避免顶栏滞留漂浮。
+        if (currentTop <= 2 || isInitial || delta > 0) {
           $header?.classList.remove('nav-fixed', 'nav-visible')
         }
         $rightside?.classList.remove('rightside-show')

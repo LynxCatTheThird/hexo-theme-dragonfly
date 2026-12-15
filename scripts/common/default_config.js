@@ -70,7 +70,7 @@ module.exports = {
     hr_icon: {
       enable: true,
       icon: null,
-      icon_top: null
+      offset_top: null
     }
   },
   layout: {
@@ -161,7 +161,7 @@ module.exports = {
       limit: 40,
       color: false,
       custom_colors: null,
-      orderby: 'random',
+      order_by: 'random',
       order: 1,
       sort_order: null
     },
@@ -176,7 +176,7 @@ module.exports = {
     card_post_series: {
       enable: true,
       series_title: false,
-      orderBy: 'date',
+      order_by: 'date',
       order: -1
     },
     card_webinfo: {
@@ -301,7 +301,7 @@ module.exports = {
   },
   series: {
     enable: false,
-    orderBy: 'title',
+    order_by: 'title',
     order: 1,
     number: true
   },
@@ -310,25 +310,25 @@ module.exports = {
   markdown: {
     renderer: 'auto',
     html: true,
-    xhtmlOut: true,
+    xhtml_out: true,
     breaks: false,
     linkify: true,
     typographer: true,
     quotes: '“”‘’',
-    langPrefix: 'language-',
-    maxNesting: 100,
+    lang_prefix: 'language-',
+    max_nesting: 100,
     anchor: {
       enable: true,
       level: 1,
-      uniqueSlugStartIndex: 2,
-      tabIndex: false,
+      unique_slug_start_index: 2,
+      tab_index: false,
       permalink: false
     },
     tex: {
       enable: true,
       delimiters: 'all',
-      mathFence: false,
-      allowInlineWithSpace: false
+      math_fence: false,
+      allow_inline_with_space: false
     },
     plugins: {
       abbr: true,
@@ -348,13 +348,23 @@ module.exports = {
   },
   code_blocks: {
     theme: 'light',
-    macStyle: false,
+    mac_style: false,
     height_limit: false,
     word_wrap: false,
     copy: true,
     language: true,
     shrink: false,
-    fullpage: false
+    fullpage: false,
+    shiki: {
+      themes: {
+        light: 'material-theme-lighter',
+        dark: 'material-theme-darker'
+      },
+      line_number: true,
+      line_threshold: 0,
+      tab_replace: '',
+      exclude_languages: []
+    }
   },
   math: {
     use: null,
@@ -363,7 +373,8 @@ module.exports = {
     mathjax: {
       render: 'server',
       mhchem: false,
-      enableMenu: true,
+      enable_menu: true,
+      lazy_margin: '200px',
       tags: 'none',
       loader: {},
       output: {},
@@ -371,9 +382,7 @@ module.exports = {
       chtml: {
         scale: 1.1
       },
-      options: {
-        lazyMargin: '200px'
-      }
+      options: {}
     },
     katex: {
       mhchem: false,
@@ -428,15 +437,15 @@ module.exports = {
     chartjs: {
       enable: false,
       options: {},
-      fontColor: {
+      font_color: {
         light: 'rgba(0, 0, 0, 0.8)',
         dark: 'rgba(255, 255, 255, 0.8)'
       },
-      borderColor: {
+      border_color: {
         light: 'rgba(0, 0, 0, 0.1)',
         dark: 'rgba(255, 255, 255, 0.2)'
       },
-      scale_ticks_backdropColor: {
+      scale_ticks_backdrop_color: {
         light: 'transparent',
         dark: 'transparent'
       }
@@ -471,7 +480,7 @@ module.exports = {
       fuzzy_distance: 1,
       pagination: {
         enable: false,
-        hitsPerPage: 8
+        hits_per_page: 8
       },
       cdn: null
     },
@@ -486,7 +495,7 @@ module.exports = {
       use_extended_search: true,
       pagination: {
         enable: false,
-        hitsPerPage: 8
+        hits_per_page: 8
       },
       cdn: null
     },
@@ -497,7 +506,7 @@ module.exports = {
       preload: false,
       pagination: {
         enable: false,
-        hitsPerPage: 8
+        hits_per_page: 8
       }
     }
   },
@@ -515,13 +524,13 @@ module.exports = {
       option: null
     },
     twikoo: {
-      envId: null,
+      env_id: null,
       region: null,
       visitor: false,
       option: null
     },
     waline: {
-      serverURL: null,
+      server_url: null,
       bg: null,
       pageview: false,
       option: null
@@ -561,15 +570,6 @@ module.exports = {
       field: 'site',
       exclude: null
     }
-  },
-  pwa: {
-    enable: false,
-    manifest: null,
-    theme_color: null,
-    apple_touch_icon: null,
-    favicon_32_32: null,
-    favicon_16_16: null,
-    mask_icon: null
   },
   navigation: {
     enable: false,

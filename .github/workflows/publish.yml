@@ -27,15 +27,18 @@ jobs:
         with:
           ref: ${{ inputs.tag || github.event.release.tag_name }}
           fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: npm install --ignore-scripts --no-package-lock
-      - run: npm ls --all --json > "$RUNNER_TEMP/dragonfly-dependencies.json"
-      - run: npm test
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:integration
-      - run: npm run release:prepare
+      - run: pnpm install --ignore-scripts --config.lockfile=false
+      - run: pnpm list --depth Infinity --json > "$RUNNER_TEMP/dragonfly-dependencies.json"
+      - run: pnpm test
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm run test:integration
+      - run: pnpm run release:prepare
       - name: 验证归档的独立安装
         run: node test/package.cjs "dist/release/$(node -p "require('./dist/release/release.json').archive")"
       - uses: actions/upload-artifact@v4

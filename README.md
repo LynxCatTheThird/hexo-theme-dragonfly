@@ -25,22 +25,23 @@
 
 ```sh
 git clone -b dev --depth 1 https://github.com/LynxCatTheThird/hexo-theme-dragonfly.git themes/dragonfly
-npm install --prefix themes/dragonfly --omit=dev --no-package-lock
+pnpm --dir themes/dragonfly install --prod --config.lockfile=false
+# 或使用 npm：npm install --prefix themes/dragonfly --omit=dev --no-package-lock
 cp themes/dragonfly/_config.yml _config.dragonfly.yml
 ```
 
-在站点 `_config.yml` 中设置 `theme: dragonfly`，随后运行 `npx hexo generate` 或 `npx hexo server`。日常设置写入根目录的 `_config.dragonfly.yml`，站点内容和自定义资源放在站点的 `source/` 中。
+在站点 `_config.yml` 中设置 `theme: dragonfly`（推荐同时设置 `syntax_highlighter: shiki` 启用构建期双主题代码高亮），随后运行 `pnpm exec hexo generate` 或 `pnpm exec hexo server`（亦兼容 `npx hexo ...`）。日常设置写入根目录的 `_config.dragonfly.yml`，站点内容和自定义资源放在站点的 `source/` 中。
 
-分发包名为 `hexo-theme-dragonfly`。公开 npm 发布完成前，使用上述 Git 安装方式；归档安装与发布步骤见[开发文档](docs/development.md)。
+推荐的新站点最小生产配置与常见组合见[配置指南](docs/configuration.md#推荐生产配置最佳实践)。分发包名为 `hexo-theme-dragonfly`，公开 npm 发布完成前使用上述 Git 安装方式；归档安装与发布步骤见[开发文档](docs/development.md)。
 
 ## 常用功能
 
-- 布局：响应式页面、侧栏、文章目录、阅读模式与深色模式。
-- 内容：代码工具栏、标签插件、KaTeX 与 MathJax 预渲染、ECharts、Chart.js 和 Mermaid。
-- 交互：Swup 导航、内置 MiniSearch / Fuse.js / Pagefind 三套本地搜索引擎、原生图片懒加载与图片灯箱。
-- 站点：Artalk、Twikoo、Waline 评论，访问统计、结构化数据与 CDN 配置。
+- 布局与交互：响应式卡片布局、侧栏、文章目录、阅读模式、深色模式、Swup 无刷新导航与零依赖顶部进度条。
+- 写作与渲染：内置 Markdown 扩展（脚注、任务列表、剧透黑幕、上下标、高亮标记）、Shiki / Highlight.js 构建期代码高亮、KaTeX 与 MathJax 预渲染、ECharts、Chart.js 与 Mermaid。
+- 检索与媒体：内置 MiniSearch / Fuse.js / Pagefind 三套零外部服务的本地搜索引擎、原生图片懒加载与 PhotoSwipe v5 / medium-zoom 灯箱。
+- 站点与规范：Artalk、Twikoo、Waline 评论，访问统计、文章字数与阅读时长、外链 `nofollow`、结构化数据、AI 参与标识与多 CDN 提供商托管。
 
-具体开关、默认值和第三方服务参数以 [\_config.yml](_config.yml) 为准。更新前保存站点配置，更新后按[迁移说明](docs/migration.md)核对公开接口。
+以上能力均已内置，站点无需额外安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount` 或 `hexo-pangu` 等同类插件。具体开关、默认值与第三方服务参数以 [\_config.yml](_config.yml) 为准，字段统一采用小写 `snake_case`；更新前请先备份站点配置，更新后按[迁移说明](docs/migration.md)核对变更。
 
 ## 贡献
 
@@ -56,7 +57,7 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 
 ### 设计与实现参考
 
-- **[Redefine](https://github.com/EvanNotFound/hexo-theme-redefine)**（EvanNotFound 及贡献者）：参考了其 CDN 配置体系、Swup 无刷新导航接入以及主题架构设计。
+- **[Redefine](https://github.com/EvanNotFound/hexo-theme-redefine)**（EvanNotFound 及贡献者）：设计思路启发（独立从零实现，未复用其 GPL-3.0 源码），借鉴了多 CDN 提供商配置体系、Swup 无刷新导航与主题模块化架构理念。
 - **[@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)**：内置 MiniSearch 引擎的客户端中文词典回溯切分与多级模糊召回级联借鉴了其实现思路。
 - **[VitePress](https://github.com/vuejs/vitepress)** 与 **[Pagefind](https://github.com/Pagefind/pagefind)**：命令面板式搜索弹层布局、分类/标签快筛与小节 `#` 标题锚点子结果交互参考了二者的实践。
 - **[Emil Kowalski](https://emilkowal.ski/)**、**[Josh W. Comeau](https://www.joshwcomeau.com/)** 与 **[CSS-Tricks](https://css-tricks.com/)**：正文多行链接（`article_style.link`）的双层底线阻尼划过、`@media (hover: hover)` 触屏防粘滞隔离、外链图标悬停微动以及暗色低眩光配色（参照 GitHub Dark 柔和亮蓝原则）参考了其前端交互与排版实践。
@@ -68,7 +69,8 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 - **[MiniSearch](https://github.com/lucaong/minisearch)**（Luca Ongaro）、**[Fuse.js](https://github.com/krisk/Fuse)**（Kiro Risk）与 **[Pagefind](https://github.com/Pagefind/pagefind)**：驱动内置的三套本地搜索引擎。
 - **[Swup](https://github.com/swup/swup)**：提供无刷新页面导航与插件生命周期机制。
 - **[markdown-it](https://github.com/markdown-it/markdown-it)** 与 **[mdit-plugins](https://github.com/mdit-plugins/mdit-plugins)**（`@mdit/plugin-*`）：驱动内置 Markdown 渲染与扩展语法。
-- **[normalize.css](https://github.com/necolas/normalize.css)**、**[Prism](https://github.com/PrismJS/prism)** 与 **[Prism Themes](https://github.com/PrismJS/prism-themes)**：提供基础样式重置与代码差异高亮适配。
+- **[Shiki](https://github.com/shikijs/shiki)**（Pine Wu、Anthony Fu 及贡献者）与 **[normalize.css](https://github.com/necolas/normalize.css)**：提供构建期 TextMate 双主题代码高亮与基础样式重置。
+- **[PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)**（Dmitry Semenov）与 **[medium-zoom](https://github.com/francoischalifour/medium-zoom)**（François Chalifour）：提供 MIT 许可的画廊式与轻量原位图片灯箱。
 - **[Lorc — Dragonfly](https://game-icons.net/1x1/lorc/dragonfly.html)**（Game-icons.net）：项目蜻蜓标志与站点图标原图，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用，调整了配色和显示尺寸。
 
 ## 许可证

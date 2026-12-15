@@ -2,7 +2,7 @@
 
 # 文章写作
 
-正文使用 Markdown，主题标签由 Hexo 在构建时展开。以下示例按内置 Markdown 渲染器编写，启用方式见[配置指南](configuration.md#markdown-与公式)。
+正文使用 Markdown，主题标签由 Hexo 在构建时展开。以下示例按内置 Markdown 渲染器编写，启用方式见[配置指南](configuration.md#markdown代码高亮与公式)。
 
 ## 文章头部
 
@@ -34,11 +34,28 @@ comments: true
 | `toc_style_simple`         | 当前文章的简化目录布局                                        |
 | `aside`                    | `false` 隐藏当前文章或独立页面的侧栏                          |
 | `comments`                 | `false` 隐藏当前页评论区                                      |
-| `noticeOutdate`            | `false` 关闭当前文章的时效过期提示                            |
+| `outdate`                  | `false` 关闭当前文章的时效过期提示（兼容旧字段 `noticeOutdate`）|
 | `indexing`                 | `false` 将当前文章或页面排除出内置搜索索引                    |
 | `series`                   | 当前文章所属系列名称，用于系列标签与侧栏卡片                  |
 
 目录根据正文标题生成。归档、标签和分类详情页的侧栏由主题 `aside.display` 控制。
+
+## 代码块与扩展语法
+
+内置 Markdown 渲染器默认开启以下常用行内与块级扩展（可在 `markdown.plugins` 中按项开关）：
+
+- 剧透黑幕：`!!隐藏内容!!`（模糊遮罩，悬停或点击后显现）
+- 文本高亮：`==重点内容==`、下划线 `++新增内容++`、上下标 `H~2~O` / `2^10^`
+- 脚注 `[^1]`、定义列表、缩写说明与任务列表 `- [x] 已完成`
+
+使用 `syntax_highlighter: shiki` 时，围栏代码块自动跟随深浅色模式切换，无需客户端高亮脚本；也可通过 Hexo 的 `codeblock` 标签附加标题、起始行号与重点行标记：
+
+```markdown
+{% codeblock demo.js lang:js first_line:10 mark:11 %}
+const a = 1
+const b = a + 1
+{% endcodeblock %}
+```
 
 ## 数学公式
 
@@ -83,7 +100,7 @@ A[开始] --> B[完成]
 {% endmermaid %}
 ```
 
-`charts.mermaid.code_write` 适配渲染后形如 `pre > code.mermaid` 的代码块。当前内置渲染器配合默认高亮时，普通围栏会成为代码展示，使用上述标签即可生成图表。单图参数可写在标签首个参数中，例如 `{% mermaid {"theme":"forest"} %}`；使用紧凑 JSON，避免空格拆分参数。
+`charts.mermaid.code_write: true` 可直接渲染普通 ` ```mermaid ` 围栏代码块：使用 `syntax_highlighter: shiki` 时会自动跳过 `mermaid` 围栏开箱即用；使用 `highlight.js` 时需同时在站点 `_config.yml` 的 `highlight.exclude_languages` 中加入 `mermaid`。单图参数可写在标签首个参数中，例如 `{% mermaid {"theme":"forest"} %}`；使用紧凑 JSON，避免空格拆分参数。
 
 ### Chart.js
 
@@ -171,4 +188,4 @@ A[开始] --> B[完成]
 
 ### 文章系列
 
-启用 `series.enable`，并为相关文章设置相同的 `series` 名称。正文中的 `{% series %}` 使用当前文章的系列，`{% series 教程 %}` 指定系列。排序由 `series.orderBy` 和 `series.order` 决定，`series.number` 控制编号列表。
+启用 `series.enable`，并为相关文章设置相同的 `series` 名称。正文中的 `{% series %}` 使用当前文章的系列，`{% series 教程 %}` 指定系列。排序由 `series.order_by` 和 `series.order` 决定，`series.number` 控制编号列表。

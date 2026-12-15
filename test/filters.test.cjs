@@ -114,9 +114,9 @@ test('the three retained comment systems render their integrations', () => {
     const theme = structuredClone(defaults)
     theme.comments.use = [name]
     theme.asset = {}
-    theme.comments.waline.serverURL = "https://comments.invalid"
-    theme.comments.artalk.server = "https://comments.invalid"
-    theme.comments.twikoo.envId = "https://comments.invalid"
+    theme.comments.waline.server_url = 'https://comments.invalid'
+    theme.comments.artalk.server = 'https://comments.invalid'
+    theme.comments.twikoo.env_id = 'https://comments.invalid'
     const locals = { theme, page: {}, _p: key => key, url_for: value => value || '', partial: () => '' }
     const root = path.resolve(__dirname, '../layout/includes/third-party')
     const html = pug.renderFile(path.join(root, 'comments/index.pug'), locals)
@@ -597,7 +597,7 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
       { name: 'Mid', path: '/t/m', length: 5 },
       { name: 'Big', path: '/t/b', length: 10 }
     ],
-    orderby: 'length',
+    order_by: 'length',
     order: 'desc',
     limit: 2,
     minfontsize: 1,
@@ -611,7 +611,7 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
   let seriesTag
   load('scripts/tag/series.js', {
     config: { url: 'https://example.test', root: '/' },
-    theme: { config: { series: { enable: true, orderBy: 'title', order: 1, number: false }, aside: { card_post_series: { enable: false } } } },
+    theme: { config: { series: { enable: true, order_by: 'title', order: 1, number: false }, aside: { card_post_series: { enable: false } } } },
     model: () => ({
       toArray: () => [
         { series: 'Guide', title: undefined, path: 'a/', date: null },
@@ -628,7 +628,7 @@ test('shuoshuo、flink、newest-comments、cloudTags 与 series 边界回归', (
   assert.ok(seriesHtml.includes('Alpha'))
 })
 
-test('aside_categories、findArchivesTitle、aside_archives、navigation、prismjs 与边界模板回归', () => {
+test('aside_categories、findArchivesTitle、aside_archives、navigation、代码高亮切换与边界模板回归', () => {
   const pug = require('pug')
   const theme = structuredClone(require('../scripts/common/default_config'))
   const helpers = {}
@@ -694,19 +694,38 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、prism
   const navCfg = JSON.parse(navHtml.match(/data-navigation="([^"]+)"/)[1].replace(/&quot;/g, '"'))
   assert.deepEqual(navCfg.exclude, ['/blog/policy/', '/blog/custom/'])
 
-  // prismjs.pug 优先遵循 syntax_highlighter 且禁用 async Worker。
-  const prismSkip = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/prismjs.pug'), {
-    theme: { asset: { prismjs_js: '/p.js', prismjs_autoloader: '/a.js', prismjs_lineNumber_js: '/l.js' } },
-    config: { syntax_highlighter: 'highlight.js', prismjs: { enable: true, preprocess: false } },
-    url_for: v => v
+  // PWA 已彻底移除；head/config.pug 与 stylus.js 支持 highlight.js 与 shiki 无缝切换。
+  assert.equal(theme.pwa, undefined)
+  assert.ok(!fs.existsSync(path.resolve(__dirname, '../layout/includes/head/pwa.pug')))
+  assert.ok(!fs.existsSync(path.resolve(__dirname, '../layout/includes/third-party/prismjs.pug')))
+  const headTpl = fs.readFileSync(path.resolve(__dirname, '../layout/includes/head.pug'), 'utf8')
+  assert.ok(!headTpl.includes('pwa.pug'))
+
+  const renderHeadConfig = syntaxHighlighter => pug.renderFile(path.resolve(__dirname, '../layout/includes/head/config.pug'), {
+    theme: { ...theme, asset: { ...theme.asset, egjs_infinitegrid: '/ig.js' } },
+    config: { root: '/', title: 'Demo', author: 'Neon', syntax_highlighter: syntaxHighlighter, highlight: { enable: true } },
+    url_for: v => v,
+    _p: k => k,
+    safeJSON: JSON.stringify
   })
-  assert.equal(prismSkip.trim(), '')
-  const prismRun = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/prismjs.pug'), {
-    theme: { asset: { prismjs_js: '/p.js', prismjs_autoloader: '/a.js', prismjs_lineNumber_js: '/l.js' } },
-    config: { syntax_highlighter: 'prismjs', prismjs: { enable: true, preprocess: false } },
-    url_for: v => v
-  })
-  assert.ok(prismRun.includes('highlightAllUnder?.($article, false)'))
+  assert.ok(renderHeadConfig('highlight.js').includes('"plugin":"highlight.js"'))
+  assert.ok(renderHeadConfig('shiki').includes('"plugin":"shiki"'))
+
+  for (const [engine, expHl, expShiki] of [['highlight.js', true, false], ['shiki', false, true]]) {
+    const defines = {}
+    let stylusCb
+    load('scripts/events/stylus.js', {
+      config: { syntax_highlighter: engine, highlight: { enable: true, line_number: true }, language: ['zh-CN'] },
+      theme: { config: theme },
+      extend: { filter: { register: (_, fn) => { stylusCb = fn } } }
+    })
+    const styleMock = { define (k, v) { defines[k] = v; return this } }
+    stylusCb(styleMock)
+    assert.equal(defines.$highlight_enable, expHl)
+    assert.equal(defines.$shiki_enable, expShiki)
+    assert.equal(defines.$shiki_line_number, true)
+    assert.equal(defines.$prismjs_enable, undefined)
+  }
 
   // 404.pug 无图时不渲染 /null；config_site.pug 对说说页禁用 isToc；rightside.pug 裁剪空格并在无隐藏项时隐藏齿轮。
   const err404 = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/404.pug'), {
@@ -1003,4 +1022,132 @@ test('零依赖时区日期格式化与内置外链 nofollow 滤波器', () => {
   assert.ok(out.includes('<a href="/local/">Local</a>'))
   assert.ok(out.includes('<a href="https://ext.example/dup" rel="nofollow external noreferrer">Dup</a>'))
   assert.ok(out.includes('<pre><code><a href="https://code.example/">Code</a></code></pre>'))
+})
+
+test('Shiki 构建期双主题高亮、语言按需预热与 Highlight.js 切换回归', async () => {
+  const {
+    extractCodeLanguages,
+    ensureShikiLoaded,
+    highlightShiki,
+    disposeShiki
+  } = require('../scripts/common/shiki')
+
+  const extracted = extractCodeLanguages([
+    '<!--\n```go\nfunc ignored() {}\n```\n-->',
+    '```js mark:2',
+    'const x = 1',
+    '```',
+    '~~~rust',
+    'fn main() {}',
+    '~~~',
+    '{% codeblock demo.py lang:python %}',
+    'print(1)',
+    '{% endcodeblock %}',
+    '```',
+    'plain block',
+    '```'
+  ].join('\n'))
+  assert.equal(extracted.hasCodeBlock, true)
+  assert.deepEqual(extracted.langs.sort(), ['js', 'python', 'rust'])
+  assert.deepEqual(extractCodeLanguages('No code here.'), { hasCodeBlock: false, langs: [] })
+
+  const mockHexo = {
+    config: { syntax_highlighter: 'shiki' },
+    theme: {
+      config: {
+        code_blocks: {
+          shiki: {
+            themes: { light: 'material-theme-lighter', dark: 'material-theme-darker' },
+            line_number: true,
+            line_threshold: 0,
+            tab_replace: '  ',
+            exclude_languages: ['rawlang']
+          }
+        },
+        charts: { mermaid: { enable: true, code_write: true } }
+      }
+    },
+    log: { warn: () => {} }
+  }
+
+  try {
+    await ensureShikiLoaded({ themes: ['material-theme-lighter', 'material-theme-darker'], langs: ['js', 'unknown-xyz-lang'], hexo: mockHexo })
+    const jsHtml = highlightShiki('const a = "<tag>&";\n\treturn a + 1;', {
+      lang: 'js',
+      mark: [11],
+      firstLine: 10,
+      caption: '<span>demo.js</span>'
+    }, mockHexo)
+    assert.ok(jsHtml.startsWith('<figure class="highlight shiki js" data-lang="js" style="'))
+    assert.ok(jsHtml.includes('--shiki-light:'))
+    assert.ok(jsHtml.includes('--shiki-dark:'))
+    assert.ok(jsHtml.includes('--shiki-light-bg:'))
+    assert.ok(jsHtml.includes('--shiki-dark-bg:'))
+    assert.ok(jsHtml.includes('<figcaption><span>demo.js</span></figcaption>'))
+    assert.ok(jsHtml.includes('<td class="gutter"><pre><span class="line">10</span><br><span class="line">11</span><br></pre></td>'))
+    assert.ok(jsHtml.includes('<span class="line marked">'))
+    assert.ok(jsHtml.includes('&lt;tag&gt;&amp;'))
+
+    // 关闭行号时不输出 .gutter，仍保留 figure.highlight.shiki 结构。
+    const noGutter = highlightShiki('const y = 2;', { lang: 'js', line_number: false }, mockHexo)
+    assert.ok(noGutter.includes('figure class="highlight shiki js"'))
+    assert.ok(!noGutter.includes('class="gutter"'))
+
+    // wrap: false 且无行号时输出 <pre class="shiki"><code>...</code></pre>。
+    const unwrapped = highlightShiki('const z = 3;', { lang: 'js', line_number: false, wrap: false }, mockHexo)
+    assert.ok(unwrapped.startsWith('<pre class="shiki" style="'))
+    assert.ok(unwrapped.includes('<code class="language-js">'))
+
+    // exclude_languages 与 mermaid.code_write 均原样输出原始 <pre><code>。
+    assert.equal(highlightShiki('a < b', { lang: 'rawlang' }, mockHexo), '<pre><code class="language-rawlang">a &lt; b</code></pre>')
+    assert.equal(highlightShiki('graph TD\nA-->B', { lang: 'mermaid' }, mockHexo), '<pre><code class="language-mermaid">graph TD\nA--&gt;B</code></pre>')
+
+    // 未知语言安全回退为纯文本渲染而不抛错。
+    const fallbackHtml = highlightShiki('hello world', { lang: 'unknown-xyz-lang' }, mockHexo)
+    assert.ok(fallbackHtml.includes('data-lang="unknown-xyz-lang"'))
+    assert.ok(fallbackHtml.includes('hello world'))
+
+    // 过滤器在 syntax_highlighter 为 highlight.js 时跳过 Shiki 预热，为 shiki 时正常注册高亮器。
+    let preFilter
+    let shikiExec
+    load('scripts/filters/shiki.js', {
+      config: { syntax_highlighter: 'highlight.js' },
+      theme: mockHexo.theme,
+      on: () => {},
+      extend: {
+        filter: { register: (_, fn) => { preFilter = fn } },
+        highlight: { register: (name, fn) => { if (name === 'shiki') shikiExec = fn } }
+      }
+    })
+    assert.equal(typeof shikiExec, 'function')
+    const skipped = await preFilter({ content: '```python\nprint(1)\n```' })
+    assert.equal(skipped.content, '```python\nprint(1)\n```')
+  } finally {
+    disposeShiki()
+  }
+})
+
+test('默认配置与 _config.yml 键结构完全一致且全量采用小写 snake_case', () => {
+  const yaml = require('js-yaml')
+  const defaults = require('../scripts/common/default_config')
+  const parsed = yaml.load(fs.readFileSync(path.resolve(__dirname, '../_config.yml'), 'utf8'))
+
+  const collectPaths = (obj, prefix = '', acc = []) => {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return acc
+    for (const [key, value] of Object.entries(obj)) {
+      const full = prefix ? `${prefix}.${key}` : key
+      acc.push(full)
+      if (value && typeof value === 'object' && !Array.isArray(value)) {
+        collectPaths(value, full, acc)
+      }
+    }
+    return acc
+  }
+
+  const defaultPaths = collectPaths(defaults)
+  const yamlPaths = collectPaths(parsed)
+  assert.deepEqual(yamlPaths, defaultPaths)
+
+  const badKeys = defaultPaths.filter(p => p.split('.').some(seg => !/^[a-z0-9_]+$/.test(seg)))
+  assert.deepEqual(badKeys, [])
 })

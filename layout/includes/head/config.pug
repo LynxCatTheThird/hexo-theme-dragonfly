@@ -23,7 +23,7 @@
       fuzzy_distance: fuzzy_distance ?? 1,
       pagination: {
         enable: Boolean(pagination && pagination.enable),
-        hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
+        hits_per_page: Math.max(1, parseInt(pagination && pagination.hits_per_page, 10) || 8)
       },
       languages: searchLanguages
     }
@@ -43,7 +43,7 @@
       use_extended_search: use_extended_search !== false,
       pagination: {
         enable: Boolean(pagination && pagination.enable),
-        hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
+        hits_per_page: Math.max(1, parseInt(pagination && pagination.hits_per_page, 10) || 8)
       },
       languages: searchLanguages
     }
@@ -59,7 +59,7 @@
       preload: Boolean(preload),
       pagination: {
         enable: Boolean(pagination && pagination.enable),
-        hitsPerPage: Math.max(1, parseInt(pagination && pagination.hitsPerPage, 10) || 8)
+        hits_per_page: Math.max(1, parseInt(pagination && pagination.hits_per_page, 10) || 8)
       },
       languages: searchLanguages
     }
@@ -79,16 +79,15 @@
   }
 
   const highlightCfg = config.highlight || {}
-  const prismjsCfg = config.prismjs || {}
-  let highlightProvider = config.syntax_highlighter || (highlightCfg.enable ? 'highlight.js' : prismjsCfg.enable ? 'prismjs' : null)
-  const { copy, language, height_limit, fullpage, macStyle } = theme.code_blocks
+  let highlightProvider = config.syntax_highlighter || (highlightCfg.enable ? 'highlight.js' : null)
+  const { copy, language, height_limit, fullpage, mac_style } = theme.code_blocks
   const highlight = {
     plugin: highlightProvider,
     highlightCopy: copy,
     highlightLang: language,
     highlightHeightLimit: height_limit,
     highlightFullpage: fullpage,
-    highlightMacStyle: macStyle
+    highlightMacStyle: mac_style
   }
 
 script(data-swup-theme).
@@ -119,6 +118,7 @@ script(data-swup-theme).
     copyright: !{safeJSON(copyright)},
     lightbox: !{safeJSON(theme.media.lightbox.use || 'null')},
     lightboxSrc: !{safeJSON(theme.media.lightbox.use ? url_for(theme.asset[theme.media.lightbox.use]) : '')},
+    lightboxCoreSrc: !{safeJSON(theme.media.lightbox.use === 'photoswipe' ? url_for(theme.asset.photoswipe_core) : '')},
     lightboxOptions: !{safeJSON(theme.media.lightbox.options || {})},
     infinitegrid: {
       js: !{safeJSON(url_for(theme.asset.egjs_infinitegrid))},

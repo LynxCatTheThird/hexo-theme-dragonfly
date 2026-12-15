@@ -22,16 +22,18 @@ egjs_infinitegrid:
   other_name: egjs-infinitegrid
   file: dist/infinitegrid.min.js
   version: 4.13.1
-fancybox:
-  name: '@fancyapps/ui'
-  file: dist/fancybox/fancybox.umd.js
-  other_name: fancyapps-ui
-  version: 6.1.15
-fancybox_css:
-  name: '@fancyapps/ui'
-  file: dist/fancybox/fancybox.css
-  other_name: fancyapps-ui
-  version: 6.1.15
+photoswipe:
+  name: photoswipe
+  file: dist/umd/photoswipe-lightbox.umd.min.js
+  version: 5.4.4
+photoswipe_core:
+  name: photoswipe
+  file: dist/umd/photoswipe.umd.min.js
+  version: 5.4.4
+photoswipe_css:
+  name: photoswipe
+  file: dist/photoswipe.css
+  version: 5.4.4
 fontawesome:
   name: '@fortawesome/fontawesome-free'
   file: css/all.min.css
@@ -54,21 +56,6 @@ mermaid:
   name: mermaid
   file: dist/mermaid.min.js
   version: 12.4.1
-prismjs_autoloader:
-  name: prismjs
-  file: plugins/autoloader/prism-autoloader.min.js
-  other_name: prism
-  version: 1.30.0
-prismjs_js:
-  name: prismjs
-  file: prism.js
-  other_name: prism
-  version: 1.30.0
-prismjs_lineNumber_js:
-  name: prismjs
-  file: plugins/line-numbers/prism-line-numbers.min.js
-  other_name: prism
-  version: 1.30.0
 twikoo:
   name: twikoo
   file: dist/twikoo.all.min.js
@@ -77,12 +64,12 @@ waline_css:
   name: '@waline/client'
   file: dist/waline.css
   other_name: waline
-  version: 3.16.3
+  version: 3.17.0
 waline_js:
   name: '@waline/client'
   file: dist/waline.js
   other_name: waline
-  version: 3.16.3
+  version: 3.17.0
 swup:
   name: swup
   file: dist/Swup.umd.js

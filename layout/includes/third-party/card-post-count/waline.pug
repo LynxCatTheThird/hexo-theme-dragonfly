@@ -1,7 +1,7 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-if theme.comments.waline && theme.comments.waline.serverURL
-  - const serverURL = theme.comments.waline.serverURL.replace(/\/+$/, '')
+if theme.comments.waline && theme.comments.waline.server_url
+  - const serverURL = theme.comments.waline.server_url.replace(/\/+$/, '')
   script(data-swup-reload-script).
     (() => {
       async function loadWaline () {

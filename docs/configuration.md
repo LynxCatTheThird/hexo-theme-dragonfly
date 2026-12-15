@@ -16,54 +16,90 @@
 
 在当前支持的 Hexo 加载流程中，优先级为：站点 `theme_config` → 站点 `_config.dragonfly.yml` → 主题配置与程序默认值。嵌套对象逐层合并；数组可能合并而非整体替换，因此菜单、评论服务和图片列表等设置宜集中写在同一处。
 
-字段名统一采用小写 `snake_case`（如 `cdn`、`seo.open_graph`、`notice.outdate`、`notice.ai`）。`false` 是布尔值，`'false'` 是字符串；`null` 与空值的具体作用取决于字段说明。包含 `#` 的颜色值使用引号。
+字段名统一采用小写 `snake_case`（如 `cdn`、`seo.open_graph`、`code_blocks.mac_style`、`notice.outdate`、`notice.ai`）。`false` 是布尔值，`'false'` 是字符串；包含 `#` 的颜色值保留单引号，空对象改写多行配置时删去原有的 `{}` 或 `null`。
 
-修改配置后重新运行 `npx hexo generate`。调整主题目录、渲染器或构建路径时，先运行 `npx hexo clean` 清理旧输出与数据库缓存。
+修改配置后运行 `pnpm exec hexo generate`（兼容 `npx hexo generate`）。切换高亮引擎、渲染器或路径设置时，先运行 `pnpm exec hexo clean` 清理旧输出与数据库缓存。
 
-### 注释示例、空行与缩进
+## 推荐生产配置（最佳实践）
 
-配置文件中的空行用于分组，不改变 YAML 层级；层级由空格缩进决定，每级使用两个空格。使用注释示例时，只移除配置行开头的 `# `，保留其余缩进，说明文字和分组标题继续保持注释。在已有段内填写，同一层使用一个同名键。
+以下组合覆盖绝大多数现代个人博客的需求，无外部搜索/压缩服务依赖，客户端零多余运行时：
 
-例如 `cdn` 中的这一行：
+站点 `_config.yml`：
 
 ```yaml
-cdn:
-  option:
-    # fontawesome: https://cdn.example.com/fontawesome/css/all.min.css
+theme: dragonfly
+syntax_highlighter: shiki # 构建期双主题高亮，零客户端 JS
+external_link:
+  enable: true
+  field: site
 ```
 
-取消该配置行的注释并填写实际地址后：
+站点 `_config.dragonfly.yml`（只需写入需要覆盖的项，未写项自动继承主题默认配置）：
 
 ```yaml
-cdn:
-  option:
-    fontawesome: https://cdn.example.com/fontawesome/css/all.min.css
+darkmode:
+  enable: true
+  auto_change: 1 # 跟随系统深浅色
 
-    # 其他资源仍可保持注释。
-    # katex:
-```
+appearance:
+  preloader: true # 零依赖顶部细进度条
 
-`katex:` 即使取消注释，留空也仍是 `null`，主题会沿用 provider 的地址。示例域名、图片路径和账号需要替换为实际值。
+markdown:
+  renderer: theme # 使用主题内置 Markdown 扩展与公式预处理
 
-URL 本身保持在一个物理行上；编辑器的视觉自动折行不影响文件。一个 URL 拆到多个物理行时，YAML 可能在中间插入空格，导致主题拒绝该地址。地址也可以整体放到下一行，但必须再缩进一级：
+code_blocks:
+  mac_style: true
+  height_limit: 200
+  fullpage: true
+  shiki:
+    themes:
+      light: material-theme-lighter
+      dark: material-theme-darker
 
-```yaml
-cdn:
-  option:
-    fontawesome: https://cdn.example.com/fontawesome/css/all.min.css
-```
-
-带子项的空配置使用 `menu:` 这类写法，便于直接启用下方的注释示例。原来写成 `menu: null` 时，要先删去同一行的 `null`，再添加缩进子项。`options: {}` 改为多行对象时也要移除 `{}`，例如：
-
-```yaml
 math:
+  use: katex # 或 mathjax（默认 server 模式构建期输出 SVG）
+  per_page: true
   katex:
-    options:
-      macros:
-        '\RR': '\mathbb{R}'
+    mhchem: true
+    copy_tex: true
+
+article_style:
+  link:
+    enable: true
+    external_icon: true
+
+media:
+  lazyload:
+    enable: true
+    field: post
+  lightbox:
+    use: photoswipe # 或 medium_zoom
+
+search:
+  use: minisearch # 300 篇以上建议改用 pagefind
+
+seo:
+  open_graph:
+    enable: true
+  structured_data:
+    enable: true
+  nofollow:
+    enable: true
+    field: site
+
+navigation:
+  enable: true
+  cache: true
+  preload: true
+
+cdn:
+  internal_provider: local
+  third_party_provider: npmmirror # 海外站点可选 jsdelivr / unpkg
 ```
 
-YAML 的 `>-` 会将普通换行折叠为空格。它适合将 HTML 在属性之间换行，例如站点的字体 `<link>`；单个 URL 内部的换行应避免使用这种写法。
+> [!TIP]
+> 使用 Dragonfly 时，站点**无需**安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount`、`hexo-pangu`、`hexo-renderer-markdown-it-plus` 或独立代码高亮插件；上述能力均已内置并集成到主题构建与页面生命周期中。
+> 使用 `pnpm` 安装主题依赖并配合子模块时，按 [README](../README.md#安装) 执行即可。
 
 ## 站点标识、菜单与外观
 
@@ -95,7 +131,9 @@ social:
 
 `appearance.preloader` 开启零外部依赖的内置顶部细进度条，自带防闪烁延迟阈值（极快切页或首屏不闪现），在 Swup 切页与慢速首屏时均自动生效。
 
-侧栏卡片通过各自的 `enable` 开关控制。`aside.card_categories.expand` 为 `none` 时显示完整层级，为 `true` 或 `false` 时提供默认展开或折叠的分组。当前 `sort_order` 是保留字段，卡片位置由模板决定。
+侧栏卡片通过各自的 `enable` 开关控制。`aside.card_categories.expand` 为 `none` 时显示完整层级，为 `true` 或 `false` 时提供默认展开或折叠的分组。`sort_order` 对应侧栏粘性容器内的 CSS flex `order` 整数，数值越小越靠前，留空则按模板默认顺序排列。
+
+右下角工具栏 `rightside.item_order` 可通过逗号分隔的键名（`readmode, darkmode, hide_aside, toc, comment`）自定义折叠在齿轮内（`hide`）与常驻显示（`show`）的按钮顺序。`appearance.hr_icon` 控制水平分割线图标，其中 `icon` 为 Font Awesome Unicode（默认 `\f0c4`），`offset_top` 为图标垂直偏移（默认 `-10px`，更换图标后可用于微调居中）。
 
 页脚导航采用分组列表：
 
@@ -140,9 +178,9 @@ footer:
 
 `no-lazyload` 类保留立即加载，`no-lightbox` 类让图片使用普通点击行为。`media.figcaption` 开启后，图注优先使用图片的 `title`，其次使用 `alt`。
 
-`media.lightbox.use` 选择 `fancybox` 或 `medium_zoom`；`media.lightbox.options` 传给所选查看器。已有图片链接保持原链接，主题会为未链接的图片添加查看器入口。
+`media.lightbox.use` 选择 `photoswipe`（MIT 全功能画廊，支持手势捏合缩放、滚轮缩放、图注与自动自然宽高探测，点击图片时再按需加载核心）或 `medium_zoom`（轻量原位放大）；`media.lightbox.options` 传给所选查看器。已有图片链接保持原链接，主题会为未链接的图片添加查看器入口。
 
-## Markdown 与公式
+## Markdown、代码高亮与公式
 
 | `markdown.renderer` | 行为                                                 |
 | ------------------- | ---------------------------------------------------- |
@@ -170,7 +208,39 @@ math:
 
 KaTeX 在构建时生成 HTML；MathJax 的 `server` 模式在构建时生成 SVG。这两种方式的公开文章公式均可在关闭 JavaScript 后阅读。MathJax 的 `client` 模式在浏览器渲染，适合需要其客户端扩展的场景。
 
-KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX 处理，`loader`、`output`、`chtml`、`options` 及菜单设置用于客户端模式。两种引擎的 `mhchem` 分别启用化学公式支持。TeX 复制功能还需要 `post.copy.enable: true`。
+KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX 处理，`loader`、`output`、`chtml`、`enable_menu`、`lazy_margin` 及 `options` 用于客户端模式。两种引擎的 `mhchem` 分别启用化学公式支持。TeX 复制功能还需要 `post.copy.enable: true`。
+
+### 代码高亮（Highlight.js 与 Shiki）
+
+主题支持 Hexo 内置的 `highlight.js` 与主题内置的 `shiki` 两种构建期高亮引擎，均零浏览器运行时依赖，可在站点 `_config.yml` 中按需自由切换：
+
+```yaml
+# 站点 _config.yml
+syntax_highlighter: shiki # 可选：highlight.js / shiki
+```
+
+- **`highlight.js`**：Hexo 默认高亮引擎，配色在主题配置 `code_blocks.theme`（`darker` / `pale night` / `light` / `ocean` / `false`）中调整，高亮选项位于站点 `_config.yml` 的 `highlight` 段。
+- **`shiki`**（推荐）：基于 VS Code TextMate 语法的构建期双主题高亮，使用 CSS 变量自动跟随站点亮/暗模式切换，零客户端 JS。在主题配置 `code_blocks.shiki` 下设置亮色/暗色主题与行号行为（站点 `_config.yml` 同名 `shiki` 段可覆盖）：
+
+```yaml
+# 站点 _config.dragonfly.yml
+code_blocks:
+  mac_style: true
+  height_limit: 200
+  copy: true
+  language: true
+  fullpage: true
+  shiki:
+    themes:
+      light: material-theme-lighter
+      dark: material-theme-darker
+    line_number: true
+    line_threshold: 0
+    tab_replace: ''
+    exclude_languages: []
+```
+
+`code_blocks.shiki.themes.light` 与 `dark` 支持全部 Shiki 内置主题名（见 [Shiki 主题列表](https://shiki.style/themes)），也支持指向本地 VS Code TextMate 主题 JSON 文件的路径。开启 `charts.mermaid.enable` 与 `charts.mermaid.code_write` 时，Shiki 会自动跳过 `mermaid` 围栏代码块，无需手动加入 `exclude_languages`。切换高亮引擎或配色后，运行 `pnpm exec hexo clean && pnpm exec hexo generate` 重新构建页面与样式。
 
 ## 标签排序、AI 标识与文章时效提示
 
@@ -237,7 +307,7 @@ search:
     fuzzy_distance: 1
     pagination:
       enable: true
-      hitsPerPage: 8
+      hits_per_page: 8
     cdn: null
   fuse:
     path: search.json
@@ -250,7 +320,7 @@ search:
     use_extended_search: true
     pagination:
       enable: true
-      hitsPerPage: 8
+      hits_per_page: 8
     cdn: null
   pagefind:
     bundle_path: pagefind
@@ -259,7 +329,7 @@ search:
     preload: false
     pagination:
       enable: true
-      hitsPerPage: 8
+      hits_per_page: 8
 ```
 
 三套内置引擎均会在构建期自动清洗代码块行号 `.gutter`、KaTeX/MathJax 渲染层、`svg`/`mermaid` 与隐藏数据，自动移除已识别加密文章的正文并保留标题与可见分类标签，且搜索结果卡片均展示所属分类层级与标签（支持关键词高亮、点击分类/标签即时过滤，并保持 Front matter 标签顺序）；也可在文章 Front matter 设置 `indexing: false` 将单篇排除出索引。使用 `pagefind` 且站点启用了 `hexo-yam` 压缩静态目录中的 JS 时，请在站点 `_config.yml` 的 `minify.js.exclude` 中排除 `**/pagefind/**`。
@@ -284,10 +354,10 @@ comments:
     - Waline
   lazyload: true
   waline:
-    serverURL: https://comments.example.com
+    server_url: https://comments.example.com
 ```
 
-先部署对应评论服务，再填写 `comments.artalk.server`、`comments.twikoo.envId` 或 `comments.waline.serverURL`。`comments.use` 最多保留两个服务，第一个默认显示。各服务的 `option` 用于传递其组件参数。文章可通过 `comments: false` 隐藏评论区。
+先部署对应评论服务，再填写 `comments.artalk.server`、`comments.twikoo.env_id` 或 `comments.waline.server_url`。`comments.use` 最多保留两个服务，第一个默认显示。各服务的 `option` 用于传递其组件参数。文章可通过 `comments: false` 隐藏评论区。
 
 `comments.count` 与 `card_post_count` 分别控制文章页和首页的评论数。需要立即显示数量时使用 `lazyload: false`；懒加载会推迟评论服务初始化。访问量通常由 Vercount 提供，默认评论服务启用自己的 `visitor` 或 `pageview` 时，文章阅读量优先使用该服务。
 
@@ -365,14 +435,14 @@ cdn:
 
 ## 扩展与常见排查
 
-`pwa` 提供 manifest 与图标入口，Service Worker 和离线缓存由站点插件生成。`seo.nofollow` 可内置为站外链接自动补充 `external nofollow noreferrer`（无需额外安装 `hexo-filter-nofollow`）。`inject.head`、`inject.bottom` 接受 HTML 字符串列表；跨页面脚本的挂载方式见[开发文档](development.md)。
+`seo.nofollow` 可内置为站外链接自动补充 `external nofollow noreferrer`（无需额外安装 `hexo-filter-nofollow`）。`inject.head`、`inject.bottom` 接受 HTML 字符串列表；跨页面脚本的挂载方式见[开发文档](development.md)。
 
 | 现象                 | 先检查                                                                 |
 | -------------------- | ---------------------------------------------------------------------- |
 | 配置修改后无变化     | 是否写在主题配置中；站点 `theme_config` 是否覆盖了同名项；是否重新生成 |
 | 公式仍显示源码       | Markdown 渲染职责、`math.use`、文章的 `math` 与 `per_page`             |
 | 搜索索引返回 404     | `search.use` 是否正确、`minisearch`/`fuse` 的 `path` 与 `cdn` 或 `pagefind.bundle_path` 与子路径 `root` 是否匹配 |
-| 图表显示为普通代码   | 对应组件是否开启；ECharts JSON 是否有效；Mermaid 是否使用标签写法      |
+| 图表显示为普通代码   | 对应组件是否开启；ECharts JSON 是否有效；Mermaid 围栏需开启 `code_write`（使用 `highlight.js` 时还需将其加入 `highlight.exclude_languages`） |
 | 切页后自定义按钮失效 | 初始化是否只在首次加载运行；是否注册页面挂载与清理                     |
 | 本地组件返回 404     | `source/pluginsSrc` 下是否具有实际文件及其关联字体、样式               |
 

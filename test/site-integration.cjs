@@ -46,7 +46,7 @@ const run = (file, args, env = process.env) => {
         darkmode: { enable: true, button: true },
         seo: { structured_data: { enable: true } },
         search: { use: 'minisearch' },
-        media: { lightbox: { use: 'fancybox', options: { dragToClose: false } } },
+        media: { lightbox: { use: 'photoswipe', options: { bgOpacity: 0.72 } } },
         charts: {
           echarts: { enable: true, height: 320, init_options: { renderer: 'svg' } },
           chartjs: { enable: true, options: { animation: false } },

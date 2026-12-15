@@ -266,7 +266,7 @@ export const mountSearchController = ({
   if (!config) return
   const { preload, pagination, languages = {} } = config
   const enablePagination = Boolean(pagination?.enable)
-  const hitsPerPage = Math.max(1, parseInt(pagination?.hitsPerPage, 10) || 8)
+  const hitsPerPage = Math.max(1, parseInt(pagination?.hits_per_page ?? pagination?.hitsPerPage, 10) || 8)
 
   const rootSelector = `#${name}-search`
   const $searchDialog = document.querySelector(`${rootSelector} .search-dialog`)

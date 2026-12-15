@@ -14,7 +14,7 @@ mixin rightsideItem(array)
         if darkmode.enable && darkmode.button
           button#darkmode(type="button" title=_p('rightside.night_mode_title'))
             i.fas.fa-adjust
-      when 'hideAside'
+      when 'hide_aside'
         if aside.enable && aside.button && page.aside !== false
           button#hide-aside-btn(type="button" title=_p('rightside.aside'))
             i.fas.fa-arrows-alt-h
@@ -28,13 +28,13 @@ mixin rightsideItem(array)
             i.fas.fa-comments
 
 - const { enable, hide, show } = theme.rightside.item_order
-- const hideArray = enable && hide ? String(hide).split(',').map(s => s.trim()).filter(Boolean) : ['readmode','darkmode','hideAside']
+- const hideArray = enable && hide ? String(hide).split(',').map(s => s.trim()).filter(Boolean) : ['readmode','darkmode','hide_aside']
 - const showArray = enable && show ? String(show).split(',').map(s => s.trim()).filter(Boolean) : ['toc','comment']
 -
   const isItemVisible = item => {
     if (item === 'readmode') return globalPageType === 'post' && Boolean(readmode)
     if (item === 'darkmode') return Boolean(darkmode.enable && darkmode.button)
-    if (item === 'hideAside') return Boolean(aside.enable && aside.button && page.aside !== false)
+    if (item === 'hide_aside') return Boolean(aside.enable && aside.button && page.aside !== false)
     if (item === 'toc') return Boolean(showToc)
     if (item === 'comment') return Boolean(commentsJsLoad)
     return false

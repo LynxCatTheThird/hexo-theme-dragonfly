@@ -31,6 +31,11 @@ const server = http.createServer((req, res) => {
       await context.close()
       return
     }
+    if (process.env.TEST_VARIANT === 'shiki') {
+      await require('./shiki-checks.cjs')(browser, origin, mount)
+      await context.close()
+      return
+    }
     const page = await context.newPage()
     const requests = [], errors = []
     page.on('request', request => requests.push(request.url()))

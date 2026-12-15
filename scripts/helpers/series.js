@@ -23,7 +23,7 @@ hexo.extend.helper.register('groupPosts', function () {
     groups = hexo._seriesGroups || {}
   }
 
-  const { orderBy = 'date', order = 1 } = this.theme.aside?.card_post_series || {}
+  const { order_by: orderBy = 'date', order = 1 } = this.theme.aside?.card_post_series || {}
 
   const result = Object.create(null)
   Object.keys(groups).forEach(key => {

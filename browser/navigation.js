@@ -43,7 +43,7 @@ import { createPageScriptsPlugin } from './page-scripts.js'
       animationSelector: false,
       cache: settings.cache,
       timeout: settings.timeout,
-      linkSelector: 'a[href]:not([data-fancybox])',
+      linkSelector: 'a[href]:not([data-pswp-lightbox])',
       ignoreVisit: (url, { el } = {}) => Boolean(el?.closest('[data-no-swup]')) || settings.exclude.includes(new URL(url, location.href).pathname)
     })
 
@@ -65,6 +65,26 @@ import { createPageScriptsPlugin } from './page-scripts.js'
       await run('pageCleanup', true)
       dragonfly.resetPageScope()
       document.body.classList.remove('read-mode')
+    })
+    swup.hooks.replace('content:replace', (visit, args, defaultHandler) => {
+      const result = defaultHandler(visit, args)
+      // 在替换新容器的同一同步帧内立刻重置滚动，避免先以旧 scrollY 绘制新文章中部，也避免被 body 的 smooth 滚动拖慢。
+      if (visit.scroll?.reset) {
+        const hash = visit.scroll.target || visit.to?.hash
+        if (hash) {
+          const target = swup.getAnchorElement(hash)
+          if (target) target.scrollIntoView({ behavior: 'instant' })
+        } else {
+          window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+        }
+      }
+      return result
+    })
+    swup.hooks.before('scroll:top', (_visit, args) => {
+      if (args?.options) args.options.behavior = 'instant'
+    })
+    swup.hooks.before('scroll:anchor', (visit, args) => {
+      if (args?.options && visit.from?.url !== visit.to?.url) args.options.behavior = 'instant'
     })
     swup.hooks.on('content:replace', visit => {
       dragonfly.syncThemeColor?.()

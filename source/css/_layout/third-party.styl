@@ -277,10 +277,24 @@ mjx-assistive-mml
   right: 0
   bottom: 0
 
-+maxWidth768()
-  .fancybox__toolbar__column.is-middle,
-  .f-carousel__toolbar__column.is-middle
-    visibility: hidden
+.pswp__custom-caption
+  position: absolute
+  left: 50%
+  bottom: 16px
+  transform: translateX(-50%)
+  max-width: unquote('min(85vw, 720px)')
+  padding: 5px 12px
+  border-radius: 6px
+  background: rgba(0, 0, 0, .58)
+  color: #fff
+  font-size: 13px
+  line-height: 1.5
+  text-align: center
+  pointer-events: none
+  word-break: break-word
+
+  &[hidden]
+    display: none
 
 mjx-container[jax="SVG"]
   direction: ltr

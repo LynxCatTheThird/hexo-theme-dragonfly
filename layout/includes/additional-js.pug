@@ -22,8 +22,6 @@ div
     if commentsJsLoad
       include ./third-party/comments/js.pug
 
-  != partial("includes/third-party/prismjs", {}, { cache: true })
-
   if theme.aside.enable && theme.aside.card_newest_comments.enable
     if theme.navigation.enable || (globalPageType !== 'post' && page.aside !== false)
       != partial("includes/third-party/newest-comments/index", {}, { cache: true })

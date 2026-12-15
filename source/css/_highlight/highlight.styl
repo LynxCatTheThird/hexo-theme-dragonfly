@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 $highlight_theme = hexo-config('code_blocks.theme')
-$highlight_macstyle = hexo-config('code_blocks.macStyle')
-wordWrap = $highlight_enable && !$highlight_line_number && hexo-config('code_blocks.word_wrap')
+$highlight_macstyle = hexo-config('code_blocks.mac_style')
+wordWrap = (($highlight_enable && !$highlight_line_number) || ($shiki_enable && !$shiki_line_number)) && hexo-config('code_blocks.word_wrap')
 
 @require 'theme'
 
@@ -37,8 +37,8 @@ $scrollbar-style
 if $highlight_enable
   @require 'highlight/index'
 
-if $prismjs_enable
-  @require 'prismjs/index'
+if $shiki_enable
+  @require 'shiki/index'
 
 $code-block
   overflow: auto

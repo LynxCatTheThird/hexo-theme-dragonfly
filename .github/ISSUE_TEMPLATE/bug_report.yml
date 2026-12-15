@@ -35,7 +35,7 @@ body:
     id: changes
     attributes:
       label: 站点插件与自定义修改
-      description: 可附上 npm ls --depth 0 的输出。
+      description: 可附上 pnpm list --depth 0（或 npm ls --depth 0）的输出。
   - type: input
     id: reproduction
     attributes:

@@ -10,10 +10,10 @@ block content
     article#article-container.container.post-content
       if theme.notice.ai && theme.notice.ai.enable && page.ai !== false
         include includes/post/ai-notice.pug
-      if theme.notice.outdate.enable && page.noticeOutdate !== false && theme.notice.outdate.position === 'top'
+      if theme.notice.outdate.enable && page.outdate !== false && page.noticeOutdate !== false && theme.notice.outdate.position === 'top'
         include includes/post/outdate-notice.pug
       !=page.content
-      if theme.notice.outdate.enable && page.noticeOutdate !== false && theme.notice.outdate.position !== 'top'
+      if theme.notice.outdate.enable && page.outdate !== false && page.noticeOutdate !== false && theme.notice.outdate.position !== 'top'
         include includes/post/outdate-notice.pug
     include includes/post/post-copyright.pug
     .tag_share

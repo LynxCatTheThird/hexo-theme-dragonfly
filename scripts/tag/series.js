@@ -66,7 +66,7 @@ function series (args) {
   }
 
   const isAsc = (series.order || 1) === 1
-  const isSortByTitle = series.orderBy === 'title'
+  const isSortByTitle = series.order_by === 'title'
 
   // 复制后再排序，保留共享分组的顺序。
   const seriesArr = source.slice().sort((a, b) => {

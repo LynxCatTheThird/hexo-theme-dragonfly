@@ -3,9 +3,9 @@
 (() => {
   const applyThemeDefaultsConfig = (theme, config) => {
     const mode = theme === 'dark-mode' ? 'dark' : 'light'
-    window.Chart.defaults.color = config.fontColor[mode]
-    window.Chart.defaults.borderColor = config.borderColor[mode]
-    window.Chart.defaults.scale.ticks.backdropColor = config.scale_ticks_backdropColor[mode]
+    window.Chart.defaults.color = config.font_color[mode]
+    window.Chart.defaults.borderColor = config.border_color[mode]
+    window.Chart.defaults.scale.ticks.backdropColor = config.scale_ticks_backdrop_color[mode]
   }
 
   // 递归应用当前配色模式的图表参数。

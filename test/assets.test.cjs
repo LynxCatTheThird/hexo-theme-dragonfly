@@ -87,6 +87,9 @@ test('cdnjs metadata preserves package aliases and explicitly falls back for uns
   const zstatic = resolveAssets({ third_party_provider: 'zstatic' }, plugins)
   assert.equal(zstatic.swup, `https://s4.zstatic.net/ajax/libs/swup/${plugins.swup.version}/Swup.umd.min.js`)
   assert.equal(zstatic.fontawesome, `https://s4.zstatic.net/ajax/libs/font-awesome/${plugins.fontawesome.version}/css/all.min.css`)
+  assert.equal(zstatic.photoswipe, `https://s4.zstatic.net/ajax/libs/photoswipe/${plugins.photoswipe.version}/umd/photoswipe-lightbox.umd.min.js`)
+  assert.equal(zstatic.photoswipe_core, `https://s4.zstatic.net/ajax/libs/photoswipe/${plugins.photoswipe_core.version}/umd/photoswipe.umd.min.js`)
+  assert.equal(zstatic.photoswipe_css, `https://s4.zstatic.net/ajax/libs/photoswipe/${plugins.photoswipe_css.version}/photoswipe.min.css`)
   assert.equal(zstatic.swup_head, assets.swup_head)
   const example = fs.readFileSync(path.join(__dirname, '../_config.yml'), 'utf8').match(/# 示例：(https:\/\/registry\.npmmirror[^\r\n]+)/)[1]
   assert.equal(resolveAssets({ third_party_provider: 'custom', custom_format: example }, plugins).katex, `https://registry.npmmirror.com/katex/${plugins.katex.version}/files/dist/katex.min.css`)
@@ -111,7 +114,7 @@ test('plugins.yml 与 package.json 的重叠依赖版本完全同步且不含已
   const fs = require('node:fs')
   const path = require('node:path')
   const plugins = loadPluginsYaml(fs.readFileSync(path.join(__dirname, '../plugins.yml'), 'utf8'))
-  for (const removed of ['pace_js', 'pace_default_css', 'abcjs_basic_js', 'algolia_search', 'docsearch_css', 'docsearch_js', 'lazyload', 'typed']) {
+  for (const removed of ['pace_js', 'pace_default_css', 'abcjs_basic_js', 'algolia_search', 'docsearch_css', 'docsearch_js', 'lazyload', 'typed', 'prismjs_js', 'prismjs_autoloader', 'prismjs_lineNumber_js', 'fancybox', 'fancybox_css']) {
     assert.equal(plugins[removed], undefined)
   }
   const { mismatches } = checkOrSync({ write: false })

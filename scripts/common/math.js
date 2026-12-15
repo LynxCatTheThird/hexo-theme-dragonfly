@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目文件；来源与署名见 NOTICE。
+const { createRequire } = require('node:module')
 const { escapeHTML } = require('hexo-util')
 
 const engineFor = (page, math) => {
@@ -13,7 +14,14 @@ const engineFor = (page, math) => {
 
 const createMathjax = config => {
   const { mathjax } = require('@mathjax/src/js/mathjax.js')
-  mathjax.asyncLoad = file => Promise.resolve(require(file))
+  const mathjaxRequire = createRequire(require.resolve('@mathjax/src/package.json'))
+  mathjax.asyncLoad = file => {
+    try {
+      return Promise.resolve(mathjaxRequire(file))
+    } catch {
+      return Promise.resolve(require(file))
+    }
+  }
   const { TeX } = require('@mathjax/src/js/input/tex.js')
   const { SVG } = require('@mathjax/src/js/output/svg.js')
   const { liteAdaptor } = require('@mathjax/src/js/adaptors/liteAdaptor.js')

@@ -33,9 +33,11 @@ module.exports = async (browser, origin, mount, { lightbox = false, navigation =
       await check()
       if (javaScriptEnabled) {
         if (lightbox) {
-          await page.locator('a[data-fancybox]:has(#ordinary-image)').waitFor()
+          await page.locator('a[data-pswp-lightbox]:has(#ordinary-image)').waitFor()
           assert.equal(await page.locator('#responsive-image').evaluate(el => el.parentElement.tagName), 'PICTURE')
-          assert.ok((await page.locator('a[data-fancybox]:has(#ordinary-image)').getAttribute('href')).endsWith(mount + 'img/fixture.svg'))
+          assert.ok((await page.locator('a[data-pswp-lightbox]:has(#ordinary-image)').getAttribute('href')).endsWith(mount + 'img/fixture.svg'))
+          assert.equal(await page.locator('a[data-pswp-lightbox]:has(#ordinary-image)').getAttribute('data-pswp-width'), '80')
+          assert.equal(await page.locator('a[data-pswp-lightbox]:has(#ordinary-image)').getAttribute('data-pswp-height'), '40')
         }
         await page.goto(origin + mount + 'article/image-test-private/', { waitUntil: 'networkidle' })
         await page.locator('input[type=password]').fill('component-test-only')

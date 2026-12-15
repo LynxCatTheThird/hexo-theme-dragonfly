@@ -35,7 +35,9 @@ function build ({ development = false } = {}) {
     .map(entry => `LICENSES/${entry.name}`)
     .sort()
   const notices = ['LICENSE', 'NOTICE', ...licenseFiles]
-  const sourceHash = digest([mode, fs.readFileSync(__filename), fs.readFileSync(path.join(root, 'package.json')), ...notices.flatMap(file => [file, fs.readFileSync(path.join(root, file))]), ...sources.flatMap(file => [file, fs.readFileSync(path.join(root, 'browser', file))])].join('\0'))
+  const pkgMeta = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+  const pkgDigestInput = JSON.stringify({ name: pkgMeta.name, version: pkgMeta.version, dependencies: pkgMeta.dependencies || {} })
+  const sourceHash = digest([mode, fs.readFileSync(__filename), pkgDigestInput, ...notices.flatMap(file => [file, fs.readFileSync(path.join(root, file))]), ...sources.flatMap(file => [file, fs.readFileSync(path.join(root, 'browser', file))])].join('\0'))
   try {
     // 输入未变仍需校验每个输出，修复被删除或被外部修改的构建文件。
     const previous = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))

@@ -27,7 +27,7 @@ $site-name-font = hexo-config('font.title_family') && unquote(hexo-config('font.
 // 分隔线。
 $hrEnable = hexo-config('appearance.hr_icon') && hexo-config('appearance.hr_icon.enable')
 $hr-icon = $hrEnable && hexo-config('appearance.hr_icon.icon') ? hexo-config('appearance.hr_icon.icon') : '\f0c4'
-$hr-icon-top = $hrEnable && hexo-config('appearance.hr_icon.icon_top') ? convert(hexo-config('appearance.hr_icon.icon_top')) : -10px
+$hr-icon-top = $hrEnable && hexo-config('appearance.hr_icon.offset_top') ? convert(hexo-config('appearance.hr_icon.offset_top')) : -10px
 // 文章美化。
 $beautifyEnable = hexo-config('article_style.beautify.enable')
 $title-prefix-icon = $beautifyEnable && hexo-config('article_style.beautify.title_prefix_icon') ? hexo-config('article_style.beautify.title_prefix_icon') : '\f0c1'

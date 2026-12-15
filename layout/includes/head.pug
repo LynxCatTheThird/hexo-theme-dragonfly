@@ -45,10 +45,6 @@ link(rel="canonical" href=urlNoIndex(null,config.pretty_urls.trailing_index,conf
 //- 网站验证。
 !=partial('includes/head/site_verification', {}, {cache: true})
 
-//- PWA 图标与清单。
-if (theme.pwa && theme.pwa.enable)
-  !=partial('includes/head/pwa', {}, {cache: true})
-
 //- 主题样式。
 link(data-swup-theme rel='stylesheet', href=url_for(theme.asset.main_css))
 link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
@@ -59,8 +55,8 @@ if needs_katex_css(page)
   //- 按页动态加载的样式禁止带 data-swup-theme，否则 SwupHeadPlugin 会在切页时忽略注入。
   link(rel='stylesheet' href=url_for(theme.asset.katex))
 
-if theme.media.lightbox.use === 'fancybox'
-  link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fancybox_css) media="print" onload="this.media='all'")
+if theme.media.lightbox.use === 'photoswipe'
+  link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.photoswipe_css) media="print" onload="this.media='all'")
 
 !=fragment_cache('injectHeadJs', function(){return inject_head_js()})
 

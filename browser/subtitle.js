@@ -21,17 +21,15 @@ export const createTypewriter = (target, options = {}, { win = window, doc = doc
   const rawStrings = Array.isArray(options.strings) ? options.strings.map(s => String(s ?? '')).filter(Boolean) : []
   if (!target || !rawStrings.length) return { destroy () {} }
 
-  const {
-    startDelay = 300,
-    typeSpeed = 150,
-    backSpeed = 50,
-    backDelay = 700,
-    loop = true,
-    shuffle = false,
-    smartBackspace = true,
-    showCursor = true,
-    cursorChar = '|'
-  } = options
+  const startDelay = options.start_delay ?? options.startDelay ?? 300
+  const typeSpeed = options.type_speed ?? options.typeSpeed ?? 150
+  const backSpeed = options.back_speed ?? options.backSpeed ?? 50
+  const backDelay = options.back_delay ?? options.backDelay ?? 700
+  const loop = options.loop ?? true
+  const shuffle = options.shuffle ?? false
+  const smartBackspace = options.smart_backspace ?? options.smartBackspace ?? true
+  const showCursor = options.show_cursor ?? options.showCursor ?? true
+  const cursorChar = options.cursor_char ?? options.cursorChar ?? '|'
 
   const strings = (shuffle ? shuffleList(rawStrings) : rawStrings).map(s => Array.from(s))
   const reducedMotion = Boolean(win.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches)

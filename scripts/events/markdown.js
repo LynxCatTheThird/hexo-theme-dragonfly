@@ -8,8 +8,16 @@ const defaultConfig = require('../common/default_config')
 const PLUGIN_NAMES = ['abbr', 'dl', 'footnote', 'ins', 'mark', 'sub', 'sup', 'tasklist', 'spoiler']
 
 const resolveAnchorOptions = (anchorConfig, anchorPlugin) => {
-  const { enable: _enable, permalink, ...rest } = anchorConfig || {}
+  const {
+    enable: _enable,
+    permalink,
+    unique_slug_start_index: uniqueSlugStartIndex,
+    tab_index: tabIndex,
+    ...rest
+  } = anchorConfig || {}
   const options = { ...rest }
+  if (uniqueSlugStartIndex !== undefined) options.uniqueSlugStartIndex = uniqueSlugStartIndex
+  if (tabIndex !== undefined) options.tabIndex = tabIndex
   const permalinkMap = anchorPlugin.permalink
   if (typeof permalink === 'string' && permalinkMap && Object.hasOwn(permalinkMap, permalink) && typeof permalinkMap[permalink] === 'function') {
     options.permalink = permalinkMap[permalink]()
@@ -25,13 +33,13 @@ const resolveAnchorOptions = (anchorConfig, anchorPlugin) => {
 const createRenderer = mdConfig => {
   const md = new MarkdownIt({
     html: mdConfig.html,
-    xhtmlOut: mdConfig.xhtmlOut,
+    xhtmlOut: mdConfig.xhtml_out,
     breaks: mdConfig.breaks,
     linkify: mdConfig.linkify,
     typographer: mdConfig.typographer,
     quotes: mdConfig.quotes,
-    langPrefix: mdConfig.langPrefix,
-    maxNesting: mdConfig.maxNesting
+    langPrefix: mdConfig.lang_prefix,
+    maxNesting: mdConfig.max_nesting
   })
 
   if (mdConfig.plugins !== false) {
@@ -55,7 +63,11 @@ const createRenderer = mdConfig => {
   }
 
   if (mdConfig.tex !== false && mdConfig.tex?.enable !== false) {
-    const { delimiters = 'all', mathFence = false, allowInlineWithSpace = false } = mdConfig.tex || {}
+    const {
+      delimiters = 'all',
+      math_fence: mathFence = false,
+      allow_inline_with_space: allowInlineWithSpace = false
+    } = mdConfig.tex || {}
     md.use(tex, {
       // Markdown 阶段尚未选择文章引擎，先保留 TeX 与行内/块级信息。
       delimiters,
