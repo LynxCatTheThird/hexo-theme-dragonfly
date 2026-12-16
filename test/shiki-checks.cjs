@@ -133,8 +133,8 @@ module.exports = async (browser, origin, mount) => {
   // 验证 Swup 切页到加密文章并解密后，Shiki 代码块与工具栏正常挂载。
   await page.evaluate(url => window.swup.navigate(url), withRoot('/article/image-test-private/'))
   await page.waitForURL('**/article/image-test-private/**')
-  await page.locator('#hbePass').fill('component-test-only')
-  await page.locator('#hbePass').press('Enter')
+  await page.locator('.df-encrypt-input').fill('component-test-only')
+  await page.locator('.df-encrypt-input').press('Enter')
   await page.locator('#article-container figure.highlight.shiki.rust .highlight-tools').waitFor()
   const rustLang = await page.locator('#article-container figure.highlight.shiki.rust .code-lang').textContent()
   assert.equal(rustLang.trim().toLowerCase(), 'rust')

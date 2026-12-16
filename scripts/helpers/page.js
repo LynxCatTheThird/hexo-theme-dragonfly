@@ -269,12 +269,12 @@ const formatCount = num => {
 }
 
 hexo.extend.helper.register('wordcount', page => {
-  return formatCount(countWords(stripHTML(page.encrypt ? page.origin : page.content || '')))
+  return formatCount(countWords(stripHTML(page.encrypt ? (page._encrypt_origin || page.origin || '') : page.content || '')))
 })
 
 hexo.extend.helper.register('min2read', (page, options = {}) => {
   const { cn = 300, en = 160 } = options
-  const text = stripHTML(page.encrypt ? page.origin : page.content || '')
+  const text = stripHTML(page.encrypt ? (page._encrypt_origin || page.origin || '') : page.content || '')
   const charCount = (text.match(charBasedRange) || []).length
   const remaining = text.replace(charBasedRange, ' ').trim()
   const wordCount = remaining ? remaining.split(/\s+/).length : 0
@@ -286,7 +286,7 @@ hexo.extend.helper.register('totalcount', site => {
   if (!site || !site.posts) return 0
   let total = 0
   site.posts.forEach(post => {
-    total += countWords(stripHTML(post.encrypt ? post.origin : post.content || ''))
+    total += countWords(stripHTML(post.encrypt ? (post._encrypt_origin || post.origin || '') : post.content || ''))
   })
   return formatCount(total)
 })

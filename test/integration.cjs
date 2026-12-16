@@ -141,7 +141,7 @@ title: Image test ${encrypted ? 'private' : 'public'}
 date: 2024-01-01
 slug: image-test-${encrypted ? 'private' : 'public'}
 comments: false
-${encrypted ? 'password: component-test-only\nautoSave: false\n' : ''}---
+${encrypted ? 'password: component-test-only\ncache_ttl: 0\n' : ''}---
 <img id="critical-image" src="/img/fixture.svg" width="80" height="40" fetchpriority="high" alt="Critical image">
 <picture><source srcset="/img/fixture.svg 1x, /img/fixture-2x.svg 2x"><img id="responsive-image" src="/img/fixture.svg" srcset="/img/fixture.svg 1x, /img/fixture-2x.svg 2x" sizes="80px" width="80" height="40" alt="Responsive image"></picture>
 <img id="ordinary-image" src="/img/fixture.svg" width="80" height="40" alt="Ordinary image">

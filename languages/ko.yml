@@ -144,3 +144,16 @@ loading: 로딩 중...
 load_more: 더 보기
 
 error404: 페이지를 찾을 수 없습니다.
+
+encrypt:
+  abstract: 이 콘텐츠는 암호화되어 있습니다. 보려면 비밀번호를 입력하세요.
+  message: 비밀번호 입력
+  wrong_pass_message: 비밀번호가 올바르지 않습니다. 다시 시도해 주세요.
+  submit: 잠금 해제
+  unlocking: 복호화 중...
+  lock: 다시 잠그기
+  locked_notice: 잠금 해제됨
+  show_password: 비밀번호 보기
+  hide_password: 비밀번호 숨기기
+  no_crypto: 복호화는 HTTPS 또는 localhost 보안 환경에서만 사용할 수 있습니다.
+  empty_password: 비밀번호를 입력해 주세요.

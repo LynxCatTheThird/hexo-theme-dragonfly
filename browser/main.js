@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 import { addRuntime, addLastPushDate, relativeDate, addPostOutdateNotice } from './dates.js'
-import { mountEncryptedArticle } from './modules/encrypt.js'
 
 document.addEventListener('DOMContentLoaded', () => {
   let headerContentWidth, $nav
@@ -286,7 +285,14 @@ document.addEventListener('DOMContentLoaded', () => {
     clickFnOfSubMenu()
     if (GLOBAL_CONFIG.copy.tex || GLOBAL_CONFIG.copyright) import('./modules/copy.js').then(({ addCopyHandler }) => addCopyHandler())
 
-
+    // 防止 encrypt_runtime 尚未加载完成时用户提前回车触发原生表单刷新，加载后自动补发。
+    dragonfly.addAppEventListener(document, 'submit', event => {
+      const box = event.target?.closest?.('.df-encrypt-box')
+      if (box && !box.__dfEncryptMounted) {
+        event.preventDefault()
+        box.__dfPendingSubmit = true
+      }
+    })
   }
 
   const scrollDownInIndex = () => {
@@ -299,6 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const optionalModuleMatches = {
+    encrypt_runtime: () => Boolean(document.querySelector('.df-encrypt-box')),
     echarts_runtime: () => Boolean(document.querySelector('#article-container .echarts-container')),
     mermaid_runtime: () => Boolean(document.querySelector('#article-container .mermaid-wrap, #article-container pre > code.mermaid, #article-container pre > code.language-mermaid')),
     chartjs_runtime: () => Boolean(document.querySelector('#article-container .chartjs-container')),
@@ -326,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const forPostFn = (eventOrForce = false) => {
     const force = eventOrForce === true
     const article = document.getElementById('article-container')
-    if (!article || mountEncryptedArticle(article)) return
+    if (!article || article.querySelector('.df-encrypt-box[data-encrypt-scope="post"]')) return
     const signal = dragonfly.pageSignal
     let ready
     if (force || !mountedArticles.has(article)) {
@@ -379,13 +386,13 @@ document.addEventListener('DOMContentLoaded', () => {
   unRefreshFn()
   loadOptionalModules()
 
-  // 处理 hexo-blog-encrypt 事件
-  dragonfly.addAppEventListener(window, 'hexo-blog-decrypt', e => {
-    forPostFn()
+  // 处理内置加密引擎解锁事件
+  dragonfly.addAppEventListener(window, 'dragonfly:decrypted', () => {
+    forPostFn(true)
     loadOptionalModules()
     const encryptFn = window.globalFn && window.globalFn.encrypt ? window.globalFn.encrypt : {}
     Object.values(encryptFn).forEach(fn => {
-      fn()
+      if (typeof fn === 'function') fn()
     })
   })
 

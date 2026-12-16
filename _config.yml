@@ -390,6 +390,24 @@ series:
   order: 1
   number: true
 
+# 内置文章与局部内容加密，基于 Web Crypto AES-256-GCM 与 PBKDF2-SHA256。
+encrypt:
+  enable: true
+  # 锁定卡片摘要文案，留空使用语言包默认文案。
+  abstract: null
+  # 密码框提示文案，留空使用语言包默认文案。
+  message: null
+  # 密码错误提示文案，留空使用语言包默认文案。
+  wrong_pass_message: null
+  # 解锁缓存有效期：0 不缓存，session 仅当前标签页有效，正整数为分钟数。
+  cache_ttl: 0
+  # 解锁后在内容顶部显示重新锁定操作栏。
+  lock_button: true
+  # 开启后按路径与密文内容派生确定性盐值，减少无改动文章的构建差异。
+  stable_salt: false
+  # PBKDF2-SHA256 迭代次数，默认 600000。
+  kdf_iterations: 600000
+
 # 5. 内容渲染、图表与媒体
 # ────────────────────────────────
 
@@ -716,6 +734,7 @@ cdn:
     # subtitle_runtime:
     # shuoshuo_runtime:
     # newest_comments:
+    # encrypt_runtime:
     # main_css:
 
     # 导航依赖

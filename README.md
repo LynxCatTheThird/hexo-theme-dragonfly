@@ -39,9 +39,9 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 - 布局与交互：响应式卡片布局、侧栏、文章目录、阅读模式、深色模式、Swup 无刷新导航与零依赖顶部进度条。
 - 写作与渲染：内置 Markdown 扩展（脚注、任务列表、剧透黑幕、上下标、高亮标记）、Shiki / Highlight.js 构建期代码高亮、KaTeX 与 MathJax 预渲染、ECharts、Chart.js 与 Mermaid。
 - 检索与媒体：内置 MiniSearch / Fuse.js / Pagefind 三套零外部服务的本地搜索引擎、原生图片懒加载与 PhotoSwipe v5 / medium-zoom 灯箱。
-- 站点与规范：Artalk、Twikoo、Waline 评论，访问统计、文章字数与阅读时长、外链 `nofollow`、结构化数据、AI 参与标识与多 CDN 提供商托管。
+- 站点与规范：Artalk、Twikoo、Waline 评论，内置文章与局部内容加密（Web Crypto AES-256-GCM）、访问统计、文章字数与阅读时长、外链 `nofollow`、结构化数据、AI 参与标识与多 CDN 提供商托管。
 
-以上能力均已内置，站点无需额外安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount` 或 `hexo-pangu` 等同类插件。具体开关、默认值与第三方服务参数以 [\_config.yml](_config.yml) 为准，字段统一采用小写 `snake_case`；更新前请先备份站点配置，更新后按[迁移说明](docs/migration.md)核对变更。
+以上能力均已内置，站点无需额外安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount`、`hexo-pangu` 或 `hexo-blog-encrypt` 等同类插件。具体开关、默认值与第三方服务参数以 [\_config.yml](_config.yml) 为准，字段统一采用小写 `snake_case`；更新前请先备份站点配置，更新后按[迁移说明](docs/migration.md)核对变更。
 
 ## 贡献
 

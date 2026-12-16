@@ -4,10 +4,13 @@
 
 const { stripHTML, truncate } = require('hexo-util')
 
+const encryptBoxPattern = /<div class="df-encrypt-box\b[\s\S]*?<script type="application\/json" class="df-encrypt-payload">[\s\S]*?<\/script><\/div>/g
+
 // 移除 HTML 标签并截取指定长度的摘要。
 const truncateContent = (content, length, encrypt = false) => {
   if (!content || encrypt) return ''
-  return truncate(stripHTML(content).replace(/\n/g, ' '), { length })
+  const cleaned = content.includes('df-encrypt-box') ? content.replace(encryptBoxPattern, ' ') : content
+  return truncate(stripHTML(cleaned).replace(/\n/g, ' '), { length })
 }
 
 // 按文章内容和主题配置生成摘要。

@@ -36,7 +36,8 @@ const SKIP_CLASSES = new Set([
   'header-anchor',
   'headerlink',
   'hide-button',
-  'post-notice'
+  'post-notice',
+  'df-encrypt-box'
 ])
 
 const BLOCK_TAGS = new Set([
@@ -82,7 +83,7 @@ const toArray = collection => {
 }
 
 const isEncryptedPost = post => Boolean(
-  post?.encrypt || /\b(?:data-hbe-format|id=["']hbeData["'])/.test(post?.content || '')
+  post?.encrypt || /\bdata-encrypt-scope=["']post["']/.test(post?.content || '')
 )
 
 const normalizeRoot = (root = '/') => {

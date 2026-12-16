@@ -927,7 +927,7 @@ test('本地搜索升级：小节锚点提取、MiniSearch 中文模糊级联与
       {
         title: '加密文章',
         path: 'posts/secret/',
-        content: '<script id="hbeData">密文</script>',
+        content: '<div class="df-encrypt-box df-encrypt-post" data-encrypt-scope="post" data-encrypt-id="post"><script type="application/json" class="df-encrypt-payload">{"ct":"密文"}</script></div>',
         encrypt: true,
         categories: [{ name: '私密' }],
         tags: [{ name: '锁' }]

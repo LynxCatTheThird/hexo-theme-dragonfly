@@ -144,3 +144,16 @@ loading: ローディング中...
 load_more: もっと見る
 
 error404: ページが見つかりません
+
+encrypt:
+  abstract: このコンテンツは暗号化されています。閲覧するにはパスワードを入力してください。
+  message: パスワードを入力
+  wrong_pass_message: パスワードが正しくありません。もう一度お試しください。
+  submit: 解除
+  unlocking: 復号中...
+  lock: 再ロック
+  locked_notice: 復号済み
+  show_password: パスワードを表示
+  hide_password: パスワードを隠す
+  no_crypto: 復号には HTTPS または localhost の安全な環境が必要です。
+  empty_password: パスワードを入力してください。

@@ -145,3 +145,16 @@ loading: 加载中...
 load_more: 加载更多
 
 error404: 页面未找到
+
+encrypt:
+  abstract: 此内容已加密，请输入密码查看。
+  message: 请输入密码
+  wrong_pass_message: 密码错误，请重试。
+  submit: 解锁
+  unlocking: 正在解密...
+  lock: 重新锁定
+  locked_notice: 内容已解锁
+  show_password: 显示密码
+  hide_password: 隐藏密码
+  no_crypto: 解密需要在 HTTPS 或 localhost 安全环境下运行。
+  empty_password: 请输入密码。

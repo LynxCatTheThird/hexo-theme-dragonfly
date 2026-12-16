@@ -4,6 +4,9 @@ div
   script(src=url_for(theme.asset.utils))
   script(type="module" src=url_for(theme.asset.main))
 
+  if theme.encrypt && theme.encrypt.enable !== false
+    script(type="application/json" data-dragonfly-module="encrypt_runtime" data-src=url_for(theme.asset.encrypt_runtime))
+
   if theme.charts.echarts.enable
     script(type="application/json" data-dragonfly-module="echarts_runtime" data-src=url_for(theme.asset.echarts_runtime) data-echarts-config=JSON.stringify({init_options: theme.charts.echarts.init_options, theme: theme.charts.echarts.theme, retryText: _p('chart_retry')}) data-echarts-src=url_for(theme.asset.echarts))
 

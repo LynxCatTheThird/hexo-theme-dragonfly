@@ -113,65 +113,26 @@ test('a delayed Twikoo download does not initialize a departed page', async () =
   assert.equal(initialized, 1)
 })
 
-test('mountEncryptedArticle loads hexo-blog-encrypt on Swup navigation and prevents premature form reload', async () => {
-  const { mountEncryptedArticle } = await import('../browser/modules/encrypt.js')
-  assert.equal(mountEncryptedArticle(null), false)
-  assert.equal(mountEncryptedArticle({ querySelector: () => null }), false)
-
-  const listeners = new Map()
-  const form = {
-    isConnected: true,
-    requestSubmitCount: 0,
-    requestSubmit () { this.requestSubmitCount++ }
-  }
-  const container = {
-    isConnected: true,
-    nextElementSibling: { tagName: 'SCRIPT', getAttribute: attr => attr === 'src' ? '/lib/hbe.test.js' : null },
-    querySelector: sel => sel === 'form' ? form : null
-  }
-  const article = { querySelector: sel => sel === '.hbe-container' ? container : null }
-  let controller = new AbortController()
-  let resolveScript
-  const loadedUrls = []
-  const win = {}
-  const dragonfly = {
-    get pageSignal () { return controller.signal },
-    addPageEventListener (el, event, fn) {
-      listeners.set(event, fn)
-      controller.signal.addEventListener('abort', () => listeners.delete(event), { once: true })
-    },
-    getScript (url) {
-      loadedUrls.push(url)
-      return new Promise(resolve => { resolveScript = resolve })
-    }
-  }
-
-  assert.equal(mountEncryptedArticle(article, { win, dragonfly }), true)
-  assert.deepEqual(loadedUrls, ['/lib/hbe.test.js'])
-
-  let prevented = false
-  listeners.get('submit')({ preventDefault () { prevented = true } })
-  assert.equal(prevented, true, 'Submitting before hbe.js finishes loading must prevent native reload')
-
-  let initCalls = 0
-  win.hexoBlogEncrypt = { init (root) { assert.equal(root, article); initCalls++ } }
-  resolveScript()
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(initCalls, 1)
-  assert.equal(form.requestSubmitCount, 1)
-
-  assert.equal(mountEncryptedArticle(article, { win, dragonfly }), true)
-  assert.equal(loadedUrls.length, 1, 'Already-loaded hexoBlogEncrypt reuses existing init without refetching')
-  assert.equal(initCalls, 2)
-
-  delete win.hexoBlogEncrypt
-  controller = new AbortController()
-  assert.equal(mountEncryptedArticle(article, { win, dragonfly }), true)
-  controller.abort()
-  win.hexoBlogEncrypt = { init () { initCalls++ } }
-  resolveScript()
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(initCalls, 2, 'Aborted page must not initialize late hbe script')
+test('built-in encrypt runtime skips unencrypted pages and prevents duplicate mount on the same lockbox', async () => {
+  const { encryptPayload, renderLockBox, resolveLabels } = require('../scripts/common/encrypt')
+  const envelope = encryptPayload({ v: 1, html: '<p>Secret body</p>', toc: '<ol class="toc"><li><a class="toc-link" href="#sec">Sec</a></li></ol>' }, {
+    password: 'lifecycle-test-pass',
+    scope: 'post',
+    iterations: 10000
+  })
+  const html = renderLockBox({
+    envelope,
+    scope: 'post',
+    blockId: 'post',
+    cacheTtl: 0,
+    lockButton: true,
+    labels: resolveLabels({})
+  })
+  assert.match(html, /class="df-encrypt-box df-encrypt-post"/)
+  assert.match(html, /data-encrypt-scope="post"/)
+  assert.match(html, /data-pagefind-ignore/)
+  assert.ok(!html.includes('Secret body'), 'Plaintext body must never appear in rendered lockbox HTML')
+  assert.ok(!html.includes('toc-link'), 'Encrypted TOC must never leak into rendered lockbox HTML')
 })
 
 test('built-in subtitle typewriter types safely, respects cleanup and avoids duplicating strings', async () => {

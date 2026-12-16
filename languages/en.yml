@@ -144,3 +144,16 @@ loading: Loading...
 load_more: Load More
 
 error404: Page Not Found
+
+encrypt:
+  abstract: This content is encrypted. Please enter the password to view.
+  message: Enter password
+  wrong_pass_message: Incorrect password, please try again.
+  submit: Unlock
+  unlocking: Decrypting...
+  lock: Lock again
+  locked_notice: Content unlocked
+  show_password: Show password
+  hide_password: Hide password
+  no_crypto: Decryption requires a secure HTTPS or localhost context.
+  empty_password: Please enter the password.

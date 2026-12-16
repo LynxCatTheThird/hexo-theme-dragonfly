@@ -105,8 +105,3 @@ mjx-assistive-mml {
   -webkit-user-select: none;
   user-select: none;
 }
-
-/* hexo-blog-encrypt 经典线条主题自带聚焦动效，避免与上游 3px 焦点外框重叠。 */
-.hbe-classic .hbe-input-field:focus-visible {
-  outline: none;
-}

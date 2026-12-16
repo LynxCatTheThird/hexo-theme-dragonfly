@@ -144,3 +144,16 @@ loading: 載入中...
 load_more: 載入更多
 
 error404: 找不到頁面
+
+encrypt:
+  abstract: 此內容已加密，請輸入密碼查看。
+  message: 請輸入密碼
+  wrong_pass_message: 密碼錯誤，請重試。
+  submit: 解鎖
+  unlocking: 正在解密...
+  lock: 重新鎖定
+  locked_notice: 內容已解鎖
+  show_password: 顯示密碼
+  hide_password: 隱藏密碼
+  no_crypto: 解密需要在 HTTPS 或 localhost 安全環境下執行。
+  empty_password: 請輸入密碼。

@@ -654,6 +654,7 @@ function buildImportList ({ merged, hlFlags, hlThemeKey }) {
   }
   if (merged.charts?.chartjs?.enable) imports.push('features/chartjs.css')
   if (merged.appearance?.preloader) imports.push('layout/loading.css')
+  if (merged.encrypt?.enable !== false) imports.push('features/encrypt.css')
   if (merged.post?.related?.enable) imports.push('layout/relatedposts.css')
   if (merged.post?.reward?.enable) imports.push('layout/reward.css')
 

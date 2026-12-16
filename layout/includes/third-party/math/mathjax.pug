@@ -19,11 +19,13 @@ script(data-swup-reload-script).
   (() => {
     const pageSignal = dragonfly.pageSignal
     const rendered = new WeakSet()
-    const loadMathjax = async () => {
+    const loadMathjax = async (fromEncrypt = false) => {
       const article = document.getElementById('article-container')
-      if (!article || article.querySelector('.hbe-container') || rendered.has(article)) return
+      if (!article || article.querySelector('.df-encrypt-box[data-encrypt-scope="post"]')) return
+      const pendingMath = article.querySelectorAll('script[type^="math/tex"]')
+      if (rendered.has(article) && (!fromEncrypt || !pendingMath.length)) return
       rendered.add(article)
-      article.querySelectorAll('script[type^="math/tex"]').forEach(el => {
+      pendingMath.forEach(el => {
         const display = /mode=display/.test(el.type)
         const node = document.createElement(display ? 'div' : 'span')
         node.textContent = display ? `$$${el.textContent}$$` : `$${el.textContent}$`
@@ -61,7 +63,7 @@ script(data-swup-reload-script).
     dragonfly.addGlobalFn('pageCleanup', () => {
       if (typeof window.MathJax?.typesetClear === 'function') MathJax.typesetClear()
     }, 'mathjax')
-    dragonfly.addPageFn('encrypt', loadMathjax, 'mathjax')
+    dragonfly.addPageFn('encrypt', () => loadMathjax(true), 'mathjax')
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMathjax, { once: true })
     else loadMathjax()
   })()

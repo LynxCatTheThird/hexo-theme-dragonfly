@@ -305,6 +305,16 @@ module.exports = {
     order: 1,
     number: true
   },
+  encrypt: {
+    enable: true,
+    abstract: null,
+    message: null,
+    wrong_pass_message: null,
+    cache_ttl: 0,
+    lock_button: true,
+    stable_salt: false,
+    kdf_iterations: 600000
+  },
 
   // 5. 内容渲染、图表与媒体
   markdown: {

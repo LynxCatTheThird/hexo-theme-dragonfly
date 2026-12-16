@@ -37,6 +37,7 @@ comments: true
 | `outdate`                  | `false` 关闭当前文章的时效过期提示（兼容旧字段 `noticeOutdate`）|
 | `indexing`                 | `false` 将当前文章或页面排除出内置搜索索引                    |
 | `series`                   | 当前文章所属系列名称，用于系列标签与侧栏卡片                  |
+| `password`                 | 启用整篇文章内置加密；可同时覆写 `abstract`、`message`、`wrong_pass_message`、`cache_ttl`、`lock_button` |
 
 目录根据正文标题生成。归档、标签和分类详情页的侧栏由主题 `aside.display` 控制。
 
@@ -141,7 +142,7 @@ A[开始] --> B[完成]
 {% btn /archives/,阅读归档,fas fa-archive,blue outline %}
 ```
 
-`note` 末尾可选择 `simple`、`modern`、`flat`、`disabled`，省略时使用主题设置。`hideToggle` 使用原生折叠结构；内容仍在生成的页面中。需要文章加密时使用站点的加密插件。
+`note` 末尾可选择 `simple`、`modern`、`flat`、`disabled`，省略时使用主题设置。`hideToggle` 使用原生折叠结构，内容仍在生成的页面中；需要真正的密码保护时，请使用文章头部 `password` 或下方 `{% encrypt %}` 标签。
 
 按钮参数以逗号分隔，依次为链接、文字、图标和样式类。可选样式包括颜色、`outline`、`center`、`block`、`larger`。
 
@@ -189,3 +190,21 @@ A[开始] --> B[完成]
 ### 文章系列
 
 启用 `series.enable`，并为相关文章设置相同的 `series` 名称。正文中的 `{% series %}` 使用当前文章的系列，`{% series 教程 %}` 指定系列。排序由 `series.order_by` 和 `series.order` 决定，`series.number` 控制编号列表。
+
+### 局部内容加密
+
+除了在 Front matter 中设置 `password` 对整篇文章加密外，也可以在公开文章中通过 `{% encrypt %}` 标签仅加密特定段落、代码块、公式或图表；同篇公开段落仍正常参与搜索索引与首页摘要：
+
+```markdown
+公开导语段落。
+
+{% encrypt 123456 请输入访问口令 %}
+这里支持完整的 **Markdown**、公式 $E = mc^2$、代码块与图表。
+{% endencrypt %}
+
+{% encrypt password:secret abstract:"仅限内部查看" message:"输入口令" cache_ttl:session lock_button:true %}
+使用命名参数自定义提示文案、缓存有效期与重新锁定按钮。
+{% endencrypt %}
+```
+
+参数支持位置形式（`密码 [提示文案]`）或命名键值形式（`password:`、`abstract:`、`message:`、`wrong_pass_message:`、`cache_ttl:`、`lock_button:`）；全局默认值与安全模型见[配置指南](configuration.md#内置文章与局部内容加密)。

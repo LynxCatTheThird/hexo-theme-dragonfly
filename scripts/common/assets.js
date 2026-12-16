@@ -8,6 +8,7 @@ const internalAssets = Object.fromEntries(Object.entries({
   main: 'js/main.js', utils: 'js/utils.js', navigation: 'js/navigation.js',
   echarts_runtime: 'js/echarts.js', mermaid_runtime: 'js/mermaid.js', chartjs_runtime: 'js/chartjs.js',
   subtitle_runtime: 'js/subtitle.js', shuoshuo_runtime: 'js/shuoshuo.js', newest_comments: 'js/newest-comments.js',
+  encrypt_runtime: 'js/encrypt.js',
   minisearch: 'js/search/minisearch.js', fuse: 'js/search/fuse.js', pagefind: 'js/search/pagefind.js',
   main_css: 'css/index.css'
 }).map(([key, file]) => [key, { name: 'hexo-theme-dragonfly', version, file, generated: key === 'main_css' }]))

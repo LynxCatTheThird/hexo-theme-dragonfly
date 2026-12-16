@@ -3,6 +3,7 @@
 node_modules/
 /package-lock.json
 /pnpm-lock.yaml
+/pnpm-workspace.yaml
 /test/
 /.github/
 /dist/source/js/build/development/

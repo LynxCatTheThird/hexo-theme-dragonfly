@@ -165,6 +165,8 @@ const addHighlightTool = $article => {
   }
 
   $figureHighlight.forEach(item => {
+    if (item.dataset.dfCodeMounted === '1') return
+    item.dataset.dfCodeMounted = '1'
     let langName = ''
     if (!isWrappedHighlight) {
       dragonfly.wrap(item, 'figure', { class: 'highlight default' })
@@ -367,7 +369,7 @@ const addTableWrap = $article => {
   if (!$table.length) return
 
   $table.forEach(item => {
-    if (!item.closest('.highlight')) {
+    if (!item.closest('.highlight') && !item.parentElement?.classList.contains('table-wrap')) {
       dragonfly.wrap(item, 'div', { class: 'table-wrap' })
     }
   })

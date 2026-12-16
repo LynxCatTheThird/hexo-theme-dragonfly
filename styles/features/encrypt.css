@@ -1,0 +1,249 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目文件；来源与署名见 NOTICE。
+ * 内置加密引擎原生极简锁屏样式，适配亮/暗模式与整篇/局部双场景。
+ */
+
+.df-encrypt-box {
+  margin: 24px auto;
+  width: 100%;
+}
+
+.df-encrypt-post {
+  padding: 28px 0 36px;
+}
+
+.df-encrypt-block {
+  margin: 20px 0;
+}
+
+.df-encrypt-card {
+  margin: 0 auto;
+  max-width: 460px;
+  padding: 30px 28px 26px;
+  border: 1px solid color-mix(in srgb, var(--font-color) 12%, transparent);
+  border-radius: calc(10px * var(--radius-scale));
+  background: color-mix(in srgb, var(--font-color) 3%, var(--card-bg));
+  text-align: center;
+}
+
+.df-encrypt-block .df-encrypt-card {
+  max-width: 100%;
+  padding: 20px 22px 18px;
+  border-style: dashed;
+}
+
+.df-encrypt-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--theme-color-12);
+  color: var(--theme-color);
+  font-size: 1.05em;
+}
+
+.df-encrypt-block .df-encrypt-icon {
+  width: 34px;
+  height: 34px;
+  margin-bottom: 8px;
+  font-size: 0.92em;
+}
+
+.df-encrypt-abstract {
+  margin: 0 0 20px !important;
+  color: var(--card-meta);
+  font-size: 1em;
+  line-height: 1.65;
+}
+
+.df-encrypt-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.df-encrypt-block .df-encrypt-form {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.df-encrypt-field {
+  position: relative;
+  width: 100%;
+  padding-top: 16px;
+}
+
+.df-encrypt-input {
+  display: block;
+  width: 100%;
+  padding: 8px 34px 8px 4px;
+  border: 0;
+  border-bottom: 1.5px solid color-mix(in srgb, var(--font-color) 24%, transparent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--font-color);
+  font-size: 1em;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.df-encrypt-input:focus {
+  outline: none;
+}
+
+.df-encrypt-label {
+  position: absolute;
+  top: 24px;
+  left: 4px;
+  color: var(--card-meta);
+  font-size: 1em;
+  pointer-events: none;
+  transform-origin: left top;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+}
+
+.df-encrypt-input:focus + .df-encrypt-label,
+.df-encrypt-input:not(:placeholder-shown) + .df-encrypt-label {
+  transform: translateY(-22px) scale(0.86);
+  color: var(--theme-color);
+}
+
+.df-encrypt-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--theme-color);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.df-encrypt-input:focus ~ .df-encrypt-bar {
+  transform: scaleX(1);
+}
+
+.df-encrypt-toggle {
+  position: absolute;
+  right: 2px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: calc(6px * var(--radius-scale));
+  color: var(--card-meta);
+  font-size: 1em;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.df-encrypt-toggle:hover {
+  color: var(--theme-color);
+  background: var(--theme-color-10);
+}
+
+.df-encrypt-submit {
+  min-width: 112px;
+  padding: 7px 22px;
+  border-radius: calc(6px * var(--radius-scale));
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  font-size: 1em;
+  font-weight: 500;
+  line-height: 1.5;
+  transition: background-color 0.22s ease, transform 0.16s ease, opacity 0.2s ease;
+}
+
+.df-encrypt-submit:hover:not(:disabled) {
+  background: var(--btn-hover-color);
+  transform: translateY(-1px);
+}
+
+.df-encrypt-submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.df-encrypt-error {
+  min-height: 1.3em;
+  margin: 0 !important;
+  color: #e05252;
+  font-size: 0.92em;
+  line-height: 1.4;
+}
+
+.df-encrypt-box.is-error .df-encrypt-field {
+  animation: df-encrypt-shake 0.32s ease;
+}
+
+.df-encrypt-box.is-error .df-encrypt-bar {
+  background: #e05252;
+  transform: scaleX(1);
+}
+
+.df-encrypt-unlocked-block {
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--theme-color) 28%, transparent);
+  border-radius: calc(8px * var(--radius-scale));
+  background: color-mix(in srgb, var(--theme-color) 3%, transparent);
+}
+
+.df-encrypt-unlocked-block .encrypt-notice {
+  margin-bottom: 14px;
+}
+
+.df-encrypt-relock {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.df-encrypt-content > :first-child {
+  margin-top: 0;
+}
+
+.df-encrypt-content > :last-child {
+  margin-bottom: 0;
+}
+
+@keyframes df-encrypt-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-5px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+[data-theme='dark'] .df-encrypt-card {
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+[data-theme='dark'] .df-encrypt-error {
+  color: #f47c7c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .df-encrypt-box.is-error .df-encrypt-field {
+    animation: none;
+  }
+}

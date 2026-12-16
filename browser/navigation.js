@@ -94,8 +94,6 @@ import { createPageScriptsPlugin } from './page-scripts.js'
     swup.hooks.on('page:view', () => {
       dragonfly.syncThemeColor?.()
       emit('theme:page-load')
-      // hexo-blog-encrypt 在页面替换完成后通过此事件重新挂载。
-      emit('swup:contentReplaced')
     })
     for (const hook of ['visit:end', 'visit:abort', 'visit:fail']) swup.hooks.on(hook, () => run('navigationEnd'))
   }

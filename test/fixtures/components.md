@@ -3,7 +3,7 @@ title: Component integration test
 date: 2026-01-01
 abbrlink: component-integration-test
 password: component-test-only
-autoSave: false
+cache_ttl: 0
 comments: false
 ---
 <!-- SPDX-License-Identifier: Apache-2.0；Dragonfly 测试夹具，来源与署名见 NOTICE。 -->

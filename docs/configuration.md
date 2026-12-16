@@ -98,7 +98,7 @@ cdn:
 ```
 
 > [!TIP]
-> 使用 Dragonfly 时，站点**无需**安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount`、`hexo-pangu`、`hexo-renderer-markdown-it-plus` 或独立代码高亮插件；上述能力均已内置并集成到主题构建与页面生命周期中。
+> 使用 Dragonfly 时，站点**无需**安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount`、`hexo-pangu`、`hexo-blog-encrypt`、`hexo-renderer-markdown-it-plus` 或独立代码高亮插件；上述能力均已内置并集成到主题构建与页面生命周期中。
 > 使用 `pnpm` 安装主题依赖并配合子模块时，按 [README](../README.md#安装) 执行即可。
 
 ## 站点标识、菜单与外观
@@ -266,6 +266,27 @@ notice:
 ```
 
 主题会优先读取文章 Front matter 的 `ai` 字段；未填写时自动回退读取文章标签中的 `A0`–`A4`。开启 `hide_tags: true` 可避免将 `A0`–`A4` 等级标签渲染进文章标签列表、标签云、标签计数、搜索索引和相关推荐匹配。`notice.outdate`（文章时效提示）与 `notice.ai` 共用统一的 `.post-notice` 提示块外观（`style: flat` / `simple`）及语言包配置，默认提示文案在 `languages/*.yml` 的 `post.outdate_notice` 中设置。
+
+## 内置文章与局部内容加密
+
+主题内置零外部依赖的内容加密引擎（Node 原生 `node:crypto` 构建期加密 + 浏览器原生 `Web Crypto API` 按需解密），采用 **PBKDF2-SHA256**（默认 600,000 次迭代）与 **AES-256-GCM** 认证加密，支持整篇文章加密与文章内局部 `{% encrypt %}` 块加密；不再依赖或兼容 `hexo-blog-encrypt`。
+
+```yaml
+encrypt:
+  enable: true
+  abstract: null            # 留空使用语言包默认文案
+  message: null
+  wrong_pass_message: null
+  cache_ttl: 0              # 0 不缓存 / session 仅当前标签页有效 / 正整数为分钟数
+  lock_button: true         # 解锁后顶部显示「重新锁定」操作栏
+  stable_salt: false        # 开启后按路径与密文派生确定性盐值，减少 Git 差异
+  kdf_iterations: 600000
+```
+
+- **零明文泄露**：整篇加密时正文与文章目录（TOC）一并封装在 AES-256-GCM 密文中，锁定状态下不会输出任何明文标题或正文，且三套内置搜索索引与首页摘要均自动剥离加密正文及局部加密块。
+- **可控缓存期限**：`cache_ttl` 设为 `session`（存入 `sessionStorage`）或正整数分钟数（存入 `localStorage` 并记录 `expires_at`）时，浏览器**仅**缓存该篇/该块对应的 32 字节派生密钥与盐值绑定，绝不存储明文密码；到期、换盐改密码或点击「重新锁定」时自动失效。
+- **按需加载**：仅在页面存在加密块时动态加载 `encrypt_runtime`，未加密文章零运行开销；解锁后自动触发代码高亮工具栏、目录、公式、ECharts / Chart.js / Mermaid 图表与灯箱初始化。
+- 整篇与局部块写作语法见[文章写作](writing.md#局部内容加密)。
 
 ## 搜索与导航
 
