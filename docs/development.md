@@ -11,13 +11,14 @@
 | `scripts/common/shiki.js`、`scripts/filters/shiki.js`   | 按需预热 Shiki 语言与主题并注册构建期双主题高亮 |
 | `scripts/common/assets.js`、`scripts/events/cdn.js`     | 解析资源地址，将构建清单接入主题     |
 | `scripts/common/search-content.js`、`scripts/generators/search.js` | 清洗正文噪音、提取小节锚点并生成 MiniSearch / Fuse / Pagefind 索引 |
-| `layout/`、`source/css/`                                | Pug 页面结构与 Stylus 样式           |
+| `layout/`、`styles/`                                    | Pug 页面结构与标准现代 CSS 样式模块  |
+| `scripts/common/styles.js`、`scripts/generators/styles.js` | 按站点配置生成 CSS 变量与条件规则并通过 esbuild 编译输出 `css/index.css` |
 | `browser/main.js`、`browser/modules/`、`browser/search/` | 页面挂载、按需文章/媒体/图库模块与客户端搜索运行时 |
 | `browser/navigation.js`、`browser/page-scripts.js`      | Swup 导航、页面清理与显式脚本执行    |
 | `scripts/helpers/inject_head_js.js`、`browser/utils.js` | 初始全局状态与公共浏览器接口         |
 | `tools/build.cjs`、`tools/release.cjs`、`tools/sync-vendors.cjs` | ESM 构建、分发归档与第三方依赖版本同步校验 |
 
-构建流程为：Markdown 生成公式占位 → 文章过滤器渲染公式 → Pug/Stylus 生成页面 → 资源生成器输出 ESM、共享 chunk、source map 与许可文件。占位形式让同一 Markdown 渲染器能够按文章选择不同公式引擎。
+构建流程为：Markdown 生成公式占位 → 文章过滤器渲染公式 → Pug 渲染 HTML → `styles/` 经 `esbuild` 编译生成 `css/index.css` → 资源生成器输出 ESM、共享 chunk、source map 与许可文件。占位形式让同一 Markdown 渲染器能够按文章选择不同公式引擎。
 
 ## 本地验证
 
@@ -55,7 +56,7 @@ CHROMIUM_PATH=/usr/bin/google-chrome-stable pnpm run test:integration
 
 ## 页面与会话生命周期
 
-公共对象为 `window.dragonfly`。`window.btf` 是迁移期同一对象的别名。主题在首次加载时创建 app scope 和 page scope；每次内容替换时保留 app scope，替换 page scope。
+公共对象为 `window.dragonfly`。主题在首次加载时创建 app scope 和 page scope；每次内容替换时保留 app scope，替换 page scope。
 
 | 时机                 | 调用与事件                                                       |
 | -------------------- | ---------------------------------------------------------------- |
@@ -154,7 +155,7 @@ async function updateWidget(element, url) {
 
 业务注释使用简体中文，说明约束、边界或原因。标识符、第三方 API、许可证正文和既有权利人名称保留原文。
 
-修改过的 JavaScript 文件使用以下短头；Pug、Stylus、YAML 使用各自的注释语法：
+修改过的 JavaScript 文件使用以下短头；Pug、CSS、YAML 使用各自的注释语法：
 
 ```js
 // SPDX-License-Identifier: Apache-2.0

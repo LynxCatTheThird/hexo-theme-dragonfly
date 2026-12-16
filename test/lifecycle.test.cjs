@@ -20,7 +20,7 @@ test('page replacement aborts page listeners and callbacks while app listeners s
   vm.runInNewContext(render.call({ theme }).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''), context)
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../browser/utils.js'), 'utf8'), context)
   const { dragonfly } = context
-  assert.equal(context.btf, dragonfly, '旧注入接口与新接口共享同一个对象')
+  assert.equal(context.btf, undefined, '旧 window.btf 兼容别名已移除')
   const target = new EventTarget()
   let calls = 0
   dragonfly.addAppEventListener(target, 'probe', () => { calls++ })

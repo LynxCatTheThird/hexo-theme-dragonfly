@@ -1,0 +1,49 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+
+.container .code-expand-btn {
+  position: absolute;
+  bottom: 0;
+  z-index: 10;
+  width: 100%;
+  background: var(--hlexpand-bg);
+  text-align: center;
+  font-size: var(--code-font-size);
+  cursor: pointer;
+}
+
+.container .code-expand-btn i {
+  padding: 6px 0;
+  color: var(--hlnumber-color);
+  animation: code-expand-key 1.2s infinite;
+}
+
+.container .code-expand-btn.expand-done > i {
+  transform: rotate(180deg);
+}
+
+.container .code-expand-btn.expand-done + table,
+.container .code-expand-btn.expand-done + pre {
+  margin-bottom: 1.8em;
+}
+
+.container .code-expand-btn:not(.expand-done) ~ table,
+.container .code-expand-btn:not(.expand-done) ~ pre {
+  overflow: hidden;
+  height: var(--code-height-limit);
+}
+
+@keyframes code-expand-key {
+  0% {
+    opacity: 0.6;
+  }
+
+  50% {
+    opacity: 0.1;
+  }
+
+  100% {
+    opacity: 0.6;
+  }
+}

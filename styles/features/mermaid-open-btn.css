@@ -1,0 +1,37 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.mermaid-wrap .mermaid-open-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  width: 34px;
+  height: 25px;
+  border: none;
+  border-radius: 20%;
+  background: #d3d3d3;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  color: #fff;
+  font-size: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+.mermaid-wrap .mermaid-open-btn i {
+  font-size: 16px;
+  line-height: 1;
+}
+.mermaid-wrap .mermaid-open-btn:hover,
+.mermaid-wrap .mermaid-open-btn:focus-visible {
+  background: #c0c0c0;
+  transform: translateY(-1px);
+}
+.mermaid-wrap .mermaid-open-btn:focus-visible {
+  outline: 2px solid var(--theme-color);
+  outline-offset: 2px;
+}

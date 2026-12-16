@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.mermaid-wrap {
+  position: relative;
+  margin: 0 0 20px;
+  background: var(--card-bg);
+  text-align: center;
+}
+.mermaid-wrap > svg {
+  max-width: 100%;
+  height: 100%;
+}

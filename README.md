@@ -69,7 +69,7 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 - **[MiniSearch](https://github.com/lucaong/minisearch)**（Luca Ongaro）、**[Fuse.js](https://github.com/krisk/Fuse)**（Kiro Risk）与 **[Pagefind](https://github.com/Pagefind/pagefind)**：驱动内置的三套本地搜索引擎。
 - **[Swup](https://github.com/swup/swup)**：提供无刷新页面导航与插件生命周期机制。
 - **[markdown-it](https://github.com/markdown-it/markdown-it)** 与 **[mdit-plugins](https://github.com/mdit-plugins/mdit-plugins)**（`@mdit/plugin-*`）：驱动内置 Markdown 渲染与扩展语法。
-- **[Shiki](https://github.com/shikijs/shiki)**（Pine Wu、Anthony Fu 及贡献者）与 **[normalize.css](https://github.com/necolas/normalize.css)**：提供构建期 TextMate 双主题代码高亮与基础样式重置。
+- **[Shiki](https://github.com/shikijs/shiki)**（Pine Wu、Anthony Fu 及贡献者）与 **[esbuild](https://esbuild.github.io/)**（Evan Wallace）：提供构建期 TextMate 双主题代码高亮以及浏览器 ESM 与现代 CSS 编译打包。
 - **[PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)**（Dmitry Semenov）与 **[medium-zoom](https://github.com/francoischalifour/medium-zoom)**（François Chalifour）：提供 MIT 许可的画廊式与轻量原位图片灯箱。
 - **[Lorc — Dragonfly](https://game-icons.net/1x1/lorc/dragonfly.html)**（Game-icons.net）：项目蜻蜓标志与站点图标原图，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用，调整了配色和显示尺寸。
 

@@ -1,0 +1,72 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.layout > div:first-child:not(.nc) {
+  background: var(--card-bg);
+  box-shadow: var(--card-box-shadow);
+  transition: all 0.3s;
+  border-radius: calc(8px * var(--radius-scale));
+}
+.layout > div:first-child:not(.nc):hover {
+  box-shadow: var(--card-hover-box-shadow);
+}
+#body-wrap {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.layout {
+  display: flex;
+  flex: 1 auto;
+  margin: 0 auto;
+  padding: 40px 15px;
+  max-width: var(--layout-max-width);
+  width: 100%;
+}
+@media screen and (max-width: 900px) {
+  .layout {
+    flex-direction: column;
+  }
+}
+@media screen and (max-width: 768px) {
+  .layout {
+    padding: 20px 5px;
+  }
+}
+.layout > div:first-child:not(.nc) {
+  align-self: flex-start;
+  padding: 50px 40px;
+}
+@media screen and (max-width: 768px) {
+  .layout > div:first-child:not(.nc) {
+    padding: 36px 14px;
+  }
+}
+.layout > div:first-child {
+  width: 74%;
+  transition: all 0.3s;
+}
+@media screen and (max-width: 900px) {
+  .layout > div:first-child {
+    width: 100% !important;
+  }
+}
+.layout.hide-aside {
+  max-width: 1000px;
+}
+@media screen and (min-width: 2000px) {
+  .layout.hide-aside {
+    max-width: 1300px;
+  }
+}
+.layout.hide-aside > div {
+  width: 100% !important;
+}
+.apple #page-header.full_page {
+  background-attachment: scroll !important;
+}
+.apple .recent-post-item,
+.apple .avatar-img,
+.apple .flink-item-icon {
+  transform: translateZ(0);
+}

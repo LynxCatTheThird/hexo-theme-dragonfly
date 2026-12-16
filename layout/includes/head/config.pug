@@ -83,11 +83,11 @@
   const { copy, language, height_limit, fullpage, mac_style } = theme.code_blocks
   const highlight = {
     plugin: highlightProvider,
-    highlightCopy: copy,
-    highlightLang: language,
-    highlightHeightLimit: height_limit,
-    highlightFullpage: fullpage,
-    highlightMacStyle: mac_style
+    copy,
+    language,
+    height_limit,
+    fullpage,
+    mac_style
   }
 
 script(data-swup-theme).

@@ -1,0 +1,64 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.category-lists ul {
+  list-style: none;
+}
+.category-lists ul li {
+  position: relative;
+  padding: 0.12em 0.4em 0.12em 1.4em;
+}
+.category-lists ul li:hover:before {
+  border-color: var(--pseudo-hover);
+}
+.category-lists ul li:before {
+  position: absolute;
+  top: 0.67em;
+  left: 0;
+  width: 0.43em;
+  height: 0.43em;
+  border: 0.215em solid var(--theme-color);
+  border-radius: 0.43em;
+  background: transparent;
+  content: '';
+  cursor: pointer;
+  transition: all 0.3s ease-out;
+}
+.category-lists .category-title {
+  font-size: 2.57em;
+}
+@media screen and (max-width: 768px) {
+  .category-lists .category-title {
+    font-size: 2em;
+  }
+}
+.category-lists .category-list {
+  margin-bottom: 0;
+}
+.category-lists .category-list a {
+  color: var(--font-color);
+}
+.category-lists .category-list a:hover {
+  color: var(--theme-color);
+}
+.category-lists .category-list .category-list-count {
+  margin-left: 8px;
+  color: var(--card-meta);
+}
+.category-lists .category-list .category-list-count:before {
+  content: '(';
+}
+.category-lists .category-list .category-list-count:after {
+  content: ')';
+}
+.category-lists ul {
+  padding: 0 0 0 20px;
+}
+.category-lists ul ul {
+  padding-left: 4px;
+}
+.category-lists ul li {
+  position: relative;
+  margin: 6px 0;
+  padding: 0.12em 0.4em 0.12em 1.4em;
+}

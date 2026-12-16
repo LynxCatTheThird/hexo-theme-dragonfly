@@ -1,0 +1,51 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目文件；来源与署名见 NOTICE。
+ * Shiki 构建期双主题 CSS 变量映射，自动跟随站点亮暗模式切换。
+ */
+
+.container figure.highlight.shiki,
+.container pre.shiki {
+  --hl-color: var(--shiki-light, #90a4ae);
+  --hl-bg: var(--shiki-light-bg, #f6f8fa);
+  --hltools-bg: color-mix(in srgb, var(--hl-bg) 92%, var(--hl-color));
+  --hltools-color: color-mix(in srgb, var(--hl-color) 72%, var(--hl-bg));
+  --hlnumber-bg: var(--hl-bg);
+  --hlnumber-color: color-mix(in srgb, var(--hl-color) 42%, var(--hl-bg));
+  --hlscrollbar-bg: color-mix(in srgb, var(--hl-color) 22%, var(--hl-bg));
+  --hlexpand-bg: linear-gradient(180deg, color-mix(in srgb, var(--hl-bg) 55%, transparent), color-mix(in srgb, var(--hl-bg) 95%, transparent));
+  border: 1px solid color-mix(in srgb, var(--hl-color) 12%, transparent);
+}
+
+.container figure.highlight.shiki .code pre .line span,
+.container figure.highlight.shiki > pre .line span,
+.container figure.highlight.shiki > code .line span,
+.container pre.shiki .code pre .line span,
+.container pre.shiki > pre .line span,
+.container pre.shiki > code .line span {
+  color: var(--shiki-light, var(--hl-color));
+  font-style: var(--shiki-light-font-style, inherit);
+  font-weight: var(--shiki-light-font-weight, inherit);
+  text-decoration: var(--shiki-light-text-decoration, inherit);
+}
+
+.container figure.highlight.shiki .line.marked {
+  background-color: color-mix(in srgb, var(--hl-color) 11%, transparent);
+}
+
+[data-theme='dark'] .container figure.highlight.shiki,
+[data-theme='dark'] .container pre.shiki {
+  --hl-color: var(--shiki-dark, rgba(255, 255, 255, 0.85));
+  --hl-bg: var(--shiki-dark-bg, #161618);
+}
+
+[data-theme='dark'] .container figure.highlight.shiki .code pre .line span,
+[data-theme='dark'] .container figure.highlight.shiki > pre .line span,
+[data-theme='dark'] .container figure.highlight.shiki > code .line span,
+[data-theme='dark'] .container pre.shiki .code pre .line span,
+[data-theme='dark'] .container pre.shiki > pre .line span,
+[data-theme='dark'] .container pre.shiki > code .line span {
+  color: var(--shiki-dark, var(--hl-color));
+  font-style: var(--shiki-dark-font-style, inherit);
+  font-weight: var(--shiki-dark-font-weight, inherit);
+  text-decoration: var(--shiki-dark-text-decoration, inherit);
+}

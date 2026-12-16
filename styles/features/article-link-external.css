@@ -1,0 +1,35 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)[href^="http://"]::before,
+#post .post-copyright .post-copyright-info a[href^="http://"]::before,
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)[href^="https://"]::before,
+#post .post-copyright .post-copyright-info a[href^="https://"]::before {
+  content: '';
+  display: inline-block;
+  width: 0.84em;
+  height: 0.84em;
+  margin-right: 3px;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  opacity: 0.82;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5 7 9'/%3E%3C/svg%3E") no-repeat center/contain;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round' d='M6.5 3.5H3.5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-3M9.5 2.5h4v4M13.5 2.5 7 9'/%3E%3C/svg%3E") no-repeat center/contain;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)[href^="http://"]:focus-visible::before,
+#post .post-copyright .post-copyright-info a[href^="http://"]:focus-visible::before,
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)[href^="https://"]:focus-visible::before,
+#post .post-copyright .post-copyright-info a[href^="https://"]:focus-visible::before {
+  opacity: 1;
+  transform: translate(1.5px, -1.5px);
+}
+@media (hover: hover) {
+  #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)[href^="http://"]:hover::before,
+  #post .post-copyright .post-copyright-info a[href^="http://"]:hover::before,
+  #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a)[href^="https://"]:hover::before,
+  #post .post-copyright .post-copyright-info a[href^="https://"]:hover::before {
+    opacity: 1;
+    transform: translate(1.5px, -1.5px);
+  }
+}

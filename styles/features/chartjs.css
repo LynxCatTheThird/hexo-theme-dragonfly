@@ -1,0 +1,31 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.chartjs-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 0 0 20px;
+  text-align: center;
+  gap: 20px;
+}
+@media screen and (max-width: 600px) {
+  .chartjs-container .chartjs-wrap {
+    width: 100% !important;
+  }
+}
+.chartjs-container.chartjs-abreast {
+  flex-direction: row;
+}
+@media screen and (max-width: 600px) {
+  .chartjs-container.chartjs-abreast {
+    flex-direction: column;
+  }
+}
+.chartjs-container .chartjs-wrap {
+  width: -webkit-fill-available;
+}
+.chartjs-container canvas {
+  display: inline-block !important;
+}

@@ -2,10 +2,11 @@
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 -
 
-  let isHighlightShrink
-  if (theme.code_blocks.shrink == 'none') isHighlightShrink = 'undefined'
-  else if (typeof page.highlight_shrink == 'boolean') isHighlightShrink = page.highlight_shrink
-  else isHighlightShrink = theme.code_blocks.shrink
+  let codeShrink
+  if (theme.code_blocks.shrink == 'none') codeShrink = 'undefined'
+  else if (typeof page.code_shrink == 'boolean') codeShrink = page.code_shrink
+  else if (typeof page.highlight_shrink == 'boolean') codeShrink = page.highlight_shrink
+  else codeShrink = theme.code_blocks.shrink
 
   var showToc = false
   const isShuoshuoPage = page.type == 'shuoshuo'
@@ -21,7 +22,7 @@
 script#config-diff(data-swup-theme data-swup-reload-script).
   var GLOBAL_CONFIG_SITE = {
     title: !{JSON.stringify(pageTitle).replace(/</g, '\\u003c')},
-    isHighlightShrink: !{isHighlightShrink},
+    code_shrink: !{codeShrink},
     isToc: !{showToc},
     pageType: !{safeJSON(isShuoshuoPage ? 'shuoshuo' : globalPageType)}
   }

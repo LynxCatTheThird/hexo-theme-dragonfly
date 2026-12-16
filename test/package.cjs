@@ -39,6 +39,8 @@ try {
   assert.match(html, /katex-html/)
   assert.match(html, /src="\/blog\/img\/example.png"/)
   assert.match(html, /loading="lazy"/)
+  const css = fs.readFileSync(path.join(temp, 'public/css/index.css'), 'utf8')
+  assert.ok(css.includes('--theme-color:') && css.includes('#body-wrap'))
   const after = JSON.parse(fs.readFileSync(path.join(theme, 'dist/manifest-production.json')))
   assert.equal(after.sourceHash, manifest.sourceHash, 'Installed consumer must reuse the packed build')
   for (const file of manifest.files) assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(temp, 'public', file.path))).digest('hex'), file.sha256)

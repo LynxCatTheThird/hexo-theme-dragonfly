@@ -1,0 +1,141 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ * 默认浅色主题 CSS 自定义属性基线；动态配置项由 scripts/common/styles.js 在编译期覆写。
+ */
+
+:root {
+  /* 基础调色板与字体基线 */
+  --theme-color: #49b1f5;
+  --theme-color-08: rgba(73, 177, 245, 0.08);
+  --theme-color-10: rgba(73, 177, 245, 0.1);
+  --theme-color-12: rgba(73, 177, 245, 0.12);
+  --theme-color-15: rgba(73, 177, 245, 0.15);
+  --theme-color-50: rgba(73, 177, 245, 0.5);
+  --theme-color-55: rgba(73, 177, 245, 0.55);
+  --theme-color-60: rgba(73, 177, 245, 0.6);
+  --theme-color-light-18: #6ac0f7;
+  --theme-color-light-20: #aadbf9;
+  --theme-color-light-30: #80c8f8;
+  --theme-color-light-85: #e4f3fe;
+  --theme-paginator-color: #00c4b6;
+  --theme-text-selection-color: #00c4b6;
+  --theme-link-color: #49b1f5;
+  --theme-toc-color: #00c4b6;
+  --code-foreground: #f47466;
+  --code-background: rgba(27, 31, 35, 0.05);
+  --blockquote-padding-color: #49b1f5;
+  --blockquote-bg: rgba(73, 177, 245, 0.1);
+  --blockquote-color: #6a737d;
+  --global-font-size: 14px;
+  --code-font-size: var(--global-font-size);
+  --text-line-height: 2;
+  --line-height-code-block: 1.6;
+  --layout-max-width: 1200px;
+  --index-top-img-height: 100vh;
+  --index-site-info-top: 43%;
+  --rightside-bottom: 40px;
+  --radius-scale: 1;
+  --echarts-height: 400px;
+
+  /* 语义色与表面变量 */
+  --global-bg: #ffffff;
+  --font-color: #4c4948;
+  --hr-border: #a4d8fa;
+  --hr-before-color: #80c8f8;
+  --search-bg: #f6f8fa;
+  --search-input-color: #4c4948;
+  --search-a-color: #4c4948;
+  --skeleton-bg: rgba(128, 128, 128, 0.12);
+  --skeleton-shine: rgba(128, 128, 128, 0.22);
+  --tab-border-color: #f0f0f0;
+  --tab-button-bg: #f0f0f0;
+  --tab-button-color: #1f2d3d;
+  --tab-button-hover-bg: #dcdcdc;
+  --tab-button-active-bg: #ffffff;
+  --card-bg: #ffffff;
+  --card-meta: #858585;
+  --sidebar-bg: #f6f8fa;
+  --sidebar-menu-bg: #ffffff;
+  --btn-hover-color: #ff7242;
+  --btn-bg: #49b1f5;
+  --text-bg-hover: rgba(73, 177, 245, 0.7);
+  --light-grey: #eeeeee;
+  --dark-grey: #cacaca;
+  --white: #ffffff;
+  --text-highlight-color: #1f2d3d;
+  --reward-pop: #f5f5f5;
+  --toc-link-color: #666261;
+  --card-box-shadow: 0 3px 8px 6px rgba(7, 17, 27, 0.05);
+  --card-hover-box-shadow: 0 3px 8px 6px rgba(7, 17, 27, 0.09);
+  --pseudo-hover: #ff7242;
+  --headline-presudo: #a0a0a0;
+  --scrollbar-color: #49b1f5;
+  --default-bg-color: #49b1f5;
+  --zoom-bg: #ffffff;
+  --mark-bg: rgba(0, 0, 0, 0.3);
+  --spoiler-mist: color-mix(in srgb, var(--font-color) 82%, transparent);
+  --article-link-color: #49b1f5;
+  --article-link-hover-color: #0084ff;
+  --article-link-hover-bg: rgba(73, 177, 245, 0.1);
+
+  /* 标签插件与按钮默认色板 */
+  --btn-color: #ffffff;
+  --btn-default-color: #777777;
+  --tags-blue-color: #428bca;
+  --tags-blue-color-lighten: #e3eef7;
+  --tags-pink-color: #ff69b4;
+  --tags-pink-color-lighten: #ffe9f4;
+  --tags-red-color: #ff0000;
+  --tags-red-color-lighten: #ffd9d9;
+  --tags-orange-color: #ff8c00;
+  --tags-orange-color-lighten: #ffeed9;
+  --tags-purple-color: #6f42c1;
+  --tags-purple-color-lighten: #e9e3f6;
+  --tags-green-color: #5cb85c;
+  --tags-green-color-lighten: #e7f4e7;
+
+  /* 提示块浅色基线（light_bg_offset == 0 时精确值） */
+  --note-border-radius: 3px;
+  --note-default-border: #777777;
+  --note-default-bg: #f7f7f7;
+  --note-default-text: #777777;
+  --note-modern-default-border: #e1e1e1;
+  --note-modern-default-bg: #f3f3f3;
+  --note-modern-default-text: #666666;
+  --note-modern-default-hover: #454545;
+  --note-primary-border: #6f42c1;
+  --note-primary-bg: #f5f0fa;
+  --note-primary-text: #6f42c1;
+  --note-modern-primary-border: #e1c2ff;
+  --note-modern-primary-bg: #f3daff;
+  --note-modern-primary-text: #6f42c1;
+  --note-modern-primary-hover: #453298;
+  --note-info-border: #428bca;
+  --note-info-bg: #eef7fa;
+  --note-info-text: #428bca;
+  --note-modern-info-border: #b3e5ef;
+  --note-modern-info-bg: #d9edf7;
+  --note-modern-info-text: #31708f;
+  --note-modern-info-hover: #215761;
+  --note-success-border: #5cb85c;
+  --note-success-bg: #eff8f0;
+  --note-success-text: #5cb85c;
+  --note-modern-success-border: #d0e6be;
+  --note-modern-success-bg: #dff0d8;
+  --note-modern-success-text: #3c763d;
+  --note-modern-success-hover: #32562c;
+  --note-warning-border: #f0ad4e;
+  --note-warning-bg: #fdf8ea;
+  --note-warning-text: #f0ad4e;
+  --note-modern-warning-border: #fae4cd;
+  --note-modern-warning-bg: #fcf4e3;
+  --note-modern-warning-text: #8a6d3b;
+  --note-modern-warning-hover: #714f30;
+  --note-danger-border: #d9534f;
+  --note-danger-bg: #fcf1f2;
+  --note-danger-text: #d9534f;
+  --note-modern-danger-border: #ebcdd2;
+  --note-modern-danger-bg: #f2dfdf;
+  --note-modern-danger-text: #a94442;
+  --note-modern-danger-hover: #84333f;
+}

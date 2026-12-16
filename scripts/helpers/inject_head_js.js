@@ -95,8 +95,6 @@ hexo.extend.helper.register('inject_head_js', function () {
         return id
       }
     }
-    // 暂时保留旧注入脚本的 window.btf 兼容别名，先保留测试一段时间，确认现有脚本与插件无问题后移除。
-    window.btf = window.dragonfly
   `
 
   const createDarkmodeJs = () => {

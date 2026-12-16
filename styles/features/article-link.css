@@ -1,0 +1,40 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a) {
+  color: var(--article-link-color);
+}
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a),
+#post .post-copyright .post-copyright-info a {
+  padding: 1px 3px 3px;
+  margin: 0 1px;
+  border-radius: 4px;
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor), linear-gradient(color-mix(in srgb, currentColor 32%, transparent), color-mix(in srgb, currentColor 32%, transparent));
+  background-size: 0% 2px, 100% 1.5px;
+  background-position: 0 100%, 0 100%;
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.34s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease;
+}
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a):hover,
+#post .post-copyright .post-copyright-info a:hover {
+  text-decoration: none;
+}
+#article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a):focus-visible,
+#post .post-copyright .post-copyright-info a:focus-visible {
+  color: var(--article-link-hover-color);
+  background-size: 100% 2px, 100% 1.5px;
+  background-color: var(--article-link-hover-bg);
+  text-decoration: none;
+}
+@media (hover: hover) {
+  #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a):hover,
+  #post .post-copyright .post-copyright-info a:hover {
+    color: var(--article-link-hover-color);
+    background-size: 100% 2px, 100% 1.5px;
+    background-color: var(--article-link-hover-bg);
+    text-decoration: none;
+  }
+}

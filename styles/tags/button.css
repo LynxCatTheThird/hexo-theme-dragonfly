@@ -1,0 +1,131 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.container .btn-beautify {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateZ(0);
+}
+.container .btn-beautify:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  text-decoration: none;
+  transform: translateY(-1px) scale(1.02);
+}
+.container .btn-beautify:active {
+  transition-duration: 0.1s;
+  transform: translateY(0) scale(0.98);
+}
+.container .btn-beautify i {
+  display: inline-block;
+  vertical-align: middle;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.container .btn-beautify:hover i {
+  animation: buttonIconBounce 0.6s ease-in-out;
+}
+.container .btn-beautify i + span {
+  margin-left: 6px;
+  vertical-align: middle;
+  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.container .btn-beautify:hover i + span {
+  margin-left: 8px;
+}
+.container .btn-beautify::before {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  content: '';
+  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.container .btn-beautify:hover::before {
+  left: 100%;
+}
+.container .btn-beautify > * {
+  position: relative;
+  z-index: 2;
+}
+.container .btn-beautify.larger:hover {
+  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+  transform: translateY(-2px) scale(1.03);
+}
+.container .btn-center {
+  margin: 0 0 20px;
+  text-align: center;
+}
+.container .btn-beautify {
+  display: inline-block;
+  margin: 0 4px 6px;
+  padding: 0 15px;
+  background-color: var(--btn-beautify-color, var(--btn-default-color));
+  color: var(--btn-color, #fff);
+  vertical-align: top;
+  line-height: 2;
+  border-radius: calc(6px * var(--radius-scale));
+}
+.container .btn-beautify.blue {
+  --btn-beautify-color: var(--tags-blue-color);
+}
+.container .btn-beautify.pink {
+  --btn-beautify-color: var(--tags-pink-color);
+}
+.container .btn-beautify.red {
+  --btn-beautify-color: var(--tags-red-color);
+}
+.container .btn-beautify.purple {
+  --btn-beautify-color: var(--tags-purple-color);
+}
+.container .btn-beautify.orange {
+  --btn-beautify-color: var(--tags-orange-color);
+}
+.container .btn-beautify.green {
+  --btn-beautify-color: var(--tags-green-color);
+}
+.container .btn-beautify:hover {
+  background-color: var(--btn-hover-color);
+}
+.container .btn-beautify:not(.block) + .btn-beautify:not(.block) {
+  margin: 0 4px 20px;
+}
+.container .btn-beautify.block {
+  display: block;
+  margin: 0 0 20px;
+  width: fit-content;
+  width: -moz-fit-content;
+}
+.container .btn-beautify.block.center {
+  margin: 0 auto 20px;
+}
+.container .btn-beautify.block.right {
+  margin: 0 0 20px auto;
+}
+.container .btn-beautify.larger {
+  padding: 6px 15px;
+}
+.container .btn-beautify.outline {
+  border: 1px solid transparent;
+  border-color: var(--btn-beautify-color, var(--btn-default-color));
+  background-color: transparent;
+  color: var(--btn-beautify-color, var(--btn-default-color));
+}
+.container .btn-beautify.outline i,
+.container .btn-beautify.outline span {
+  transition: color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.container .btn-beautify.outline::before {
+  background: linear-gradient(90deg, transparent, rgba(0,0,0,0.1), transparent);
+}
+.container .btn-beautify.outline:hover {
+  border-color: var(--btn-beautify-color, var(--btn-default-color));
+  background-color: var(--btn-beautify-color, var(--btn-default-color));
+  color: var(--btn-color) !important;
+}
+.container .btn-beautify.outline:hover i,
+.container .btn-beautify.outline:hover span {
+  color: var(--btn-color);
+}

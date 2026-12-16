@@ -68,7 +68,7 @@ pnpm exec hexo generate
 
 ## 自定义脚本
 
-主题内部调用使用 `dragonfly`，旧的 `window.btf` 仍指向同一对象。已有脚本可逐步改名；新增代码使用新接口。
+主题浏览器公共接口已统一为 `window.dragonfly`（旧的 `window.btf` 兼容别名已移除）。已有自定义脚本需同步改用 `dragonfly`。
 
 旧脚本若只监听首次加载，需要补充页面挂载逻辑。页面初始化通过 `pageLoad` 注册，监听器用 `addPageEventListener`，异步任务捕获 `pageSignal`，图表和观察器在 `pageCleanup` 中释放。完整示例见[开发文档](development.md#一个可重复挂载的组件)。
 
@@ -87,7 +87,8 @@ pnpm exec hexo generate
 - **加载提示重构**：已移除全屏遮罩预加载与第三方 `pace-js`，替换为零外部依赖的内置顶部细进度条（`appearance.preloader`）。
 - **图片灯箱替换为 PhotoSwipe v5（MIT）**：移除存在 GPLv3 / 商业许可限制的 `@fancyapps/ui`（`media.lightbox.use: fancybox` 及 `cdn.option` 中的 `fancybox` / `fancybox_css`），替换为 MIT 许可的 **PhotoSwipe v5**（`media.lightbox.use: photoswipe`，含 `cdn.option` 中的 `photoswipe` / `photoswipe_core` / `photoswipe_css`），保留轻量的 `medium_zoom`。
 - **代码高亮升级与 Prism.js 移除**：已移除陈旧的 Prism.js 运行时与样式适配（含 `cdn.option` 中的 `prismjs_*` 项），内置 **Shiki** 构建期双主题高亮（`code_blocks.shiki`），可在站点 `_config.yml` 中按需在 `syntax_highlighter: highlight.js` 与 `syntax_highlighter: shiki` 间自由切换。
-- **已精简的旧项**：已移除 `snackbar` 弹窗通知、`pwa` 图标与清单模板、`css_prefix`、依赖 `butterfly-extsrc` 的装饰动效、乐谱组件 `abcjs`（含 `{% score %}` 标签）以及外部搜索服务 `algolia_search` 与 `docsearch`；评论系统仅保留 `Artalk`、`Twikoo` 与 `Waline`。
+- **样式管线脱离 Stylus 与 `normalize.css`**：主题已移除 `hexo-renderer-stylus` 与老旧的 `normalize.css`，全部样式迁为 `styles/` 下的标准现代 CSS，在构建期由内置 `esbuild` 直接编译输出 `css/index.css`。若站点自行在 `source/css/` 中编写了私有 `.styl` 文件，需在站点自行安装 `hexo-renderer-stylus` 或改用 `.css`。同时，代码块工具栏的 Mac 装饰节点类名由 `.macStyle` 统一改为 `.mac-style`，`GLOBAL_CONFIG.highlight` 精简为 `{ plugin, copy, language, height_limit, fullpage, mac_style }`，`GLOBAL_CONFIG_SITE.isHighlightShrink` 改为 `code_shrink`。
+- **已精简的旧项**：已移除 `window.btf` 兼容别名、`snackbar` 弹窗通知、`pwa` 图标与清单模板、`css_prefix`、依赖 `butterfly-extsrc` 的装饰动效、乐谱组件 `abcjs`（含 `{% score %}` 标签）以及外部搜索服务 `algolia_search` 与 `docsearch`；评论系统仅保留 `Artalk`、`Twikoo` 与 `Waline`。
 
 ## 迁移后的检查
 

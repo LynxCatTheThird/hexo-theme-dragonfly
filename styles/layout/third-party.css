@@ -1,0 +1,112 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.twikoo .tk-content p {
+  margin: 3px 0;
+}
+.medium-zoom-image--opened {
+  z-index: 99999 !important;
+  margin: 0 !important;
+}
+.medium-zoom-overlay {
+  z-index: 99999 !important;
+}
+.katex-display {
+  overflow: auto hidden;
+  padding: 5px;
+}
+mjx-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 4px;
+  max-width: 100%;
+}
+mjx-container[display] {
+  display: block !important;
+  min-width: auto !important;
+}
+mjx-container:not([display]) {
+  display: inline !important;
+  white-space: nowrap;
+}
+mjx-container:not([display]) mjx-break {
+  white-space: nowrap !important;
+}
+#article-container :is(p,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6):has(mjx-container:not([display])) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+#article-container li:has(mjx-container:not([display])) {
+  overflow-x: auto;
+  list-style-position: inside;
+}
+#article-container .note:has(> mjx-container:not([display])) {
+  overflow-x: auto;
+}
+#article-container table:has(mjx-container) {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+@supports not selector(:has(a)) {
+  mjx-container:not([display]) {
+    display: inline-grid !important;
+    white-space: normal;
+  }
+}
+mjx-assistive-mml {
+  right: 0;
+  bottom: 0;
+}
+.pswp__custom-caption {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  max-width: min(85vw, 720px);
+  padding: 5px 12px;
+  border-radius: 6px;
+  background: rgba(0,0,0,0.58);
+  color: #fff;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+  word-break: break-word;
+}
+.pswp__custom-caption[hidden] {
+  display: none;
+}
+mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  margin: 1em 0;
+  overflow-x: auto;
+  text-align: center;
+}
+mjx-container[jax="SVG"] svg {
+  max-width: none;
+}
+mjx-assistive-mml {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* hexo-blog-encrypt 经典线条主题自带聚焦动效，避免与上游 3px 焦点外框重叠。 */
+.hbe-classic .hbe-input-field:focus-visible {
+  outline: none;
+}

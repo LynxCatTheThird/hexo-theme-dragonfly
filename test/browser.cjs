@@ -741,7 +741,31 @@ const server = http.createServer((req, res) => {
     await page.evaluate(() => window.scrollTo({ top: 1, behavior: 'instant' }))
     await page.waitForFunction(() => !document.getElementById('page-header')?.classList.contains('nav-fixed'))
     assert.equal(await page.evaluate(() => document.getElementById('page-header')?.classList.contains('nav-visible')), false)
-    console.log('PASS: instant scroll reset on article navigation and non-floating navbar state machine')
+
+    // 回归：右侧目录在滚经标题及回滚时能正确高亮 .toc-link.active（兼容编码标题 ID）。
+    await go('/article/component-test-public/')
+    await page.locator('#card-toc .toc-link').first().waitFor()
+    const tocHeaders = await page.evaluate(() =>
+      [...document.querySelectorAll('#article-container h1,#article-container h2,#article-container h3')].filter(h => h.id).map(h => h.id)
+    )
+    if (tocHeaders.length >= 2) {
+      await page.evaluate(id => {
+        const el = document.getElementById(id)
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60, behavior: 'instant' })
+      }, tocHeaders[1])
+      await page.waitForFunction(() => Boolean(document.querySelector('#card-toc .toc-link.active')))
+      const downActive = await page.evaluate(() => document.querySelector('#card-toc .toc-link.active')?.getAttribute('href'))
+      assert.ok(downActive)
+      await page.evaluate(id => {
+        const el = document.getElementById(id)
+        window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 60, behavior: 'instant' })
+      }, tocHeaders[0])
+      await page.waitForFunction(prev => {
+        const cur = document.querySelector('#card-toc .toc-link.active')?.getAttribute('href')
+        return Boolean(cur) && cur !== prev
+      }, downActive)
+    }
+    console.log('PASS: instant scroll reset on article navigation, non-floating navbar and TOC scroll-spy highlight')
     await require('./image-checks.cjs')(browser, origin, mount, { lightbox: true, navigation: true })
   } finally { await browser.close() }
 })().catch(e => { console.error(e); process.exitCode = 1 }).finally(() => server.close())

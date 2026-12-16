@@ -1,0 +1,164 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.container figure.gallery-group p,
+.container figure.gallery-group .gallery-group-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+.container figure.gallery-group {
+  position: relative;
+  float: left;
+  overflow: hidden;
+  margin: 6px 4px;
+  width: calc(50% - 8px);
+  height: 250px;
+  border-radius: 10px;
+  background: #000;
+  -webkit-transform: translate3d(0, 0, 0);
+}
+@media screen and (max-width: 600px) {
+  .container figure.gallery-group {
+    width: calc(100% - 8px);
+  }
+}
+@media screen and (min-width: 1024px) {
+  .container figure.gallery-group {
+    width: calc(100% / 3 - 8px);
+  }
+}
+.container figure.gallery-group:hover img {
+  opacity: 0.4;
+  transform: translate3d(0, 0, 0);
+}
+.container figure.gallery-group:hover .gallery-group-name::after {
+  transform: translate3d(0, 0, 0);
+}
+.container figure.gallery-group:hover p {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+.container figure.gallery-group img {
+  position: relative;
+  margin: 0;
+  max-width: none;
+  width: calc(100% + 20px);
+  height: 250px;
+  backface-visibility: hidden;
+  opacity: 0.8;
+  transition: all 0.3s, filter 375ms ease-in 0.2s;
+  transform: translate3d(-10px, 0, 0);
+  object-fit: cover;
+}
+.container figure.gallery-group figcaption {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 30px;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  text-transform: uppercase;
+  backface-visibility: hidden;
+}
+.container figure.gallery-group figcaption > a {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000;
+  opacity: 0;
+}
+.container figure.gallery-group p {
+  margin: 0;
+  padding: 8px 0 0;
+  letter-spacing: 1px;
+  font-size: 1.1em;
+  line-height: 1.5;
+  opacity: 0;
+  transition: opacity 0.35s, transform 0.35s;
+  transform: translate3d(100%, 0, 0);
+  -webkit-line-clamp: 4;
+}
+.container figure.gallery-group .gallery-group-name {
+  position: relative;
+  margin: 0;
+  padding: 8px 0;
+  font-weight: bold;
+  font-size: 1.65em;
+  line-height: 1.5;
+  -webkit-line-clamp: 2;
+}
+.container figure.gallery-group .gallery-group-name:after {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: #fff;
+  content: '';
+  transition: transform 0.35s;
+  transform: translate3d(-100%, 0, 0);
+}
+.container .gallery-group-main {
+  overflow: auto;
+  padding: 0 0 16px;
+}
+.container .gallery-container {
+  margin: 0 0 20px;
+  text-align: center;
+  opacity: 0;
+}
+.container .gallery-container.loaded {
+  opacity: 1;
+}
+.container .gallery-container img {
+  display: initial;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+}
+.container .gallery-container .gallery-data {
+  display: none;
+}
+.container .gallery-container button {
+  margin-top: 25px;
+  padding: 8px 14px;
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  font-weight: bold;
+  font-size: 1.1em;
+  transition: all 0.3s;
+  border-radius: calc(5px * var(--radius-scale));
+}
+.container .gallery-container button:hover {
+  background: var(--btn-hover-color);
+}
+.container .gallery-container button:hover i {
+  margin-left: 8px;
+}
+.container .gallery-container button i {
+  margin-left: 4px;
+  transition: all 0.3s;
+}
+.container .loading-container {
+  display: block;
+  margin: 12px 0;
+  width: 100%;
+}
+.container .loading-container .loading-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+@media screen and (max-width: 600px) {
+  .container .loading-container .loading-skeleton {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.container .loading-container .loading-skeleton .df-skeleton {
+  height: 120px;
+  border-radius: 6px;
+}

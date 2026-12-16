@@ -16,8 +16,6 @@ https://github.com/Molunerfinn/hexo-theme-melody
 
 保留的第三方代码
 
-- source/css/_third-party/normalize.min.css：normalize.css 8.0.1，
-  Nicolas Gallagher、Jonathan Neal；MIT，见 LICENSES/normalize-MIT.txt。
 - browser/search/minisearch-core.js、browser/search/minisearch.js：内置轻量搜索实现打包了
   minisearch（Luca Ongaro）；MIT 原文见 LICENSES/minisearch-MIT.txt。
   https://github.com/lucaong/minisearch

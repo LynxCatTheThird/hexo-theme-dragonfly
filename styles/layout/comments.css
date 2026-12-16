@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+#post-comment .comment-head {
+  margin-bottom: 20px;
+}
+#post-comment .comment-head:after {
+  display: block;
+  clear: both;
+  content: '';
+}
+#post-comment .comment-head .comment-headline {
+  display: inline-block;
+  vertical-align: middle;
+  font-weight: 700;
+  font-size: 1.43em;
+}
+#post-comment .comment-head .comment-switch {
+  display: inline-block;
+}
+#post-comment .comment-head .comment-switch .first-comment {
+  color: #49b1f5;
+}
+#post-comment .comment-head .comment-switch .second-comment {
+  color: #ff7242;
+}
+#post-comment .comment-head .comment-switch #switch-btn {
+  border: 0;
+  padding: 0;
+  position: relative;
+  display: inline-block;
+  margin: -4px 8px 0;
+  width: 42px;
+  height: 22px;
+  border-radius: 34px;
+  background-color: #49b1f5;
+  vertical-align: middle;
+  cursor: pointer;
+  transition: 0.4s;
+}
+#post-comment .comment-head .comment-switch #switch-btn:before {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: #fff;
+  content: '';
+  transition: 0.4s;
+}
+#post-comment .comment-wrap > div {
+  animation: tabshow 0.5s;
+}
+#post-comment .comment-wrap > div:nth-child(2) {
+  display: none;
+}
+#post-comment.move #switch-btn {
+  background-color: #ff7242;
+}
+#post-comment.move #switch-btn:before {
+  transform: translateX(20px);
+}
+#post-comment.move .comment-wrap > div:first-child {
+  display: none;
+}
+#post-comment.move .comment-wrap > div:last-child {
+  display: block;
+}

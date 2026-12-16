@@ -1,0 +1,82 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.container .timeline {
+  margin: 0 10px 20px;
+  padding: 14px 0 5px 20px;
+  border-left: 2px solid var(--timeline-color, var(--theme-color));
+}
+.container .timeline.blue {
+  --timeline-color: #428bca;
+  --timeline-bg: rgba(66,139,202, 0.2);
+}
+.container .timeline.pink {
+  --timeline-color: #ff69b4;
+  --timeline-bg: rgba(255,105,180, 0.2);
+}
+.container .timeline.red {
+  --timeline-color: #f00;
+  --timeline-bg: rgba(255,0,0, 0.2);
+}
+.container .timeline.purple {
+  --timeline-color: #6f42c1;
+  --timeline-bg: rgba(111,66,193, 0.2);
+}
+.container .timeline.orange {
+  --timeline-color: #ff8c00;
+  --timeline-bg: rgba(255,140,0, 0.2);
+}
+.container .timeline.green {
+  --timeline-color: #5cb85c;
+  --timeline-bg: rgba(92,184,92, 0.2);
+}
+.container .timeline .timeline-item {
+  margin: 0 0 15px;
+}
+.container .timeline .timeline-item:hover .item-circle:before {
+  border-color: var(--timeline-color, var(--theme-color));
+}
+.container .timeline .timeline-item.headline .timeline-item-title .item-circle > p {
+  font-weight: 600;
+  font-size: 1.2em;
+}
+.container .timeline .timeline-item.headline .timeline-item-title .item-circle:before {
+  left: -28px;
+  border: 4px solid var(--timeline-color, var(--theme-color));
+}
+.container .timeline .timeline-item.headline:hover .item-circle:before {
+  border-color: var(--pseudo-hover);
+}
+.container .timeline .timeline-item .timeline-item-title {
+  position: relative;
+}
+.container .timeline .timeline-item .item-circle:before {
+  position: absolute;
+  top: 50%;
+  left: -27px;
+  width: 6px;
+  height: 6px;
+  border: 3px solid var(--pseudo-hover);
+  border-radius: 50%;
+  background: var(--card-bg);
+  content: '';
+  transition: all 0.3s;
+  transform: translate(0, -50%);
+}
+.container .timeline .timeline-item .item-circle > p {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+.container .timeline .timeline-item .timeline-item-content {
+  position: relative;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: var(--timeline-bg, var(--theme-color-light-85));
+  font-size: 0.93em;
+}
+.container .timeline .timeline-item .timeline-item-content > :last-child {
+  margin-bottom: 0;
+}
+.container .timeline + .timeline {
+  margin-top: -20px;
+}

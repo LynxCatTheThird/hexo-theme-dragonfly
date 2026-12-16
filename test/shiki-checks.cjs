@@ -65,7 +65,7 @@ module.exports = async (browser, origin, mount) => {
   const figure = page.locator('#article-container figure.highlight.shiki.js').first()
   await figure.locator('.highlight-tools').waitFor()
   assert.equal((await figure.locator('.code-lang').textContent()).trim().toLowerCase(), 'js')
-  assert.equal(await figure.locator('.macStyle').count(), 1)
+  assert.equal(await figure.locator('.mac-style').count(), 1)
 
   // 未标语言的普通围栏代码块应显示 Code。
   const plainLang = await page.locator('#article-container figure.highlight.shiki.plain .code-lang').first().textContent()

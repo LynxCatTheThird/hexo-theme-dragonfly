@@ -1,0 +1,127 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.pagination-related .info .info-1 .info-item-2,
+.pagination-related .info .info-2 .info-item-1 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+}
+.layout .pagination > *:not(.space) {
+  background: var(--card-bg);
+  box-shadow: var(--card-box-shadow);
+  transition: all 0.3s;
+  border-radius: calc(8px * var(--radius-scale));
+}
+.layout .pagination > *:not(.space):hover {
+  box-shadow: var(--card-hover-box-shadow);
+}
+.pagination-related:hover .cover {
+  opacity: 0.5;
+  transform: scale(1.1);
+}
+.pagination-related .cover {
+  width: 100%;
+  height: 100%;
+  opacity: 0.4;
+  transition: all 0.6s, filter 375ms ease-in 0.2s;
+  object-fit: cover;
+}
+.pagination-related .info .info-1,
+.pagination-related .info .info-2 {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  transform: translate(0, -50%);
+}
+#pagination .pagination {
+  margin-top: 20px;
+  text-align: center;
+}
+#pagination .page-number.current {
+  background: var(--theme-paginator-color);
+  color: var(--white);
+}
+#pagination .full-width {
+  width: 100% !important;
+}
+#pagination .pagination-related {
+  height: 150px;
+}
+@media screen and (min-width: 768px) {
+  #pagination .pagination-related {
+    flex: 1;
+  }
+}
+#pagination .pagination-related .info-1 .info-item-2 {
+  -webkit-line-clamp: 1;
+}
+#pagination .pagination-related .info-2 .info-item-1 {
+  -webkit-line-clamp: 2;
+}
+#pagination.pagination-post {
+  overflow: hidden;
+  margin-top: 40px;
+  width: 100%;
+  border-radius: calc(6px * var(--radius-scale));
+  display: flex;
+}
+@media screen and (max-width: 768px) {
+  #pagination.pagination-post {
+    flex-direction: column;
+  }
+}
+.layout .pagination > * {
+  display: inline-block;
+  margin: 6px;
+  width: 2.5em;
+  height: 2.5em;
+  line-height: 2.5em;
+}
+.layout .pagination > *:not(.space):hover {
+  background: var(--btn-hover-color);
+  color: var(--btn-color);
+}
+#archive .pagination {
+  margin-top: 30px;
+}
+#archive .pagination > *:not(.space) {
+  box-shadow: none;
+}
+.pagination-related {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  background: #000;
+  vertical-align: bottom;
+}
+.pagination-related.next-post .info {
+  text-align: right;
+}
+.pagination-related .info .info-1,
+.pagination-related .info .info-2 {
+  padding: 20px 40px;
+  color: var(--white);
+  transition: transform 0.3s, opacity 0.3s;
+}
+.pagination-related .info .info-1 .info-item-1 {
+  color: var(--light-grey);
+  text-transform: uppercase;
+  font-size: 90%;
+}
+.pagination-related .info .info-1 .info-item-2 {
+  color: var(--white);
+  font-weight: 500;
+}
+.pagination-related .info .info-2 {
+  opacity: 0;
+  transform: translate(0, 0);
+}
+.pagination-related:not(.no-desc):hover .info-1 {
+  opacity: 0;
+  transform: translate(0, -100%);
+}
+.pagination-related:not(.no-desc):hover .info-2 {
+  opacity: 1;
+  transform: translate(0, -50%);
+}

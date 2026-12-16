@@ -1,0 +1,210 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ * 代码块公共布局、滚动条、行号列与顶部工具栏（Highlight.js 与 Shiki 共用）。
+ */
+
+[data-theme='dark'] {
+  --hl-color: rgba(255, 255, 255, 0.7);
+  --hl-bg: #171717;
+  --hltools-bg: #1a1a1a;
+  --hltools-color: #90a4ae;
+  --hlnumber-bg: #171717;
+  --hlnumber-color: rgba(255, 255, 255, 0.4);
+  --hlscrollbar-bg: #1f1f1f;
+  --hlexpand-bg: linear-gradient(180deg, rgba(23, 23, 23, 0.6), rgba(23, 23, 23, 0.9));
+}
+
+@-moz-document url-prefix() {
+  .container figure.highlight.default pre,
+  .container figure.highlight table {
+    scrollbar-color: var(--hlscrollbar-bg) transparent;
+  }
+}
+
+.container figure.highlight.default pre::-webkit-scrollbar-thumb,
+.container figure.highlight table::-webkit-scrollbar-thumb {
+  background: var(--hlscrollbar-bg);
+}
+
+.container pre,
+.container figure.highlight {
+  overflow: auto;
+  margin: 0 0 20px;
+  padding: 0;
+  background: var(--hl-bg);
+  color: var(--hl-color);
+  line-height: var(--line-height-code-block);
+}
+
+.container pre,
+.container code {
+  font-size: var(--code-font-size);
+  font-family: var(--code-font-family) !important;
+  border-radius: calc(6px * var(--radius-scale));
+}
+
+.container code {
+  padding: 2px 5px;
+  background: var(--code-background);
+  color: var(--code-foreground);
+}
+
+.container pre {
+  padding: 10px 20px;
+}
+
+.container pre code {
+  padding: 0;
+  background: none;
+  color: var(--hl-color);
+  text-shadow: none;
+}
+
+.container figure.highlight {
+  position: relative;
+  border-radius: calc(6px * var(--radius-scale));
+}
+
+.container figure.highlight pre {
+  margin: 0;
+  padding: 8px 0;
+  border: none;
+}
+
+.container figure.highlight figcaption,
+.container figure.highlight .caption {
+  padding: 6px 0 2px 14px;
+  font-size: var(--code-font-size);
+  line-height: 1em;
+}
+
+.container figure.highlight figcaption a,
+.container figure.highlight .caption a {
+  float: right;
+  padding-right: 10px;
+  color: var(--hl-color);
+}
+
+.container figure.highlight figcaption a:hover,
+.container figure.highlight .caption a:hover {
+  border-bottom-color: var(--hl-color);
+}
+
+.container figure.highlight table {
+  display: block;
+  overflow: auto;
+  border: none;
+}
+
+.container figure.highlight table td {
+  padding: 0;
+  border: none;
+}
+
+.container figure.highlight .gutter pre {
+  padding-right: 10px;
+  padding-left: 10px;
+  background-color: var(--hlnumber-bg);
+  color: var(--hlnumber-color);
+  text-align: right;
+}
+
+.container figure.highlight .code pre {
+  padding-right: 10px;
+  padding-left: 10px;
+  width: 100%;
+}
+
+.container figure.highlight .line.marked {
+  background-color: var(--hl-selection);
+}
+
+.container figure.highlight.default pre {
+  padding: 10px 20px;
+}
+
+.container figure.highlight.copy-true {
+  user-select: all;
+  -webkit-user-select: all;
+}
+
+.container figure.highlight.copy-true > table,
+.container figure.highlight.copy-true > pre {
+  display: block !important;
+  opacity: 0;
+}
+
+.container .highlight-tools {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 8px;
+  min-height: 24px;
+  height: 2.15em;
+  background: var(--hltools-bg);
+  color: var(--hltools-color);
+  font-size: var(--code-font-size);
+}
+
+.container .highlight-tools > * {
+  flex: 0 0 auto;
+  margin: 2px;
+}
+
+.container .highlight-tools i {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 5px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.container .highlight-tools i:hover {
+  color: var(--theme-color);
+}
+
+.container .highlight-tools.closed ~ * {
+  display: none;
+}
+
+.container .highlight-tools.closed .expand {
+  transform: rotate(-90deg);
+}
+
+.container .highlight-tools .code-lang {
+  flex: 1 1 auto;
+  overflow: hidden;
+  padding-right: 10px;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: bold;
+  font-size: 1.15em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.container .gutter {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.container .gist table {
+  width: auto;
+}
+
+.container .gist table td {
+  border: none;
+}
+
+.copy-notice {
+  position: absolute;
+  z-index: 99999;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: var(--hltools-bg);
+  white-space: nowrap;
+  font-size: 12px;
+  pointer-events: none;
+}

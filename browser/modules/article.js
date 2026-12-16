@@ -6,21 +6,21 @@ const addHighlightTool = $article => {
   const highLight = GLOBAL_CONFIG.highlight
   if (!highLight) return
 
-  const { highlightCopy, highlightLang, highlightHeightLimit, highlightFullpage, highlightMacStyle, plugin } = highLight
-  const isHighlightShrink = GLOBAL_CONFIG_SITE.isHighlightShrink
-  const isShowTool = highlightCopy || highlightLang || isHighlightShrink !== undefined || highlightFullpage || highlightMacStyle
+  const { copy: enableCopy, language: enableLang, height_limit: heightLimit, fullpage: enableFullpage, mac_style: enableMacStyle, plugin } = highLight
+  const codeShrink = GLOBAL_CONFIG_SITE.code_shrink
+  const isShowTool = enableCopy || enableLang || codeShrink !== undefined || enableFullpage || enableMacStyle
   const isWrappedHighlight = plugin === 'highlight.js' || plugin === 'shiki'
   const $figureHighlight = isWrappedHighlight
     ? $article.querySelectorAll('figure.highlight')
     : [...new Set(Array.from($article.querySelectorAll('pre > code[class*="language-"]')).map(code => code.parentElement))]
 
-  if (!((isShowTool || highlightHeightLimit) && $figureHighlight.length)) return
+  if (!((isShowTool || heightLimit) && $figureHighlight.length)) return
 
-  const highlightShrinkClass = isHighlightShrink === true ? 'closed' : ''
-  const highlightShrinkEle = isHighlightShrink !== undefined ? '<i class="fas fa-angle-down expand"></i>' : ''
-  const highlightCopyEle = highlightCopy ? '<i class="fas fa-paste copy-button"></i>' : ''
-  const highlightMacStyleEle = '<div class="macStyle"><div class="mac-close"></div><div class="mac-minimize"></div><div class="mac-maximize"></div></div>'
-  const highlightFullpageEle = highlightFullpage ? '<i class="fa-solid fa-up-right-and-down-left-from-center fullpage-button"></i>' : ''
+  const highlightShrinkClass = codeShrink === true ? 'closed' : ''
+  const highlightShrinkEle = codeShrink !== undefined ? '<i class="fas fa-angle-down expand"></i>' : ''
+  const highlightCopyEle = enableCopy ? '<i class="fas fa-paste copy-button"></i>' : ''
+  const highlightMacStyleEle = '<div class="mac-style"><div class="mac-close"></div><div class="mac-minimize"></div><div class="mac-maximize"></div></div>'
+  const highlightFullpageEle = enableFullpage ? '<i class="fa-solid fa-up-right-and-down-left-from-center fullpage-button"></i>' : ''
 
   const alertInfo = (ele, text) => {
     if (!ele.isConnected) return
@@ -153,7 +153,7 @@ const addHighlightTool = $article => {
       fragment.appendChild(hlTools)
     }
 
-    if (highlightHeightLimit && getActualHeight(item) > highlightHeightLimit + 30) {
+    if (heightLimit && getActualHeight(item) > heightLimit + 30) {
       const ele = document.createElement('div')
       ele.className = 'code-expand-btn'
       ele.innerHTML = '<i class="fas fa-angle-double-down"></i>'
@@ -170,7 +170,7 @@ const addHighlightTool = $article => {
       dragonfly.wrap(item, 'figure', { class: 'highlight default' })
     }
 
-    if (!highlightLang) {
+    if (!enableLang) {
       createEle('', item)
       return
     }
@@ -196,6 +196,16 @@ const safeDecodeURI = value => {
   }
 }
 
+const decodeFully = value => {
+  let current = String(value || '')
+  for (let i = 0; i < 3; i++) {
+    const next = safeDecodeURI(current)
+    if (next === current) break
+    current = next
+  }
+  return current
+}
+
 const scrollFnToDo = ($article, mountSignal) => {
   const isToc = GLOBAL_CONFIG_SITE.isToc
   const isAnchor = GLOBAL_CONFIG.isAnchor
@@ -213,8 +223,12 @@ const scrollFnToDo = ($article, mountSignal) => {
     isExpand = $cardToc.classList.contains('is-expand')
     tocLinkMap = new Map()
     $tocLink.forEach(link => {
-      const href = link.getAttribute('href')
-      if (href) tocLinkMap.set(safeDecodeURI(href).replace(/^#/, ''), link)
+      const raw = (link.getAttribute('href') || '').replace(/^#/, '')
+      if (!raw) return
+      const once = safeDecodeURI(raw)
+      tocLinkMap.set(raw, link)
+      tocLinkMap.set(once, link)
+      tocLinkMap.set(decodeFully(once), link)
     })
 
     const tocItemClickFn = e => {
@@ -224,7 +238,9 @@ const scrollFnToDo = ($article, mountSignal) => {
       e.preventDefault()
       const href = target.getAttribute('href')
       if (!href) return
-      const targetEl = document.getElementById(safeDecodeURI(href).replace(/^#/, ''))
+      const raw = href.replace(/^#/, '')
+      const once = safeDecodeURI(raw)
+      const targetEl = document.getElementById(raw) || document.getElementById(once) || document.getElementById(decodeFully(once))
       if (targetEl) dragonfly.scrollToDest(dragonfly.getEleTop(targetEl), 300)
       if (window.innerWidth < 900) {
         $cardTocLayout.classList.remove('open')
@@ -249,14 +265,22 @@ const scrollFnToDo = ($article, mountSignal) => {
     $cardToc.style.display = 'block'
   }
 
-  const $articleList = $article.querySelectorAll('h1,h2,h3,h4,h5,h6')
-  if (!$articleList.length) return
+  const allHeaders = Array.from($article.querySelectorAll('h1,h2,h3,h4,h5,h6')).filter(ele => ele.id)
+  const headers = isToc
+    ? allHeaders.filter(ele => tocLinkMap.has(ele.id) || tocLinkMap.has(safeDecodeURI(ele.id)) || tocLinkMap.has(decodeFully(ele.id)))
+    : allHeaders
+  if (!headers.length) return
 
+  let activeHeadingId = null
   let activeTocItem = null
   let activeParentItems = []
 
   const updateTocUI = currentId => {
-    const encodedAnchor = currentId ? '#' + encodeURI(safeDecodeURI(currentId)) : ''
+    const normalizedId = currentId || ''
+    if (normalizedId === activeHeadingId) return
+    activeHeadingId = normalizedId
+
+    const encodedAnchor = normalizedId ? '#' + encodeURI(decodeFully(normalizedId)) : ''
     if (isAnchor) dragonfly.updateAnchor(encodedAnchor)
 
     if (!isToc) return
@@ -265,13 +289,12 @@ const scrollFnToDo = ($article, mountSignal) => {
     activeParentItems.forEach(i => i.classList.remove('active'))
     activeParentItems = []
 
-    if (!currentId) {
+    if (!normalizedId) {
       activeTocItem = null
       return
     }
 
-    const targetLink = tocLinkMap.get(safeDecodeURI(currentId))
-
+    const targetLink = tocLinkMap.get(normalizedId) || tocLinkMap.get(safeDecodeURI(normalizedId)) || tocLinkMap.get(decodeFully(normalizedId))
     if (!targetLink) return
 
     targetLink.classList.add('active')
@@ -290,22 +313,6 @@ const scrollFnToDo = ($article, mountSignal) => {
     }
   }
 
-  const observerOptions = {
-    root: null,
-    rootMargin: '-60px 0px -80% 0px',
-    threshold: 0
-  }
-
-  const observer = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        updateTocUI(entry.target.id)
-      }
-    })
-  }, observerOptions)
-
-  $articleList.forEach(ele => observer.observe(ele))
-
   let bottomThreshold = document.documentElement.scrollHeight - 10
   const updateBottomThreshold = () => { bottomThreshold = document.documentElement.scrollHeight - 10 }
   let articleResizeObserver = null
@@ -315,25 +322,40 @@ const scrollFnToDo = ($article, mountSignal) => {
   }
   dragonfly.addPageEventListener(window, 'resize', updateBottomThreshold, { passive: true, signal: mountSignal })
 
-  const scrollHandler = dragonfly.rafThrottle(() => {
+  const syncActiveHeading = () => {
     const currentTop = window.scrollY || document.documentElement.scrollTop
 
-    if (isToc && GLOBAL_CONFIG.percent.toc) {
+    if (isToc && GLOBAL_CONFIG.percent.toc && $tocPercentage) {
       $tocPercentage.textContent = dragonfly.getScrollPercent(currentTop, $article, false)
     }
 
-    if (currentTop === 0) {
+    if (currentTop <= 0) {
       updateTocUI('')
-    } else if (currentTop + window.innerHeight >= bottomThreshold) {
-      const lastHeader = $articleList[$articleList.length - 1]
-      updateTocUI(lastHeader.id)
+      return
     }
-  })
+    if (currentTop + window.innerHeight >= bottomThreshold) {
+      updateTocUI(headers[headers.length - 1].id)
+      return
+    }
 
+    // 避开 60px 顶栏并留出缓冲，取最后一个到达视口激活线上方的标题，兼顾快滚与向上回滚。
+    const activationOffset = 100
+    let activeId = ''
+    for (let i = 0; i < headers.length; i++) {
+      if (headers[i].getBoundingClientRect().top <= activationOffset) {
+        activeId = headers[i].id
+      } else {
+        break
+      }
+    }
+    updateTocUI(activeId)
+  }
+
+  const scrollHandler = dragonfly.rafThrottle(syncActiveHeading)
   dragonfly.addPageEventListener(window, 'scroll', scrollHandler, { passive: true, signal: mountSignal })
+  syncActiveHeading()
 
   const disconnectObserver = () => {
-    observer.disconnect()
     articleResizeObserver?.disconnect()
   }
   mountSignal.addEventListener('abort', disconnectObserver, { once: true })

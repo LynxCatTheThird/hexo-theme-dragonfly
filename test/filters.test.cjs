@@ -502,13 +502,13 @@ test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncT
   assert.equal(meta.attrs.content, '#ffffff')
 })
 
-test('index.styl 无条件引入 _tags/*，post.styl 剧透样式覆盖独立页面', () => {
-  const indexStyl = fs.readFileSync(path.resolve(__dirname, '../source/css/index.styl'), 'utf8')
-  assert.ok(indexStyl.includes("@import '_tags/*'"))
-  assert.ok(!indexStyl.includes("hexo-config('tag_plugins"))
-
-  const postStyl = fs.readFileSync(path.resolve(__dirname, '../source/css/_layout/post.styl'), 'utf8')
-  assert.ok(/^#article-container span\.spoiler$/m.test(postStyl))
+test('内置样式编译无条件引入 tags/*，剧透样式覆盖独立页面且零 Stylus 残留', () => {
+  const { compileStyles } = require('../scripts/common/styles')
+  const { css, warnings, imports } = compileStyles({ hexoConfig: { syntax_highlighter: 'shiki' }, themeConfig: {} })
+  assert.equal(warnings.length, 0)
+  assert.ok(imports.includes('tags/note.css') && imports.includes('tags/tabs.css'))
+  assert.ok(css.includes('#article-container span.spoiler'))
+  assert.ok(!/hexo-config\(|unquote\(|addBorderRadius/.test(css))
 })
 
 test('safeUrl 对空串/空白与危险协议返回回退值', async () => {
@@ -694,10 +694,13 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、代�
   const navCfg = JSON.parse(navHtml.match(/data-navigation="([^"]+)"/)[1].replace(/&quot;/g, '"'))
   assert.deepEqual(navCfg.exclude, ['/blog/policy/', '/blog/custom/'])
 
-  // PWA 已彻底移除；head/config.pug 与 stylus.js 支持 highlight.js 与 shiki 无缝切换。
+  // PWA 与 Stylus 已彻底移除；head/config.pug 与 styles.js 支持 highlight.js 与 shiki 无缝切换。
   assert.equal(theme.pwa, undefined)
   assert.ok(!fs.existsSync(path.resolve(__dirname, '../layout/includes/head/pwa.pug')))
   assert.ok(!fs.existsSync(path.resolve(__dirname, '../layout/includes/third-party/prismjs.pug')))
+  assert.ok(!fs.existsSync(path.resolve(__dirname, '../scripts/events/stylus.js')))
+  assert.ok(!fs.existsSync(path.resolve(__dirname, '../source/css')))
+  assert.ok(!fs.existsSync(path.resolve(__dirname, '../LICENSES/normalize-MIT.txt')))
   const headTpl = fs.readFileSync(path.resolve(__dirname, '../layout/includes/head.pug'), 'utf8')
   assert.ok(!headTpl.includes('pwa.pug'))
 
@@ -710,22 +713,36 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、代�
   })
   assert.ok(renderHeadConfig('highlight.js').includes('"plugin":"highlight.js"'))
   assert.ok(renderHeadConfig('shiki').includes('"plugin":"shiki"'))
+  assert.ok(renderHeadConfig('shiki').includes('"mac_style":false'))
 
-  for (const [engine, expHl, expShiki] of [['highlight.js', true, false], ['shiki', false, true]]) {
-    const defines = {}
-    let stylusCb
-    load('scripts/events/stylus.js', {
-      config: { syntax_highlighter: engine, highlight: { enable: true, line_number: true }, language: ['zh-CN'] },
-      theme: { config: theme },
-      extend: { filter: { register: (_, fn) => { stylusCb = fn } } }
-    })
-    const styleMock = { define (k, v) { defines[k] = v; return this } }
-    stylusCb(styleMock)
-    assert.equal(defines.$highlight_enable, expHl)
-    assert.equal(defines.$shiki_enable, expShiki)
-    assert.equal(defines.$shiki_line_number, true)
-    assert.equal(defines.$prismjs_enable, undefined)
-  }
+  const { compileStyles, adjustColor } = require('../scripts/common/styles')
+  assert.equal(adjustColor('#49B1F5', { lightenPct: 50 }), '#a4d8fa')
+  assert.equal(adjustColor('#428bca', { spin: -10, lightenPct: 91 }), '#eef7fa')
+  const hlBuild = compileStyles({
+    hexoConfig: { syntax_highlighter: 'highlight.js', highlight: { enable: true, line_number: true }, language: ['zh-CN'] },
+    themeConfig: {
+      code_blocks: { theme: 'darker', mac_style: true, height_limit: 180, fullpage: true },
+      theme_color: { enable: true, main: '#336699' },
+      appearance: { rounded_corners: false, preloader: true },
+      aside: { position: 'left', card_recent_post: { sort_order: 2 } },
+      article_style: { link: { enable: true, external_icon: true }, note: { light_bg_offset: -5 } }
+    }
+  })
+  assert.equal(hlBuild.warnings.length, 0)
+  assert.ok(hlBuild.imports.includes('highlight/hljs.css') && !hlBuild.imports.includes('highlight/shiki.css'))
+  assert.match(hlBuild.css, /--theme-color:\s*#336699/)
+  assert.match(hlBuild.css, /--radius-scale:\s*0/)
+  assert.ok(hlBuild.css.includes('.mac-style'))
+  assert.ok(hlBuild.css.includes('.card-recent-post{order:2}'))
+
+  const shikiBuild = compileStyles({
+    hexoConfig: { syntax_highlighter: 'shiki', language: ['zh-TW'] },
+    themeConfig: { cdn: { development: true } }
+  })
+  assert.equal(shikiBuild.warnings.length, 0)
+  assert.ok(shikiBuild.imports.includes('highlight/shiki.css') && !shikiBuild.imports.includes('highlight/hljs.css'))
+  assert.ok(shikiBuild.css.includes('PingFang TC'))
+  assert.ok(shikiBuild.css.includes('sourceMappingURL'))
 
   // 404.pug 无图时不渲染 /null；config_site.pug 对说说页禁用 isToc；rightside.pug 裁剪空格并在无隐藏项时隐藏齿轮。
   const err404 = pug.renderFile(path.resolve(__dirname, '../layout/includes/page/404.pug'), {

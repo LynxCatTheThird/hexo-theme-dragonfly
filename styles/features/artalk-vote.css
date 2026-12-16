@@ -1,0 +1,145 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+.artalk-vote {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 4px 0 20px;
+  gap: 10px;
+}
+.artalk-vote .artalk-page-vote-up,
+.artalk-vote .artalk-page-vote-down {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  padding: 5px 16px;
+  border: 1px solid var(--theme-color-15);
+  gap: 6px;
+  border-radius: calc(8px * var(--radius-scale));
+  background: var(--card-bg);
+  color: var(--font-color);
+  font-weight: 500;
+  font-size: 0.95em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.artalk-vote .artalk-page-vote-up i,
+.artalk-vote .artalk-page-vote-down i,
+.artalk-vote .artalk-page-vote-up .artalk-page-vote-up-count,
+.artalk-vote .artalk-page-vote-down .artalk-page-vote-up-count,
+.artalk-vote .artalk-page-vote-up .artalk-page-vote-down-count,
+.artalk-vote .artalk-page-vote-down .artalk-page-vote-down-count {
+  position: relative;
+  z-index: 1;
+}
+.artalk-vote .artalk-page-vote-up i,
+.artalk-vote .artalk-page-vote-down i {
+  font-size: 1em;
+  line-height: 1;
+}
+.artalk-vote .artalk-page-vote-up .artalk-page-vote-up-count,
+.artalk-vote .artalk-page-vote-down .artalk-page-vote-up-count,
+.artalk-vote .artalk-page-vote-up .artalk-page-vote-down-count,
+.artalk-vote .artalk-page-vote-down .artalk-page-vote-down-count {
+  min-width: 1em;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+}
+.artalk-vote .artalk-page-vote-up::after,
+.artalk-vote .artalk-page-vote-down::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+}
+.artalk-vote .artalk-page-vote-up:hover,
+.artalk-vote .artalk-page-vote-down:hover {
+  border-color: var(--theme-color);
+}
+.artalk-vote .artalk-page-vote-up:active,
+.artalk-vote .artalk-page-vote-down:active {
+  transform: scale(0.95);
+}
+.artalk-vote .artalk-page-vote-up:active::after,
+.artalk-vote .artalk-page-vote-down:active::after {
+  animation: artalkVoteRipple 0.6s ease-out forwards;
+}
+.artalk-vote .artalk-page-vote-up:hover,
+.artalk-vote .artalk-page-vote-up.active {
+  border-color: var(--theme-color);
+  background: var(--theme-color-10);
+  color: var(--theme-color);
+}
+.artalk-vote .artalk-page-vote-up::after {
+  background: var(--theme-color-50);
+}
+.artalk-vote .artalk-page-vote-down:hover,
+.artalk-vote .artalk-page-vote-down.active {
+  border-color: #f47466;
+  background: rgba(244,116,102,0.1);
+  color: #f47466;
+}
+.artalk-vote .artalk-page-vote-down::after {
+  background: rgba(244,116,102,0.5);
+}
+@media screen and (max-width: 600px) {
+  .artalk-vote {
+    gap: 8px;
+  }
+  .artalk-vote .artalk-page-vote-up,
+  .artalk-vote .artalk-page-vote-down {
+    padding: 4px 12px;
+  }
+}
+@-moz-keyframes artalkVoteRipple {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(20);
+  }
+}
+@-webkit-keyframes artalkVoteRipple {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(20);
+  }
+}
+@-o-keyframes artalkVoteRipple {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(20);
+  }
+}
+@keyframes artalkVoteRipple {
+  0% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(20);
+  }
+}

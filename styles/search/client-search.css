@@ -1,0 +1,19 @@
+/* SPDX-License-Identifier: Apache-2.0
+ * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+ */
+#minisearch-search .search-keyword,
+#fuse-search .search-keyword,
+#pagefind-search .search-keyword {
+  font-weight: 600;
+}
+.search-retry {
+  padding: 0.45em 1em;
+  border-radius: 6px;
+  background: var(--btn-bg);
+  color: var(--btn-color);
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.search-retry:hover {
+  background: var(--btn-hover-color);
+}
