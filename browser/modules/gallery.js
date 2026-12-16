@@ -27,10 +27,15 @@ const runJustifiedGallery = (container, data, config, signal) => {
     : 0
 
   // 图库布局参数。
+  const hasResizeObserver = typeof ResizeObserver !== 'undefined'
   const igConfig = {
     gap: 5,
     isConstantSize: true,
     sizeRange: [150, 600],
+    useResizeObserver: hasResizeObserver,
+    observeChildren: hasResizeObserver,
+    autoResize: !hasResizeObserver,
+    useRecycle: false,
     useTransform: true
   }
 
@@ -53,23 +58,29 @@ const runJustifiedGallery = (container, data, config, signal) => {
     return data.slice(startIndex, startIndex + count).map(createImageItem).filter(Boolean)
   }
 
+  const appendItems = (nextGroupKey, count, isFirst) => {
+    if (signal.aborted || !container.isConnected) return
+    ig.append(getItems(nextGroupKey, count, isFirst), nextGroupKey)
+  }
+
   // 加载更多按钮。
-  const addLoadMoreButton = container => {
+  let isLoadMoreButtonShown = false
+  const addLoadMoreButton = () => {
+    if (isLoadMoreButtonShown) return
+    isLoadMoreButtonShown = true
+
     const button = document.createElement('button')
-    button.innerHTML = `${GLOBAL_CONFIG.infinitegrid.buttonText}<i class="fa-solid fa-arrow-down"></i>`
+    button.type = 'button'
+    button.innerHTML = `<span>${escapeHtml(GLOBAL_CONFIG.infinitegrid.buttonText)}</span><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>`
 
     dragonfly.addPageEventListener(button, 'click', () => {
+      isLoadMoreButtonShown = false
       button.remove()
       dragonfly.setLoading.add(container)
       appendItems(ig.getGroups().length + 1, limit)
     }, { once: true })
 
     container.insertAdjacentElement('afterend', button)
-  }
-
-  const appendItems = (nextGroupKey, count, isFirst) => {
-    if (signal.aborted || !container.isConnected) return
-    ig.append(getItems(nextGroupKey, count, isFirst), nextGroupKey)
   }
 
   // 图片加载与布局事件。
@@ -87,20 +98,19 @@ const runJustifiedGallery = (container, data, config, signal) => {
     }
 
     const { updated, isResize, mounted } = e
+
+    // 先收敛加载态与按钮，避免末组仅发生 resize 时加载骨架滞留。
+    if (ig.getGroups().length >= maxGroupKey) {
+      dragonfly.setLoading.remove(container)
+      !tabs && ig.off('renderComplete', handleRenderComplete)
+    } else if (isButton && mounted.length) {
+      dragonfly.setLoading.remove(container)
+      addLoadMoreButton()
+    }
+
     if (!updated.length || !mounted.length || isResize) return
 
     dragonfly.loadLightbox(container.querySelectorAll('img:not(.medium-zoom-image)'))
-
-    if (ig.getGroups().length === maxGroupKey) {
-      dragonfly.setLoading.remove(container)
-      ig.off('renderComplete', handleRenderComplete)
-      return
-    }
-
-    if (isButton) {
-      dragonfly.setLoading.remove(container)
-      addLoadMoreButton(container)
-    }
   }
 
   const handleRequestAppend = dragonfly.debounce(e => {
@@ -127,6 +137,20 @@ const runJustifiedGallery = (container, data, config, signal) => {
   signal.addEventListener('abort', () => { handleRequestAppend.cancel(); ig.destroy() }, { once: true })
 }
 
+const showGalleryError = element => {
+  if (element.classList.contains('loaded') || element.querySelector('.gallery-error')) return
+  element.classList.add('gallery-failed')
+  const errorElement = document.createElement('div')
+  errorElement.className = 'gallery-error'
+  errorElement.textContent = GLOBAL_CONFIG.infinitegrid.errorText || 'Failed to load gallery'
+  element.appendChild(errorElement)
+}
+
+const clearGalleryError = element => {
+  element.classList.remove('gallery-failed')
+  element.querySelector('.gallery-error')?.remove()
+}
+
 const addJustifiedGallery = async (elements, tabs = false) => {
   if (!elements.length) return
   const signal = dragonfly.pageSignal
@@ -144,18 +168,25 @@ const addJustifiedGallery = async (elements, tabs = false) => {
       }
 
       const container = element.firstElementChild
+      if (!container) {
+        showGalleryError(element)
+        loading.delete(element)
+        continue
+      }
+
       const content = container.textContent
-      container.textContent = ''
       try {
         const data = element.getAttribute('data-type') === 'url' ? await fetchUrl(content, signal) : JSON.parse(content)
         if (signal.aborted || !element.isConnected) return
         if (!Array.isArray(data)) throw new TypeError('Gallery data must be an array')
+        clearGalleryError(element)
+        container.textContent = ''
         runJustifiedGallery(container, data, config, signal)
         element.classList.add('loaded')
       } catch (error) {
         if (!signal.aborted && element.isConnected) {
-          container.textContent = content
           console.error('Gallery data parsing failed:', error)
+          showGalleryError(element)
         }
       } finally { loading.delete(element) }
     }
@@ -164,29 +195,44 @@ const addJustifiedGallery = async (elements, tabs = false) => {
   if (typeof InfiniteGrid === 'function') {
     await initGallery()
   } else {
-    await dragonfly.getScript(GLOBAL_CONFIG.infinitegrid.js)
-    await initGallery()
+    try {
+      await dragonfly.getScript(GLOBAL_CONFIG.infinitegrid.js)
+      await initGallery()
+    } catch (error) {
+      if (!signal.aborted) {
+        console.error('Gallery failed to load InfiniteGrid:', error)
+        elements.forEach(element => element.isConnected && !dragonfly.isHidden(element) && showGalleryError(element))
+      }
+    }
   }
 }
 
 const justifiedIndexPostUI = () => {
   const recentPostsElement = document.getElementById('recent-posts')
   if (!(recentPostsElement && recentPostsElement.classList.contains('masonry'))) return
+  const containerElement = recentPostsElement.querySelector('.recent-post-items')
+  if (!containerElement) return
   const signal = dragonfly.pageSignal
+  const hasResizeObserver = typeof ResizeObserver !== 'undefined'
 
   const init = () => {
     if (signal.aborted || !recentPostsElement.isConnected || indexGrids.has(recentPostsElement)) return
-    const masonryItem = new InfiniteGrid.MasonryInfiniteGrid('.recent-post-items', {
-      gap: { horizontal: 10, vertical: 20 },
+    const masonryItem = new InfiniteGrid.MasonryInfiniteGrid(containerElement, {
+      gap: { vertical: 20 },
       useTransform: true,
-      useResizeObserver: true
+      useResizeObserver: hasResizeObserver,
+      observeChildren: hasResizeObserver,
+      autoResize: !hasResizeObserver
     })
     indexGrids.set(recentPostsElement, masonryItem)
     masonryItem.renderItems()
     signal.addEventListener('abort', () => { masonryItem.destroy(); indexGrids.delete(recentPostsElement) }, { once: true })
   }
 
-  return typeof InfiniteGrid === 'function' ? init() : dragonfly.getScript(`${GLOBAL_CONFIG.infinitegrid.js}`).then(init)
+  if (typeof InfiniteGrid === 'function') return init()
+  return dragonfly.getScript(`${GLOBAL_CONFIG.infinitegrid.js}`)
+    .then(init)
+    .catch(err => { if (!signal.aborted) console.error('[masonry] failed to load InfiniteGrid', err) })
 }
 
 export { addJustifiedGallery, justifiedIndexPostUI }

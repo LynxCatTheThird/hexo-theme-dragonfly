@@ -276,6 +276,7 @@
 
     setLoading: {
       add: ele => {
+        if (!ele || ele.nextElementSibling?.classList.contains('loading-container')) return
         const html = `
         <div class="loading-container" aria-hidden="true">
           <div class="loading-skeleton">

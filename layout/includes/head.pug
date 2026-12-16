@@ -51,6 +51,9 @@ link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fontawesome) medi
 noscript(data-swup-theme)
   link(rel='stylesheet' href=url_for(theme.asset.fontawesome))
 
+if [6, 7].includes(theme.home.layout) && ['home', 'category', 'tag'].includes(globalPageType)
+  link(rel='preload' as='script' href=url_for(theme.asset.egjs_infinitegrid))
+
 if needs_katex_css(page)
   //- 按页动态加载的样式禁止带 data-swup-theme，否则 SwupHeadPlugin 会在切页时忽略注入。
   link(rel='stylesheet' href=url_for(theme.asset.katex))

@@ -122,7 +122,8 @@ script(data-swup-theme).
     lightboxOptions: !{safeJSON(theme.media.lightbox.options || {})},
     infinitegrid: {
       js: !{safeJSON(url_for(theme.asset.egjs_infinitegrid))},
-      buttonText: !{safeJSON(_p('load_more'))}
+      buttonText: !{safeJSON(_p('load_more'))},
+      errorText: !{safeJSON(_p('gallery_error'))}
     },
     isPhotoFigcaption: !{Boolean(theme.media.figcaption)},
     isAnchor: !{Boolean(theme.post.anchor.auto_update)},

@@ -355,8 +355,6 @@ document.addEventListener('DOMContentLoaded', () => {
     goUpElement = document.getElementById('go-up')
     scrollPercentElement = goUpElement?.querySelector('.scroll-percent')
 
-    if (document.querySelector('#recent-posts.masonry')) import('./modules/gallery.js').then(({ justifiedIndexPostUI }) => justifiedIndexPostUI())
-
     if (GLOBAL_CONFIG_SITE.pageType === 'post') {
       addPostOutdateNotice()
       GLOBAL_CONFIG.relativeDate.post && relativeDate(document.querySelectorAll('#post-meta time'))
@@ -366,6 +364,9 @@ document.addEventListener('DOMContentLoaded', () => {
       addLastPushDate()
       toggleCardCategory()
     }
+
+    // 在 relativeDate 隐藏原始 <time> 后再初始化瀑布流，确保高度测量准确。
+    if (document.querySelector('#recent-posts.masonry')) import('./modules/gallery.js').then(({ justifiedIndexPostUI }) => justifiedIndexPostUI())
 
     GLOBAL_CONFIG_SITE.pageType === 'home' && scrollDownInIndex()
     scrollFn(isSwup)

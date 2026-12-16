@@ -142,6 +142,7 @@ chart_retry: グラフを再読み込み
 
 loading: ローディング中...
 load_more: もっと見る
+gallery_error: ギャラリーの読み込みに失敗しました
 
 error404: ページが見つかりません
 

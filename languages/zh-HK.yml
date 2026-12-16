@@ -142,6 +142,7 @@ chart_retry: 重新載入圖表
 
 loading: 正在加載...
 load_more: 加載更多
+gallery_error: 畫廊加載失敗
 
 error404: 未找到頁面
 

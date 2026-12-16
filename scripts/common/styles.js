@@ -489,8 +489,9 @@ ${hrBefore} { position: absolute; top: var(--hr-icon-top); left: 5%; z-index: 1;
     rules.push('#recent-posts .recent-post-item > .recent-post-info { padding: 30px 30px 25px; } #recent-posts .recent-post-item > .recent-post-info.no-cover { padding: 35px 30px; }')
   }
   if ((indexLayout === 5 || indexLayout === 7) && indexCoverEnable) {
-    rules.push("#recent-posts .recent-post-item .post_cover::before { position: absolute; z-index: 1; width: 100%; height: 100%; background-color: rgba(18, 18, 18, .4); content: ''; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }")
-    rules.push('#recent-posts .recent-post-item > .recent-post-info:not(.no-cover) { position: absolute; top: 50%; z-index: 2; width: 100%; color: var(--text-highlight-color); transform: translateY(-50%); --text-highlight-color: rgba(255, 255, 255, 1); --card-meta: rgba(255, 255, 255, .7); }')
+    rules.push('#recent-posts .recent-post-item .post_cover { position: absolute; inset: 0; height: auto; }')
+    rules.push("#recent-posts .recent-post-item .post_cover::before { position: absolute; z-index: 1; width: 100%; height: 100%; background-color: rgba(18, 18, 18, .3); background-image: linear-gradient(180deg, rgba(0, 0, 0, .55) 0%, rgba(0, 0, 0, .35) 45%, rgba(0, 0, 0, .68) 100%); content: ''; -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }")
+    rules.push('#recent-posts .recent-post-item > .recent-post-info:not(.no-cover) { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 17em; color: var(--text-highlight-color); text-shadow: 0 1px 3px rgba(0, 0, 0, .5); --text-highlight-color: rgba(255, 255, 255, 1); --card-meta: rgba(255, 255, 255, .7); }')
   }
   if (merged.post_meta?.page?.label) {
     rules.push('#recent-posts .recent-post-item > .recent-post-info > .article-meta-wrap .article-meta-label { padding-right: 4px; }')
