@@ -18,13 +18,16 @@ hexo.extend.helper.register('related_posts', function (currentPost) {
 
   if (!tagsData || !tagsData.length) return ''
 
-  const hideAi = shouldHideAiTags(this.theme || hexo.theme?.config)
+  const themeCfg = this.theme || hexo.theme?.config
+  const hideAi = shouldHideAiTags(themeCfg)
+  const hideEncrypted = themeCfg?.encrypt?.noindex !== false
 
   tagsData.forEach(tag => {
     if (hideAi && isAiLevelTag(tag.name)) return
     const posts = tag.posts
     posts.forEach(post => {
       if (currentPost.path === post.path) return
+      if (hideEncrypted && post.encrypt === true) return
 
       if (relatedPosts.has(post.path)) {
         relatedPosts.get(post.path).weight += 1

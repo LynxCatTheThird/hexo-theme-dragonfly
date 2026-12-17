@@ -5,6 +5,9 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { webcrypto } = require('node:crypto')
+const { Readable } = require('node:stream')
+const path = require('node:path')
+const pug = require('pug')
 const {
   AAD_PREFIX,
   decryptPayloadNode,
@@ -15,9 +18,11 @@ const {
   resolveLabels
 } = require('../scripts/common/encrypt')
 const { renderEncryptTag } = require('../scripts/tag/encrypt')
-const { processEncryptedPost } = require('../scripts/filters/encrypt')
+const { processEncryptedPost, sanitizeFeedXml, sanitizeFeeds } = require('../scripts/filters/encrypt')
 const { collectSearchDocs, extractCleanText, isEncryptedPost } = require('../scripts/common/search-content')
 const { truncateContent } = require('../scripts/common/postDesc')
+const fs = require('node:fs')
+const vm = require('node:vm')
 
 async function decryptWithWebCrypto (envelope, password) {
   const fromBase64 = b64 => Uint8Array.from(Buffer.from(b64, 'base64'))
@@ -136,9 +141,12 @@ test('整篇加密将目录一并封装进密文，不向页面 HTML、搜索索
   assert.ok(decrypted.html.includes('私密正文'))
   assert.ok(decrypted.toc.includes('绝密章节'))
 
-  const [doc] = collectSearchDocs({ posts: [post], pages: [] }, 'post', mockHexo)
-  assert.equal(doc.encrypted, true)
-  assert.equal(doc.html, '')
+  const [docDefault] = collectSearchDocs({ posts: [post], pages: [] }, 'post', mockHexo)
+  assert.equal(docDefault, undefined, 'Default noindex: true must omit whole-post encrypted articles from search index')
+
+  const [docOptIn] = collectSearchDocs({ posts: [{ ...post, indexing: true }], pages: [] }, 'post', mockHexo)
+  assert.equal(docOptIn.encrypted, true)
+  assert.equal(docOptIn.html, '')
 })
 
 test('局部 {% encrypt %} 块在两阶段渲染后加密，仅排除加密块且保留同篇公开段落可搜索', async () => {
@@ -200,4 +208,196 @@ test('renderLockBox 转义脚本注入字符并尊重自定义文案覆盖', () 
   assert.ok(!html.includes('</script><img'))
   assert.ok(html.includes('&lt;&#x2F;script&gt;&lt;img onerror&#x3D;1&gt;'))
   assert.ok(html.includes('Hint &amp; &lt;tag&gt;'))
+})
+
+test('加密文章彻底封死 excerpt/more 明文泄露、Sitemap、RSS/Atom、链接预览与 JSON-LD', async () => {
+  const mockHexo = {
+    config: { language: 'zh-CN', root: '/', feed: { path: ['atom.xml', 'rss2.xml'] } },
+    theme: {
+      config: {
+        toc: { number: true },
+        encrypt: { enable: true, noindex: true, kdf_iterations: 10000 }
+      }
+    },
+    render: {
+      renderSync: ({ text }) => `<p>${text.trim()}</p>`
+    }
+  }
+
+  // 1. 整篇加密：清空 excerpt/more，自动设置 sitemap = false。
+  const wholePost = {
+    title: '涉密日记',
+    path: 'article/private-1/',
+    password: 'strong-pass-1',
+    content: '<p>摘要之前的绝密明文</p><a id="more"></a><p>更多绝密正文</p>',
+    excerpt: '<p>摘要之前的绝密明文</p>',
+    more: '<p>更多绝密正文</p>'
+  }
+  processEncryptedPost(wholePost, mockHexo)
+  assert.equal(wholePost.encrypt, true)
+  assert.equal(wholePost.excerpt, '', 'Whole-post encrypted excerpt must be cleared')
+  assert.equal(wholePost.more, '', 'Whole-post encrypted more must be cleared')
+  assert.equal(wholePost.sitemap, false, 'Whole-post encrypted article must set sitemap=false by default')
+
+  // 2. 局部 {% encrypt %} 块出现在 <!-- more --> 之前时，excerpt 绝不能保留明文。
+  const marker = renderEncryptTag(['password:blk-pass'], '局部秘密文字', mockHexo)
+  const mixedPost = {
+    title: '公开含局部加密',
+    path: 'article/mixed-1/',
+    content: `<p>公开导语</p>${marker}<a id="more"></a><p>公开后续</p>`,
+    excerpt: `<p>公开导语</p>${marker}`,
+    more: '<p>公开后续</p>'
+  }
+  processEncryptedPost(mixedPost, mockHexo)
+  assert.ok(!mixedPost.excerpt.includes('局部秘密文字'), 'Local encrypt plaintext must be stripped from excerpt')
+  assert.ok(!mixedPost.excerpt.includes('df-encrypt-block'), 'Block markers must not remain in excerpt')
+  assert.ok(mixedPost.excerpt.includes('公开导语'))
+
+  // 3. RSS2 & Atom 订阅源：剔除整篇加密条目，并替换公开文章里的局部密文锁盒。
+  const rssXml = `<?xml version="1.0"?><rss><channel>
+    <item>
+      <title>涉密日记</title>
+      <link>https://blog.test/article/private-1/</link>
+      <content:encoded><![CDATA[${wholePost.content}]]></content:encoded>
+    </item>
+    <item>
+      <title>公开含局部加密</title>
+      <link>https://blog.test/article/mixed-1/</link>
+      <content:encoded><![CDATA[${mixedPost.content}]]></content:encoded>
+    </item>
+  </channel></rss>`
+  const atomXml = `<?xml version="1.0"?><feed>
+    <entry>
+      <title>涉密日记</title>
+      <id>https://blog.test/article/private-1/</id>
+      <link href="https://blog.test/article/private-1/"/>
+      <content><![CDATA[${wholePost.content}]]></content>
+    </entry>
+    <entry>
+      <title>公开含局部加密</title>
+      <id>https://blog.test/article/mixed-1/</id>
+      <link href="https://blog.test/article/mixed-1/"/>
+      <content><![CDATA[${mixedPost.content}]]></content>
+    </entry>
+  </feed>`
+
+  const routeMap = new Map([['rss2.xml', rssXml], ['atom.xml', atomXml]])
+  const feedHexo = {
+    ...mockHexo,
+    locals: { get: name => name === 'posts' ? [wholePost, mixedPost] : [] },
+    route: {
+      list: () => [...routeMap.keys()],
+      get: k => Readable.from([routeMap.get(k)]),
+      set: (k, v) => routeMap.set(k, v)
+    }
+  }
+  await sanitizeFeeds(feedHexo)
+
+  for (const feedName of ['rss2.xml', 'atom.xml']) {
+    const out = routeMap.get(feedName)
+    assert.ok(!out.includes('private-1'), `${feedName} must remove whole-post encrypted entry`)
+    assert.ok(out.includes('mixed-1'), `${feedName} must keep public mixed post`)
+    assert.ok(!out.includes('df-encrypt-payload'), `${feedName} must strip ciphertext payload from local blocks`)
+    assert.ok(!out.includes('局部秘密文字'), `${feedName} must not leak local block plaintext`)
+  }
+
+  // 4. Open_Graph 链接预览与 JSON-LD：不泄露锁盒文案、剥离 article:tag、跳过 BlogPosting。
+  const ogTemplate = path.resolve(__dirname, '../layout/includes/head/Open_Graph.pug')
+  const ogRendered = pug.renderFile(ogTemplate, {
+    theme: {
+      seo: { open_graph: { enable: true, option: {} } },
+      avatar: { img: '/img/avatar.png' },
+      encrypt: { abstract: '本文已受密码保护', noindex: true }
+    },
+    config: { description: '站点简介' },
+    globalPageType: 'post',
+    page: { encrypt: true, content: wholePost.content, excerpt: '', tags: [{ name: '私密标签' }] },
+    full_url_for: v => 'https://blog.test' + v,
+    truncate: s => s,
+    _p: k => k,
+    open_graph: opts => `<meta name="description" content="${opts.description}"><meta property="og:description" content="${opts.description}"><meta property="article:tag" content="私密标签">`
+  })
+  assert.ok(ogRendered.includes('本文已受密码保护'))
+  assert.ok(!ogRendered.includes('df-encrypt-payload'))
+  assert.ok(!ogRendered.includes('article:tag'), 'Encrypted noindex page must strip article:tag from Open Graph')
+
+  const sdTemplate = path.resolve(__dirname, '../layout/includes/head/structured_data.pug')
+  const sdRendered = pug.renderFile(sdTemplate, {
+    theme: {
+      seo: { structured_data: { enable: true } },
+      avatar: { img: '' },
+      post: { copyright: {} },
+      encrypt: { noindex: true }
+    },
+    config: { title: 'Blog', url: 'https://blog.test', author: 'Lynx' },
+    page: { layout: 'post', encrypt: true, title: '涉密日记', permalink: 'https://blog.test/article/private-1/', date: new Date() },
+    is_home: () => false,
+    full_url_for: v => v,
+    url_for: v => v
+  })
+  assert.equal(sdRendered.trim(), '', 'Encrypted noindex page must skip BlogPosting JSON-LD')
+
+  // 5. 订阅源兜底：XML 转义（含字面双引号）以及无 description 时被 substring 截断的半截锁盒。
+  const truncatedRss = `<rss><channel><item><title>T</title><link>https://blog.test/article/mixed-1/</link><description>&lt;p&gt;导语&lt;/p&gt;&lt;div class="df-encrypt-box" data-encrypt-scope="block" data-encrypt-id="block-1"&gt;&lt;div class="df-en</description><content:encoded>&lt;p&gt;导语&lt;/p&gt;${mixedPost.content.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</content:encoded></item></channel></rss>`
+  const cleanedTruncated = sanitizeFeedXml(truncatedRss, new Set(), '受保护内容')
+  assert.ok(!cleanedTruncated.includes('df-encrypt-box'), 'Truncated and escaped lockbox fragments must be stripped from feed')
+  assert.ok(!cleanedTruncated.includes('df-encrypt-payload'), 'Escaped ciphertext payload with literal quotes must be stripped from feed')
+  assert.ok(cleanedTruncated.includes('导语'))
+  assert.ok(cleanedTruncated.includes('受保护内容'))
+
+  // 6. Open_Graph 对含局部加密块且未填 description 的公开文章不泄露锁盒文案。
+  const ogMixed = pug.renderFile(ogTemplate, {
+    theme: {
+      seo: { open_graph: { enable: true, option: {} } },
+      avatar: { img: '/img/avatar.png' },
+      encrypt: { abstract: '本文已受密码保护', noindex: true }
+    },
+    config: { description: '站点简介' },
+    globalPageType: 'post',
+    page: { _hasEncryptBlock: true, content: mixedPost.content, excerpt: '', tags: [] },
+    full_url_for: v => 'https://blog.test' + v,
+    truncate: (s, len) => truncateContent(s, len, false),
+    _p: k => k,
+    open_graph: opts => `<meta name="description" content="${opts.description}">`
+  })
+  assert.ok(ogMixed.includes('公开导语'))
+  assert.ok(!ogMixed.includes('df-encrypt'))
+  assert.ok(!ogMixed.includes('局部秘密文字'))
+
+  // 7. related_posts 在 noindex: true 时不得跨篇推荐加密文章；关闭 noindex 时恢复推荐。
+  const loadRelatedHelper = noindex => {
+    let helperFn
+    const fakeHexo = {
+      config: { date_format: 'YYYY-MM-DD' },
+      theme: {
+        config: {
+          encrypt: { noindex },
+          home: { excerpt: { method: 2, length: 100 } },
+          post: { related: { limit: 6, date_type: 'created' } },
+          notice: { ai: { enable: false } }
+        }
+      },
+      extend: { helper: { register: (_, fn) => { helperFn = fn } } }
+    }
+    const helperPath = path.resolve(__dirname, '../scripts/helpers/related_post.js')
+    vm.runInNewContext(fs.readFileSync(helperPath, 'utf8'), {
+      hexo: fakeHexo,
+      require: req => require(req.startsWith('.') ? path.resolve(path.dirname(helperPath), req) : req),
+      module: { exports: {} }
+    })
+    return { helperFn, theme: fakeHexo.theme.config }
+  }
+  const sharedPublic = { title: '公开文章', path: 'article/pub/', date: new Date(), updated: new Date(), content: '<p>公开</p>' }
+  const sharedSecret = { title: '绝密文章', path: 'article/sec/', encrypt: true, date: new Date(), updated: new Date(), content: wholePost.content }
+  const currentPost = { path: 'article/cur/', tags: [{ name: '随笔', posts: [sharedPublic, sharedSecret] }] }
+  const ctxBase = { escape_html: s => s, url_for: s => '/' + s, date: () => '2026-01-01', _p: () => '相关推荐' }
+
+  const hHide = loadRelatedHelper(true)
+  const htmlHide = hHide.helperFn.call({ ...ctxBase, theme: hHide.theme }, currentPost)
+  assert.ok(htmlHide.includes('公开文章'))
+  assert.ok(!htmlHide.includes('绝密文章'), 'related_posts must skip encrypted posts when noindex is true')
+
+  const hShow = loadRelatedHelper(false)
+  const htmlShow = hShow.helperFn.call({ ...ctxBase, theme: hShow.theme }, currentPost)
+  assert.ok(htmlShow.includes('绝密文章'), 'related_posts should include encrypted posts when noindex is false')
 })

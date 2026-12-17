@@ -313,7 +313,8 @@ module.exports = {
     cache_ttl: 0,
     lock_button: true,
     stable_salt: false,
-    kdf_iterations: 600000
+    kdf_iterations: 600000,
+    noindex: true
   },
 
   // 5. 内容渲染、图表与媒体
@@ -587,6 +588,20 @@ module.exports = {
     preload: false,
     timeout: 10000,
     exclude: null
+  },
+  minify: {
+    enable: false,
+    skip_server: true,
+    html: true,
+    css: true,
+    js: true,
+    json: true,
+    exclude: [
+      '*.min.css',
+      '*.min.js',
+      '**/pagefind/**',
+      'search.json'
+    ]
   },
   cdn: {
     internal_provider: 'local',

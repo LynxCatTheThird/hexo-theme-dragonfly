@@ -57,7 +57,7 @@ test('search content extraction excludes encrypted text, line numbers, math laye
   }
   const locked = { title: 'Locked', path: 'locked/', encrypt: true, content: 'never index private body', _content: 'private markdown' }
   const hidden = { title: 'Skipped', path: 'skipped/', indexing: false, content: 'hidden post' }
-  const docs = collectSearchDocs({ posts: [original, locked, hidden], pages: [] }, 'post', { config: { root: '/blog/' }, theme: { config: {} } })
+  const docs = collectSearchDocs({ posts: [original, locked, hidden], pages: [] }, 'post', { config: { root: '/blog/' }, theme: { config: { encrypt: { noindex: false } } } })
   assert.equal(docs.length, 2)
   assert.equal(docs[0].url, '/blog/visible/')
   const cleaned = extractCleanText(docs[0].html)
@@ -942,7 +942,7 @@ test('本地搜索升级：小节锚点提取、MiniSearch 中文模糊级联与
     pages: []
   }, {
     config: { root: '/' },
-    theme: { config: { search: { use: 'fuse', fuse: { path: 'search.json', field: 'post' } }, notice: { ai: { enable: false } } } }
+    theme: { config: { encrypt: { noindex: false }, search: { use: 'fuse', fuse: { path: 'search.json', field: 'post' } }, notice: { ai: { enable: false } } } }
   })
   assert.equal(fuseOut.path, 'search.json')
   const parsedFuseDocs = JSON.parse(fuseOut.data)

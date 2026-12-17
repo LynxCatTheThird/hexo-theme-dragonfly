@@ -92,13 +92,16 @@ navigation:
   cache: true
   preload: true
 
+minify:
+  enable: true # 复用内置 esbuild 零额外依赖压缩 HTML/CSS/JS/JSON
+
 cdn:
   internal_provider: local
   third_party_provider: npmmirror # 海外站点可选 jsdelivr / unpkg
 ```
 
 > [!TIP]
-> 使用 Dragonfly 时，站点**无需**安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount`、`hexo-pangu`、`hexo-blog-encrypt`、`hexo-renderer-markdown-it-plus` 或独立代码高亮插件；上述能力均已内置并集成到主题构建与页面生命周期中。
+> 使用 Dragonfly 时，站点**无需**安装 `hexo-generator-searchdb`、`hexo-filter-nofollow`、`hexo-wordcount`、`hexo-pangu`、`hexo-blog-encrypt`、`hexo-yam`、`hexo-renderer-markdown-it-plus` 或独立代码高亮插件；上述能力均已内置并集成到主题构建与页面生命周期中。
 > 使用 `pnpm` 安装主题依赖并配合子模块时，按 [README](../README.md#安装) 执行即可。
 
 ## 站点标识、菜单与外观
@@ -281,9 +284,10 @@ encrypt:
   lock_button: true         # 解锁后顶部显示「重新锁定」操作栏
   stable_salt: false        # 开启后按路径与密文派生确定性盐值，减少 Git 差异
   kdf_iterations: 600000
+  noindex: true             # 禁止整篇加密文章进入搜索引擎、Sitemap、RSS/Atom、JSON-LD、站内搜索与相关推荐
 ```
 
-- **零明文泄露**：整篇加密时正文与文章目录（TOC）一并封装在 AES-256-GCM 密文中，锁定状态下不会输出任何明文标题或正文，且三套内置搜索索引与首页摘要均自动剥离加密正文及局部加密块。
+- **零明文泄露与防意外索引**：整篇加密时正文与目录（TOC）一并封装在 AES-256-GCM 密文中，同步清空 Hexo `excerpt`/`more`（防止 `<!-- more -->` 明文泄露）；默认开启 `noindex: true` 时自动输出 `<meta name="robots" content="noindex, nofollow">`、移除 Sitemap 与 RSS/Atom 条目、跳过 `BlogPosting` JSON-LD、剥离链接预览 `article:tag`、排除出站内搜索与相关文章推荐（单篇可按需以 `indexing: true` / `sitemap: true` / `feed: true` / `robots: false` 单独放行）；公开文章内的局部 `{% encrypt %}` 块会自动从搜索、摘要、链接预览与 RSS 中剥离，仅保留公开段落。
 - **可控缓存期限**：`cache_ttl` 设为 `session`（存入 `sessionStorage`）或正整数分钟数（存入 `localStorage` 并记录 `expires_at`）时，浏览器**仅**缓存该篇/该块对应的 32 字节派生密钥与盐值绑定，绝不存储明文密码；到期、换盐改密码或点击「重新锁定」时自动失效。
 - **按需加载**：仅在页面存在加密块时动态加载 `encrypt_runtime`，未加密文章零运行开销；解锁后自动触发代码高亮工具栏、目录、公式、ECharts / Chart.js / Mermaid 图表与灯箱初始化。
 - 整篇与局部块写作语法见[文章写作](writing.md#局部内容加密)。
@@ -304,7 +308,7 @@ encrypt:
 | 中文模糊与容错 | **均衡精准**：6 级级联（精确词 → 前缀联想 → 跨词连续子串 → 语义词编辑距离 → 单字跳错/多词丢词），可搜中错字（如「搜素引擎」「编缉器」）同时保持高相关度 | **极宽容模糊**：字符级编辑距离与打散字符召回能力最强，适合记忆模糊或大量非规范缩写；噪音相对略高 | **精确高效**：词项切分与多语言分片速度极佳，但对中文错别字与跨词子串的容错弱于前两者 |
 | 高级查询语法 | 多词空格组合（自动去停用词与丢词降级） | 支持扩展语法：`'精确词`、`!排除词`、`^开头`、`a \| b` | 多词短语与双引号精确短语 |
 | 小节锚点子结果 | 支持（匹配文章内带 `id` 的标题，直达 `#anchor`） | 支持（匹配文章内带 `id` 的标题，直达 `#anchor`） | 支持（每个命中锚点附带独立正文摘录） |
-| 运维与构建成本 | 极低，纯 JSON 生成，零原生二进制依赖 | 极低，与 `minisearch` 完全相同的纯 JSON | 低，通过 Node API 内存构建（`hexo-yam` 需排除 `**/pagefind/**`） |
+| 运维与构建成本 | 极低，纯 JSON 生成，零原生二进制依赖 | 极低，与 `minisearch` 完全相同的纯 JSON | 低，通过 Node API 内存构建（内置 `minify` 已默认排除 `**/pagefind/**`） |
 
 **快速决策建议：**
 
@@ -353,7 +357,7 @@ search:
       hits_per_page: 8
 ```
 
-三套内置引擎均会在构建期自动清洗代码块行号 `.gutter`、KaTeX/MathJax 渲染层、`svg`/`mermaid` 与隐藏数据，自动移除已识别加密文章的正文并保留标题与可见分类标签，且搜索结果卡片均展示所属分类层级与标签（支持关键词高亮、点击分类/标签即时过滤，并保持 Front matter 标签顺序）；也可在文章 Front matter 设置 `indexing: false` 将单篇排除出索引。使用 `pagefind` 且站点启用了 `hexo-yam` 压缩静态目录中的 JS 时，请在站点 `_config.yml` 的 `minify.js.exclude` 中排除 `**/pagefind/**`。
+三套内置引擎均会在构建期自动清洗代码块行号 `.gutter`、KaTeX/MathJax 渲染层、`svg`/`mermaid` 与隐藏数据，自动移除已识别加密文章的正文并保留标题与可见分类标签，且搜索结果卡片均展示所属分类层级与标签（支持关键词高亮、点击分类/标签即时过滤，并保持 Front matter 标签顺序）；也可在文章 Front matter 设置 `indexing: false` 将单篇排除出索引。主题内置 `minify` 已默认排除 `**/pagefind/**` 与 `search.json`；若改用第三方压缩插件（如 `hexo-yam`），请同步在对应配置中排除 `**/pagefind/**`。
 
 ```yaml
 navigation:
@@ -366,6 +370,27 @@ navigation:
 ```
 
 预加载同时要求 `cache` 和 `preload` 为 `true`。`exclude` 精确比较 URL 的 `pathname`（填写站点内路径如 `/policy/`，子路径部署时会自动拼接 `root`，已含 `root` 也不会重复拼接），查询参数和片段不参与匹配。单个链接或其父元素可添加 `data-no-swup`，让链接走普通整页导航。
+
+### 内置输出压缩
+
+开启 `minify.enable: true` 可直接复用主题内置的 `esbuild` 与原生 `JSON.stringify` 压缩构建产物，零新增依赖、零原生平台二进制：
+
+```yaml
+minify:
+  enable: true
+  skip_server: true # hexo server 本地预览跳过压缩
+  html: true        # 压缩内联脚本/样式/JSON-LD、去除注释与跨标签换行，保留 <pre>/<code>/加密载荷与行内间距
+  css: true         # 自动跳过主题已预压缩的 css/index.css，仅处理站点自定义 CSS
+  js: true          # 自动跳过主题已预压缩的 js/build/production/**，仅处理站点自定义 JS
+  json: true
+  exclude:
+    - '*.min.css'
+    - '*.min.js'
+    - '**/pagefind/**'
+    - search.json
+```
+
+HTML 压缩对重复出现的内联脚本与样式做内存缓存，不删除合法闭合标签或改写属性引号，可安全配合 Swup 无刷新导航与加密载荷使用；整站构建增量耗时通常在百毫秒级。
 
 ## 评论、字数与访问统计
 

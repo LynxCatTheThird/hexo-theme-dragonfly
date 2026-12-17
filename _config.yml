@@ -407,6 +407,8 @@ encrypt:
   stable_salt: false
   # PBKDF2-SHA256 迭代次数，默认 600000。
   kdf_iterations: 600000
+  # 为整篇加密文章禁止搜索引擎索引并排除出 Sitemap、RSS/Atom、JSON-LD、站内搜索与相关推荐。
+  noindex: true
 
 # 5. 内容渲染、图表与媒体
 # ────────────────────────────────
@@ -705,6 +707,22 @@ navigation:
   timeout: 10000
   exclude:
     # - /policy/
+
+# 构建期输出压缩，复用内置 esbuild 与原生 JSON 序列化，零额外依赖。
+minify:
+  enable: false
+  # 在 hexo server 本地预览模式下跳过压缩。
+  skip_server: true
+  html: true
+  css: true
+  js: true
+  json: true
+  # 排除匹配路径，支持通配符 * 与 **。
+  exclude:
+    - '*.min.css'
+    - '*.min.js'
+    - '**/pagefind/**'
+    - search.json
 
 # 静态资源与 CDN 托管。
 cdn:

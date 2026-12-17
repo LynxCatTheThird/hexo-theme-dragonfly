@@ -1,5 +1,9 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+-
+  const isEncryptedPost = page.encrypt === true
+  const encryptNoindex = isEncryptedPost && theme.encrypt && theme.encrypt.noindex !== false && page.robots !== false
+  const encryptDesc = page.description || page.abstract || (theme.encrypt && theme.encrypt.abstract) || _p('encrypt.abstract')
 if theme.seo.open_graph.enable
   -
     const coverVal = page.cover_type === 'img' ? page.cover : theme.avatar.img
@@ -7,9 +11,18 @@ if theme.seo.open_graph.enable
       type: globalPageType === 'post' ? 'article' : 'website',
       image: coverVal ? full_url_for(coverVal) : '',
     }, theme.seo.open_graph.option)
+    if (isEncryptedPost) {
+      ogOption.description = encryptDesc
+    } else if (page._hasEncryptBlock && !page.description) {
+      ogOption.description = truncate(page.excerpt || page.content, 200)
+    }
+    let ogHtml = open_graph(ogOption)
+    if (encryptNoindex) {
+      ogHtml = ogHtml.replace(/<meta property="article:tag"[^>]*>\r?\n?/g, '')
+    }
   -
-  != open_graph(ogOption)
+  != ogHtml
 else
-  - const description = page.description || page.content || page.title || config.description
+  - const description = isEncryptedPost ? encryptDesc : (page.description || truncate(page.excerpt || page.content, 150) || page.title || config.description)
   if description
     meta(name="description" content=truncate(description, 150))

@@ -2,7 +2,7 @@
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 - let jsonLdScript
 if theme.seo && theme.seo.structured_data && theme.seo.structured_data.enable
-  if page.layout === 'post'
+  if page.layout === 'post' && !(page.encrypt === true && theme.encrypt && theme.encrypt.noindex !== false)
     -
       // 文章结构化数据说明：https://developers.google.com/search/docs/appearance/structured-data/article
 
