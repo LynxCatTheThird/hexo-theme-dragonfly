@@ -128,7 +128,7 @@ social:
 
 自定义配色的完整 `theme_color` 示例位于配置文件的“外观与布局”部分。需要时取消整个配置块的注释，设置 `enable: true`；十六进制颜色保留引号，并同时填写浅色和深色的浏览器栏颜色。
 
-`darkmode.default` 指定初始配色（`light` / `dark`）。`darkmode.auto_change: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。`darkmode.transition` 控制深浅色切换动效，可选 `fade`（默认，基于 View Transitions API 的 220ms 整屏柔和淡入淡出）、`ripple`（从切换按钮坐标向外圆形扩散）或 `none`（瞬间硬切）；不支持 View Transitions 或系统开启减少动态效果时自动回退为无过渡硬切。
+`darkmode.default` 指定初始配色（`light` / `dark`）。`darkmode.auto_change: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。`darkmode.transition` 控制深浅色切换动效，可选 `fade`（默认，基于 View Transitions API 的 220ms 整屏柔和淡入淡出）、`ripple`（基于 View Transitions API 与 `clip-path` 的 380ms 按钮坐标圆形扩散）或 `none`（无过渡瞬间硬切）；不支持 View Transitions 或系统开启减少动态效果时自动回退为无过渡硬切。
 
 `layout.max_width` 控制页面主容器的最大宽度（默认 `1200px`，隐藏侧栏时仍保持 `1000px`）。`article_style.link.enable` 可选开启正文与版权区链接增强样式（双层底线左向右阻尼划过、极轻柔光底与亮暗色自适应，零抖动且不遮挡相邻文字），`article_style.link.external_icon` 仅为 `http://`/`https://` 外链渲染前置纯 CSS SVG 外链图标并在悬停时微推，同时自动排除图片、锚点、按钮、脚注、文章提示块、黑幕、相册与友链卡片。
 

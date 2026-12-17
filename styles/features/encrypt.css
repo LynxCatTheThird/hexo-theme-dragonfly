@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Dragonfly 项目文件；来源与署名见 NOTICE。
- * 内置加密引擎 Xray 双线水波输入样式（改编自 Codrops TextInputEffects Nao / hexo-blog-encrypt xray），
- * 完整适配 Dragonfly 主题色、亮/暗模式与整篇/局部双场景。
+ * 内置加密引擎 Xray 双线水波输入样式（交互构型参考 hexo-blog-encrypt xray 与 Codrops Nao，
+ * SVG 曲线与样式由 Dragonfly 独立实现），完整适配主题色、亮/暗模式与整篇/局部双场景。
  */
 
 .df-encrypt-box {

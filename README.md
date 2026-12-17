@@ -10,7 +10,7 @@
 [![许可证](https://img.shields.io/github/license/LynxCatTheThird/hexo-theme-dragonfly)](LICENSE)
 [![星标](https://img.shields.io/github/stars/LynxCatTheThird/hexo-theme-dragonfly?style=social)](https://github.com/LynxCatTheThird/hexo-theme-dragonfly)
 
-[配置指南](docs/configuration.md) · [文章写作](docs/writing.md) · [开发与分发](docs/development.md) · [迁移说明](docs/migration.md) · [报告问题](https://github.com/LynxCatTheThird/hexo-theme-dragonfly/issues)
+[配置指南](docs/configuration.md) · [文章写作](docs/writing.md) · [常见问题](docs/faq.md) · [开发与分发](docs/development.md) · [迁移说明](docs/migration.md) · [鸣谢](docs/acknowledgments.md) · [报告问题](https://github.com/LynxCatTheThird/hexo-theme-dragonfly/issues)
 
 > [!Caution]
 > Dragonfly 的开发高度依赖 AI 编程工具。虽然开发者已经对全部由 AI 生成的代码尽力做过人工审核，但是由于知识和精力所限，并不能保证所做的修改没有任何问题。简而言之，您可以将本项目理解为许愿编程（Wish Coding）的产物。
@@ -47,33 +47,9 @@ cp themes/dragonfly/_config.yml _config.dragonfly.yml
 
 欢迎通过 [Issue](https://github.com/LynxCatTheThird/hexo-theme-dragonfly/issues) 或 Pull Request 提交问题、改进和测试结果。Dragonfly 独立维护，问题反馈请使用本仓库的入口。
 
-## 鸣谢
+## 鸣谢与许可证
 
-### 上游与主题基础
-
-- **[Butterfly](https://github.com/jerryc127/hexo-theme-butterfly)**（Jerry / CrazyWong 及贡献者）：Dragonfly 的直接上游基础。
-- **[Melody](https://github.com/Molunerfinn/hexo-theme-melody)**（Molunerfinn 及贡献者）：Butterfly 的历史基础。
-- **[NexT](https://github.com/iissnan/hexo-theme-next)**（iissnan 及贡献者）：上游保留的 `note` 与 `tabs` 标签插件历史来源。
-
-### 设计与实现参考
-
-- **[Redefine](https://github.com/EvanNotFound/hexo-theme-redefine)**（EvanNotFound 及贡献者）：设计思路启发（独立从零实现，未复用其 GPL-3.0 源码），借鉴了多 CDN 提供商配置体系、Swup 无刷新导航与主题模块化架构理念。
-- **[@easyops-cn/docusaurus-search-local](https://github.com/easyops-cn/docusaurus-search-local)**：内置 MiniSearch 引擎的客户端中文词典回溯切分与多级模糊召回级联借鉴了其实现思路。
-- **[VitePress](https://github.com/vuejs/vitepress)** 与 **[Pagefind](https://github.com/Pagefind/pagefind)**：命令面板式搜索弹层布局、分类/标签快筛与小节 `#` 标题锚点子结果交互参考了二者的实践。
-- **[Emil Kowalski](https://emilkowal.ski/)**、**[Josh W. Comeau](https://www.joshwcomeau.com/)** 与 **[CSS-Tricks](https://css-tricks.com/)**：正文多行链接（`article_style.link`）的双层底线阻尼划过、`@media (hover: hover)` 触屏防粘滞隔离、外链图标悬停微动以及暗色低眩光配色（参照 GitHub Dark 柔和亮蓝原则）参考了其前端交互与排版实践。
-- **[NProgress](https://github.com/rstacruz/nprogress)**：零外部依赖内置顶部细进度条（`appearance.preloader`）的防闪烁延迟与渐进推进体验参考了这一交互范式。
-- **[Apache Software Foundation](https://www.apache.org/foundation/license-faq.html#LicenseHeader)** 与 **[LLVM Project](https://github.com/llvm/llvm-project)**：源码 SPDX 版权短头与第三方许可归档组织方式参考了其通行规范。
-
-### 核心内置引擎与视觉资源
-
-- **[MiniSearch](https://github.com/lucaong/minisearch)**（Luca Ongaro）、**[Fuse.js](https://github.com/krisk/Fuse)**（Kiro Risk）与 **[Pagefind](https://github.com/Pagefind/pagefind)**：驱动内置的三套本地搜索引擎。
-- **[Swup](https://github.com/swup/swup)**：提供无刷新页面导航与插件生命周期机制。
-- **[markdown-it](https://github.com/markdown-it/markdown-it)** 与 **[mdit-plugins](https://github.com/mdit-plugins/mdit-plugins)**（`@mdit/plugin-*`）：驱动内置 Markdown 渲染与扩展语法。
-- **[Shiki](https://github.com/shikijs/shiki)**（Pine Wu、Anthony Fu 及贡献者）与 **[esbuild](https://esbuild.github.io/)**（Evan Wallace）：提供构建期 TextMate 双主题代码高亮以及浏览器 ESM 与现代 CSS 编译打包。
-- **[PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)**（Dmitry Semenov）与 **[medium-zoom](https://github.com/francoischalifour/medium-zoom)**（François Chalifour）：提供 MIT 许可的画廊式与轻量原位图片灯箱。
-- **[Lorc — Dragonfly](https://game-icons.net/1x1/lorc/dragonfly.html)**（Game-icons.net）：项目蜻蜓标志与站点图标原图，按 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) 使用，调整了配色和显示尺寸。
-
-## 许可证
+Dragonfly 受益于 Butterfly、Melody、NexT 等上游基础以及众多开源项目与设计实践，完整名单见[鸣谢](docs/acknowledgments.md)。
 
 主题采用 [Apache License 2.0](LICENSE)，原始来源、保留署名和第三方许可见 [NOTICE](NOTICE) 与 [LICENSES](LICENSES)。站点文章的版权设置独立于主题代码许可。
 

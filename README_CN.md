@@ -5,6 +5,8 @@
 
 - [配置指南](docs/configuration.md)
 - [文章写作](docs/writing.md)
+- [常见问题（FAQ）](docs/faq.md)
 - [开发与分发](docs/development.md)
 - [迁移说明](docs/migration.md)
+- [鸣谢](docs/acknowledgments.md)
 - [来源与署名](NOTICE)
