@@ -278,72 +278,128 @@
     })
   }
 
-  const runMermaid = (ele, config, pageSignal) => {
+  let deferredObserver = null
+  const clearDeferredObserver = () => {
+    if (deferredObserver) {
+      deferredObserver.disconnect()
+      deferredObserver = null
+    }
+  }
+
+  const renderSingleMermaid = async (item, index, theme, config, pageSignal) => {
+    if (pageSignal.aborted || !item.isConnected) return
+    const mermaidSrc = item.firstElementChild
+    const renderKey = JSON.stringify([theme, mermaidSrc.dataset.config, mermaidSrc.textContent])
+    if (item.__mermaidRenderKey === renderKey && (item.querySelector('svg') || item.__mermaidPending)) return
+    item.__mermaidRenderKey = renderKey
+    item.__mermaidPending = true
+    const renderId = item.__mermaidRenderId = (item.__mermaidRenderId || 0) + 1
+
+    if (item.__mermaidAbortController) {
+      item.__mermaidAbortController.abort()
+    }
+    item.querySelector('svg')?.remove()
+    item.querySelector('.mermaid-error')?.remove()
+
+    let blockConfig = {}
+    try {
+      const parsed = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) blockConfig = parsed
+    } catch (e) {
+      console.warn('[mermaid] failed to parse dataset.config:', e)
+    }
+    if (!blockConfig.theme) blockConfig.theme = theme
+
+    const mermaidDefinition = `%%{init: ${JSON.stringify(blockConfig)}}%%\n${mermaidSrc.textContent}`
+    const mermaidID = `mermaid-${++mermaidRenderSeq}`
+
+    const renderMermaid = svg => {
+      if (pageSignal.aborted || !item.isConnected || item.__mermaidRenderId !== renderId) return
+      item.__mermaidPending = false
+      mermaidSrc.insertAdjacentHTML('afterend', svg)
+      if (config.zoom_pan) initMermaidGestures(item, pageSignal)
+      item.__mermaidOriginalSvg = svg
+      if (config.open_in_new_tab) attachMermaidViewerButton(item)
+    }
+
+    const handleError = err => {
+      if (pageSignal.aborted || !item.isConnected || item.__mermaidRenderId !== renderId) return
+      item.__mermaidPending = false
+      console.error(`[mermaid] render failed for block #${index}:`, err)
+      const errorEl = document.createElement('div')
+      errorEl.className = 'mermaid-error'
+      errorEl.textContent = `Mermaid render error: ${err.message || err}`
+      mermaidSrc.insertAdjacentElement('afterend', errorEl)
+    }
+
+    try {
+      const renderFn = window.mermaid.render(mermaidID, mermaidDefinition)
+      if (typeof renderFn === 'string') {
+        renderMermaid(renderFn)
+      } else {
+        const result = await renderFn
+        renderMermaid(result.svg)
+      }
+    } catch (err) {
+      handleError(err)
+    }
+  }
+
+  const runMermaid = async (ele, config, pageSignal, { deferOffscreen = false } = {}) => {
     if (window.mermaidInitialized !== true) {
       window.mermaid.initialize({ ...(config.options || {}), startOnLoad: false })
       window.mermaidInitialized = true
     }
+    clearDeferredObserver()
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? config.theme.dark : config.theme.light
-    ele.forEach((item, index) => {
-      if (pageSignal.aborted || !item.isConnected) return
-      const mermaidSrc = item.firstElementChild
-      const renderKey = JSON.stringify([theme, mermaidSrc.dataset.config, mermaidSrc.textContent])
-      if (item.__mermaidRenderKey === renderKey && (item.querySelector('svg') || item.__mermaidPending)) return
-      item.__mermaidRenderKey = renderKey
-      item.__mermaidPending = true
-      const renderId = item.__mermaidRenderId = (item.__mermaidRenderId || 0) + 1
-
-      if (item.__mermaidAbortController) {
-        item.__mermaidAbortController.abort()
-      }
-      item.querySelector('svg')?.remove()
-      item.querySelector('.mermaid-error')?.remove()
-
-      let blockConfig = {}
-      try {
-        const parsed = mermaidSrc.dataset.config ? JSON.parse(mermaidSrc.dataset.config) : {}
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) blockConfig = parsed
-      } catch (e) {
-        console.warn('[mermaid] failed to parse dataset.config:', e)
-      }
-      if (!blockConfig.theme) blockConfig.theme = theme
-
-      const mermaidDefinition = `%%{init: ${JSON.stringify(blockConfig)}}%%\n${mermaidSrc.textContent}`
-      const mermaidID = `mermaid-${++mermaidRenderSeq}`
-
-      const renderMermaid = svg => {
-        if (pageSignal.aborted || !item.isConnected || item.__mermaidRenderId !== renderId) return
-        item.__mermaidPending = false
-        mermaidSrc.insertAdjacentHTML('afterend', svg)
-        if (config.zoom_pan) initMermaidGestures(item, pageSignal)
-        item.__mermaidOriginalSvg = svg
-        if (config.open_in_new_tab) attachMermaidViewerButton(item)
-      }
-
-      const handleError = err => {
-        if (pageSignal.aborted || !item.isConnected || item.__mermaidRenderId !== renderId) return
-        item.__mermaidPending = false
-        console.error(`[mermaid] render failed for block #${index}:`, err)
-        const errorEl = document.createElement('div')
-        errorEl.className = 'mermaid-error'
-        errorEl.textContent = `Mermaid render error: ${err.message || err}`
-        mermaidSrc.insertAdjacentElement('afterend', errorEl)
-      }
-
-      try {
-        const renderFn = window.mermaid.render(mermaidID, mermaidDefinition)
-        if (typeof renderFn === 'string') {
-          renderMermaid(renderFn)
-        } else {
-          renderFn.then(({ svg }) => renderMermaid(svg)).catch(handleError)
-        }
-      } catch (err) {
-        handleError(err)
-      }
+    const viewportH = window.innerHeight || 900
+    const items = Array.from(ele).map((item, index) => {
+      const rect = item.getBoundingClientRect()
+      const inView = rect.bottom >= -300 && rect.top <= viewportH + 300
+      return { item, index, inView }
     })
+    items.sort((a, b) => Number(b.inView) - Number(a.inView) || a.index - b.index)
+
+    const immediate = deferOffscreen && typeof IntersectionObserver === 'function'
+      ? items.filter(entry => entry.inView)
+      : items
+    const deferred = deferOffscreen && typeof IntersectionObserver === 'function'
+      ? items.filter(entry => !entry.inView)
+      : []
+
+    if (deferred.length) {
+      const indexMap = new Map(deferred.map(entry => [entry.item, entry.index]))
+      const observer = new IntersectionObserver(entries => {
+        if (pageSignal.aborted) {
+          observer.disconnect()
+          return
+        }
+        const curTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? config.theme.dark : config.theme.light
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue
+          const target = entry.target
+          observer.unobserve(target)
+          const idx = indexMap.get(target) ?? 0
+          indexMap.delete(target)
+          renderSingleMermaid(target, idx, curTheme, config, pageSignal)
+        }
+        if (indexMap.size === 0) observer.disconnect()
+      }, { rootMargin: '300px 0px' })
+      deferredObserver = observer
+      pageSignal.addEventListener('abort', clearDeferredObserver, { once: true })
+      deferred.forEach(entry => observer.observe(entry.item))
+    }
+
+    for (let pos = 0; pos < immediate.length; pos++) {
+      const { item, index } = immediate[pos]
+      await renderSingleMermaid(item, index, theme, config, pageSignal)
+      if (immediate.length > 1 && pos < immediate.length - 1) {
+        await new Promise(resolve => setTimeout(resolve, 0))
+      }
+    }
   }
 
-  const init = () => {
+  const init = (options = {}) => {
     const scriptEl = document.querySelector('script[data-dragonfly-module="mermaid_runtime"]')
     if (!scriptEl) return
     const src = scriptEl.dataset.mermaidSrc
@@ -356,7 +412,7 @@
     const $mermaid = $article.querySelectorAll('.mermaid-wrap')
     if (!$mermaid.length) return
 
-    const runMermaidFn = () => { if (!pageSignal.aborted) runMermaid($mermaid, config, pageSignal) }
+    const runMermaidFn = () => { if (!pageSignal.aborted) runMermaid($mermaid, config, pageSignal, options) }
     if (typeof window.mermaid?.render === 'function') {
       runMermaidFn()
     } else {
@@ -366,13 +422,16 @@
     }
   }
 
+  const onThemeChange = () => init({ deferOffscreen: true })
+
   const refresh = () => {
-    dragonfly.addPageFn('themeChange', init, 'mermaid')
+    dragonfly.addPageFn('themeChange', onThemeChange, 'mermaid')
     dragonfly.addPageFn('encrypt', init, 'mermaid')
     init()
   }
 
   const cleanup = () => {
+    clearDeferredObserver()
     document.querySelectorAll('.mermaid-wrap').forEach(item => item.__mermaidAbortController?.abort())
   }
 

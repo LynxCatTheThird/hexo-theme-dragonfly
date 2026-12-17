@@ -12,6 +12,7 @@ const {
   AAD_PREFIX,
   decryptPayloadNode,
   encryptPayload,
+  evaluatePasswordStrength,
   normalizeCacheTtl,
   normalizeIterations,
   renderLockBox,
@@ -19,6 +20,7 @@ const {
 } = require('../scripts/common/encrypt')
 const { renderEncryptTag } = require('../scripts/tag/encrypt')
 const { processEncryptedPost, sanitizeFeedXml, sanitizeFeeds } = require('../scripts/filters/encrypt')
+const { applyHiddenPosts, generateHiddenPosts, isHiddenPost } = require('../scripts/filters/hidden')
 const { collectSearchDocs, extractCleanText, isEncryptedPost } = require('../scripts/common/search-content')
 const { truncateContent } = require('../scripts/common/postDesc')
 const fs = require('node:fs')
@@ -400,4 +402,125 @@ test('加密文章彻底封死 excerpt/more 明文泄露、Sitemap、RSS/Atom、
   const hShow = loadRelatedHelper(false)
   const htmlShow = hShow.helperFn.call({ ...ctxBase, theme: hShow.theme }, currentPost)
   assert.ok(htmlShow.includes('绝密文章'), 'related_posts should include encrypted posts when noindex is false')
+})
+
+test('弱口令告警不泄露明文口令，且支持单篇与局部块独立覆盖 kdf_iterations', () => {
+  assert.deepEqual(evaluatePasswordStrength(''), { weak: true, reason: 'empty' })
+  assert.deepEqual(evaluatePasswordStrength('aaaaaaaaaaaa'), { weak: true, reason: 'repeated' })
+  assert.deepEqual(evaluatePasswordStrength('1145141919810'), { weak: true, reason: 'digits_only' })
+  assert.deepEqual(evaluatePasswordStrength('short123'), { weak: true, reason: 'too_short' })
+  assert.deepEqual(evaluatePasswordStrength('correct-horse-battery-staple'), { weak: false, reason: '' })
+
+  const warnings = []
+  const mockHexo = {
+    config: { language: 'zh-CN', root: '/' },
+    log: { warn: msg => warnings.push(msg) },
+    theme: { config: { encrypt: { enable: true, kdf_iterations: 20000 } } },
+    render: { renderSync: ({ text }) => `<p>${text.trim()}</p>` }
+  }
+
+  const blockPlaceholder = renderEncryptTag(['password:123456', 'kdf_iterations:35000'], '局部内容', mockHexo)
+  const post = {
+    title: '高敏测试',
+    path: 'article/high-sec/',
+    password: 'super-strong-passphrase-2026',
+    kdf_iterations: 45000,
+    content: `<p>正文</p>${blockPlaceholder}`
+  }
+  processEncryptedPost(post, mockHexo)
+
+  assert.equal(warnings.length, 1, 'Only weak local block password should warn')
+  assert.ok(warnings[0].includes('article/high-sec/#block-1'))
+  assert.ok(!warnings[0].includes('123456'), 'Warning must never print the password itself')
+
+  const postEnv = JSON.parse(post.content.match(/<script type="application\/json" class="df-encrypt-payload">([\s\S]*?)<\/script>/)[1])
+  assert.equal(postEnv.iter, 45000, 'Per-post kdf_iterations override must take effect')
+  const decryptedPost = decryptPayloadNode(postEnv, 'super-strong-passphrase-2026')
+  const blockEnv = JSON.parse(decryptedPost.html.match(/<script type="application\/json" class="df-encrypt-payload">([\s\S]*?)<\/script>/)[1])
+  assert.equal(blockEnv.iter, 35000, 'Per-block kdf_iterations override must take effect')
+})
+
+test('隐身文章 hidden 与 encrypt.unlisted 过滤列表与分类标签计数，保留直链路由并支持热重载恢复', () => {
+  assert.equal(isHiddenPost({ hidden: true }, { encrypt: { unlisted: false } }), true)
+  assert.equal(isHiddenPost({ hidden: false, encrypt: true }, { encrypt: { unlisted: true } }), false)
+  assert.equal(isHiddenPost({ encrypt: true }, { encrypt: { unlisted: true } }), true)
+  assert.equal(isHiddenPost({ encrypt: true }, { encrypt: { unlisted: false } }), false)
+
+  class FakeQuery {
+    constructor (data) { this.data = data }
+    get length () { return this.data.length }
+    forEach (fn) { this.data.forEach(fn) }
+    toArray () { return this.data.slice() }
+  }
+
+  const pubPost = { _id: '1', path: 'article/pub/', layout: 'post', title: '公开', content: '<p>pub</p>' }
+  const secPost = { _id: '2', path: 'article/sec/', layout: 'post', title: '加密隐身', encrypt: true, content: '<p>sec</p>' }
+  const unlistedPub = { _id: '3', path: 'article/unlisted/', layout: 'post', title: '普通隐身', hidden: true, content: '<p>u</p>' }
+  const allPosts = [pubPost, secPost, unlistedPub]
+
+  const localsMap = new Map()
+  const getters = {}
+  const makeTaxonomy = (name, postIds) => ({
+    name,
+    get posts () {
+      const current = localsMap.get('posts') || getters.posts()
+      return new FakeQuery(current.data.filter(p => postIds.includes(p._id)))
+    },
+    get length () { return postIds.length }
+  })
+
+  const catShared = makeTaxonomy('随感', ['1', '2'])
+  const catSecretOnly = makeTaxonomy('仅隐身', ['2', '3'])
+  const tagShared = makeTaxonomy('日常', ['1', '3'])
+  const tagSecretOnly = makeTaxonomy('私有标签', ['2'])
+
+  getters.posts = () => new FakeQuery(allPosts)
+  getters.categories = () => new FakeQuery([catShared, catSecretOnly])
+  getters.tags = () => new FakeQuery([tagShared, tagSecretOnly])
+
+  const fakeHexo = {
+    theme: { config: { encrypt: { unlisted: true } } },
+    locals: {
+      getters,
+      set (key, fn) { getters[key] = fn; localsMap.delete(key) },
+      get (key) {
+        if (!localsMap.has(key) && typeof getters[key] === 'function') localsMap.set(key, getters[key]())
+        return localsMap.get(key)
+      }
+    }
+  }
+
+  applyHiddenPosts(fakeHexo)
+  const visiblePosts = fakeHexo.locals.get('posts')
+  const hiddenPosts = fakeHexo.locals.get('hidden_posts')
+  const visibleCats = fakeHexo.locals.get('categories')
+  const visibleTags = fakeHexo.locals.get('tags')
+
+  assert.deepEqual(visiblePosts.toArray().map(p => p._id), ['1'])
+  assert.deepEqual(hiddenPosts.map(p => p._id), ['2', '3'])
+  assert.equal(secPost._hidden, true)
+  assert.equal(secPost.sitemap, false)
+  assert.equal(unlistedPub._hidden, true)
+  assert.equal(unlistedPub.sitemap, false)
+
+  // 分类/标签自动移除零可见文章项，并精确校正共享分类/标签的 .length。
+  assert.deepEqual(visibleCats.toArray().map(c => [c.name, c.length]), [['随感', 1]])
+  assert.deepEqual(visibleTags.toArray().map(t => [t.name, t.length]), [['日常', 1]])
+
+  // 直链生成器为隐身文章输出独立页面且清空 prev/next。
+  const routes = generateHiddenPosts({ hidden_posts: hiddenPosts })
+  assert.equal(routes.length, 2)
+  assert.equal(routes[0].path, 'article/sec/')
+  assert.equal(routes[0].data.prev, undefined)
+  assert.equal(routes[0].data.next, undefined)
+  assert.equal(routes[0].data.__post, true)
+
+  // 模拟 hexo server 热重载取消隐身后，原始列表与分类计数完整恢复。
+  unlistedPub.hidden = false
+  fakeHexo.theme.config.encrypt.unlisted = false
+  applyHiddenPosts(fakeHexo)
+  assert.equal(fakeHexo.locals.get('posts').length, 3)
+  assert.equal(fakeHexo.locals.get('categories').length, 2)
+  assert.equal(fakeHexo.locals.get('hidden_posts').length, 0)
+  assert.equal(secPost._hidden, undefined)
 })

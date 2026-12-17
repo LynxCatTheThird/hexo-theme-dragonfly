@@ -128,7 +128,7 @@ social:
 
 自定义配色的完整 `theme_color` 示例位于配置文件的“外观与布局”部分。需要时取消整个配置块的注释，设置 `enable: true`；十六进制颜色保留引号，并同时填写浅色和深色的浏览器栏颜色。
 
-`darkmode.default` 指定初始配色（`light` / `dark`）。`darkmode.auto_change: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。
+`darkmode.default` 指定初始配色（`light` / `dark`）。`darkmode.auto_change: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。`darkmode.transition` 控制深浅色切换动效，可选 `fade`（默认，基于 View Transitions API 的 220ms 整屏柔和淡入淡出）、`ripple`（从切换按钮坐标向外圆形扩散）或 `none`（瞬间硬切）；不支持 View Transitions 或系统开启减少动态效果时自动回退为无过渡硬切。
 
 `layout.max_width` 控制页面主容器的最大宽度（默认 `1200px`，隐藏侧栏时仍保持 `1000px`）。`article_style.link.enable` 可选开启正文与版权区链接增强样式（双层底线左向右阻尼划过、极轻柔光底与亮暗色自适应，零抖动且不遮挡相邻文字），`article_style.link.external_icon` 仅为 `http://`/`https://` 外链渲染前置纯 CSS SVG 外链图标并在悬停时微推，同时自动排除图片、锚点、按钮、脚注、文章提示块、黑幕、相册与友链卡片。
 
@@ -283,11 +283,13 @@ encrypt:
   cache_ttl: 0              # 0 不缓存 / session 仅当前标签页有效 / 正整数为分钟数
   lock_button: true         # 解锁后顶部显示「重新锁定」操作栏
   stable_salt: false        # 开启后按路径与密文派生确定性盐值，减少 Git 差异
-  kdf_iterations: 600000
+  kdf_iterations: 600000    # 单篇或局部块可通过 kdf_iterations 单独覆盖
   noindex: true             # 禁止整篇加密文章进入搜索引擎、Sitemap、RSS/Atom、JSON-LD、站内搜索与相关推荐
+  unlisted: false           # 开启后整篇加密文章默认不出现在首页、归档、分类、标签与侧栏列表，仅可直链访问
 ```
 
 - **零明文泄露与防意外索引**：整篇加密时正文与目录（TOC）一并封装在 AES-256-GCM 密文中，同步清空 Hexo `excerpt`/`more`（防止 `<!-- more -->` 明文泄露）；默认开启 `noindex: true` 时自动输出 `<meta name="robots" content="noindex, nofollow">`、移除 Sitemap 与 RSS/Atom 条目、跳过 `BlogPosting` JSON-LD、剥离链接预览 `article:tag`、排除出站内搜索与相关文章推荐（单篇可按需以 `indexing: true` / `sitemap: true` / `feed: true` / `robots: false` 单独放行）；公开文章内的局部 `{% encrypt %}` 块会自动从搜索、摘要、链接预览与 RSS 中剥离，仅保留公开段落。
+- **隐身直链与口令体检**：任意文章（不限于加密文章）均可在 Front matter 中设置 `hidden: true`，使其从首页、归档、分类/标签列表与计数、侧栏最新文章、上下篇分页、订阅源、Sitemap 与搜索中彻底隐身，仅保留直链页面（自动附带 `noindex, nofollow`）；开启 `encrypt.unlisted: true` 可令所有整篇加密文章默认隐身（单篇可用 `hidden: false` 覆盖）。构建期若检测到纯数字、单一重复字符或不足 12 位的弱口令，会输出非阻塞 `WARN` 提醒（绝不打印密码本身）；高敏文章可在 Front matter 或 `{% encrypt %}` 标签中单独覆盖 `kdf_iterations`（如 `1000000`）。
 - **可控缓存期限**：`cache_ttl` 设为 `session`（存入 `sessionStorage`）或正整数分钟数（存入 `localStorage` 并记录 `expires_at`）时，浏览器**仅**缓存该篇/该块对应的 32 字节派生密钥与盐值绑定，绝不存储明文密码；到期、换盐改密码或点击「重新锁定」时自动失效。
 - **按需加载**：仅在页面存在加密块时动态加载 `encrypt_runtime`，未加密文章零运行开销；解锁后自动触发代码高亮工具栏、目录、公式、ECharts / Chart.js / Mermaid 图表与灯箱初始化。
 - 整篇与局部块写作语法见[文章写作](writing.md#局部内容加密)。

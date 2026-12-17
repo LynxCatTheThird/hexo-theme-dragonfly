@@ -29,7 +29,8 @@ module.exports = {
     button: true,
     auto_change: false,
     start: null,
-    end: null
+    end: null,
+    transition: 'fade'
   },
   theme_color: {
     enable: false,
@@ -314,7 +315,8 @@ module.exports = {
     lock_button: true,
     stable_salt: false,
     kdf_iterations: 600000,
-    noindex: true
+    noindex: true,
+    unlisted: false
   },
 
   // 5. 内容渲染、图表与媒体

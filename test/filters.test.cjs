@@ -502,6 +502,77 @@ test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncT
   assert.equal(meta.attrs.content, '#ffffff')
 })
 
+test('inject_head_js 支持 darkmode.transition 三种模式并在减少动态效果或无 View Transitions 时安全回退', async () => {
+  const runSwitch = (transitionMode, { hasVt = true, reduced = false } = {}) => {
+    let helper
+    const theme = structuredClone(require('../scripts/common/default_config'))
+    theme.darkmode = { enable: true, button: true, auto_change: false, transition: transitionMode }
+    load('scripts/helpers/inject_head_js.js', {
+      theme: { config: theme },
+      extend: { helper: { register: (_, fn) => { helper = fn } } }
+    })
+    let vtCalls = 0
+    let animated = null
+    const classes = new Set()
+    const docEl = {
+      dataset: { theme: 'light' },
+      classList: { add: c => classes.add(c), remove: c => classes.delete(c), toggle: () => {} },
+      get offsetHeight () { return 100 },
+      animate: (kf, opts) => { animated = { kf, opts } }
+    }
+    const context = {
+      innerWidth: 1200,
+      innerHeight: 800,
+      matchMedia: () => ({ matches: reduced }),
+      requestAnimationFrame: fn => { fn(); return 1 },
+      cancelAnimationFrame: () => {},
+      addEventListener () {}, AbortController, AbortSignal, console,
+      navigator: { userAgent: 'Linux' },
+      localStorage: { getItem: () => null, setItem () {}, removeItem () {} },
+      document: {
+        body: {},
+        documentElement: docEl,
+        getElementById: () => null,
+        querySelector: () => null,
+        ...(hasVt ? {
+          startViewTransition: cb => {
+            vtCalls++
+            cb()
+            return { ready: Promise.resolve(), finished: Promise.resolve() }
+          }
+        } : {})
+      }
+    }
+    context.window = context
+    vm.runInNewContext(helper.call({ theme }).replace(/^<script[^>]*>/, '').replace(/<\/script>$/, ''), context)
+    context.dragonfly.switchTheme('dark', { clientX: 1100, clientY: 700 })
+    return { docEl, vtCalls, get animated () { return animated }, classes }
+  }
+
+  const fadeRes = runSwitch('fade')
+  assert.equal(fadeRes.docEl.dataset.theme, 'dark')
+  assert.equal(fadeRes.vtCalls, 1)
+  assert.equal(fadeRes.animated, null)
+
+  const rippleRes = runSwitch('ripple')
+  await Promise.resolve()
+  assert.equal(rippleRes.docEl.dataset.theme, 'dark')
+  assert.equal(rippleRes.vtCalls, 1)
+  assert.ok(rippleRes.animated?.kf?.clipPath?.[0].includes('1100px 700px'))
+
+  const noneRes = runSwitch('none')
+  assert.equal(noneRes.docEl.dataset.theme, 'dark')
+  assert.equal(noneRes.vtCalls, 0)
+
+  const reducedRes = runSwitch('ripple', { reduced: true })
+  assert.equal(reducedRes.docEl.dataset.theme, 'dark')
+  assert.equal(reducedRes.vtCalls, 0)
+
+  const fallbackRes = runSwitch('fade', { hasVt: false })
+  assert.equal(fallbackRes.docEl.dataset.theme, 'dark')
+  assert.equal(fallbackRes.vtCalls, 0)
+})
+
 test('内置样式编译无条件引入 tags/*，剧透样式覆盖独立页面且零 Stylus 残留', () => {
   const { compileStyles } = require('../scripts/common/styles')
   const { css, warnings, imports } = compileStyles({ hexoConfig: { syntax_highlighter: 'shiki' }, themeConfig: {} })

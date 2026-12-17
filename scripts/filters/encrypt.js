@@ -5,6 +5,7 @@
 const { escapeHTML } = require('hexo-util')
 const {
   encryptPayload,
+  evaluatePasswordStrength,
   normalizeCacheTtl,
   normalizeIterations,
   renderLockBox,
@@ -20,6 +21,19 @@ const BLOCK_REGEX = new RegExp(
 const ENCRYPT_BOX_HTML_REGEX = /<div class="df-encrypt-box\b[\s\S]*?<script type="application\/json" class="df-encrypt-payload">[\s\S]*?<\/script><\/div>/g
 const ENCRYPT_BOX_ESCAPED_REGEX = /&lt;div class=(?:&quot;|")df-encrypt-box\b[\s\S]*?&lt;script type=(?:&quot;|")application\/json(?:&quot;|") class=(?:&quot;|")df-encrypt-payload(?:&quot;|")&gt;[\s\S]*?&lt;\/script&gt;&lt;\/div&gt;/g
 const FEED_SUMMARY_TAG_REGEX = /(<(?:description|summary)\b[^>]*>)([\s\S]*?)(<\/(?:description|summary)>)/g
+
+const WEAK_PASSWORD_HINTS = {
+  repeated: '单一重复字符',
+  digits_only: '纯数字',
+  too_short: '长度不足 12 位'
+}
+
+function warnWeakPassword (hexo, password, targetLabel) {
+  const verdict = evaluatePasswordStrength(password)
+  if (!verdict.weak || !verdict.reason) return
+  const hint = WEAK_PASSWORD_HINTS[verdict.reason] || verdict.reason
+  hexo?.log?.warn?.(`[encrypt] ${targetLabel} 使用了较弱口令（${hint}），离线暴力破解风险较高；如用于敏感内容，建议改用 12 位以上高熵随机口令。`)
+}
 
 function buildTocHtml (hexo, html, data) {
   const themeConfig = hexo?.theme?.config || {}
@@ -49,12 +63,14 @@ function processEncryptedPost (data, hexo) {
       if (!opts || !opts.password) return innerHtml
       blockIndex++
       const blockId = `block-${blockIndex}`
+      warnWeakPassword(hexo, opts.password, `${postKey}#${blockId}`)
+      const blockIter = normalizeIterations(opts.kdf_iterations !== undefined ? opts.kdf_iterations : cfg.kdf_iterations)
       const envelope = encryptPayload({ v: 1, html: innerHtml }, {
         password: opts.password,
         scope: 'block',
         canonicalId: `${postKey}#${blockId}`,
         stableSalt: Boolean(cfg.stable_salt),
-        iterations: normalizeIterations(cfg.kdf_iterations)
+        iterations: blockIter
       })
       const labels = resolveLabels(hexo, {
         abstract: opts.abstract ?? cfg.abstract,
@@ -90,15 +106,17 @@ function processEncryptedPost (data, hexo) {
   if (!hasPassword || cfg.enable === false) return data
 
   const password = String(data.password)
+  warnWeakPassword(hexo, password, postKey)
   const originHtml = data.content
   const tocHtml = buildTocHtml(hexo, originHtml, data)
+  const postIter = normalizeIterations(data.kdf_iterations !== undefined ? data.kdf_iterations : cfg.kdf_iterations)
 
   const envelope = encryptPayload({ v: 1, html: originHtml, toc: tocHtml }, {
     password,
     scope: 'post',
     canonicalId: postKey,
     stableSalt: Boolean(cfg.stable_salt),
-    iterations: normalizeIterations(cfg.kdf_iterations)
+    iterations: postIter
   })
 
   const labels = resolveLabels(hexo, {

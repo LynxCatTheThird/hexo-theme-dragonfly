@@ -100,6 +100,7 @@ hexo.extend.helper.register('inject_head_js', function () {
   const createDarkmodeJs = () => {
     if (!darkmode.enable) return ''
 
+    const transitionMode = ['fade', 'ripple', 'none'].includes(darkmode.transition) ? darkmode.transition : 'fade'
     const timeFallback = `
       const hour = new Date().getHours()
       const isNight = ${start} < ${end}
@@ -116,19 +117,78 @@ hexo.extend.helper.register('inject_head_js', function () {
       else { ${timeFallback} }
       dark.addEventListener('change', e => {
         if (saveToLocal.get('theme') === undefined) {
-          e.matches ? activateDarkMode() : activateLightMode()
-          Object.values(window.globalFn?.themeChange || {}).forEach(fn => fn(e.matches ? 'dark' : 'light'))
+          const nextMode = e.matches ? 'dark' : 'light'
+          Promise.resolve(switchTheme(nextMode, null, '${transitionMode}' === 'ripple' ? 'fade' : '${transitionMode}')).then(() => {
+            requestAnimationFrame(() => {
+              Object.values(window.globalFn?.themeChange || {}).forEach(fn => {
+                if (typeof fn === 'function') fn(nextMode)
+              })
+            })
+          })
         }
       }, { signal: dragonfly.appSignal })
     ` : autoMode === 2 ? timeFallback : ''
 
     return `
+      let themeSwitchFrame = 0
       const setTheme = theme => {
-        document.documentElement.dataset.theme = theme
+        const root = document.documentElement
+        const changing = Boolean(document.body) && root.dataset.theme && root.dataset.theme !== theme
+        if (changing) {
+          root.classList.add('df-theme-switching')
+          if (themeSwitchFrame) cancelAnimationFrame(themeSwitchFrame)
+        }
+        root.dataset.theme = theme
         document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '${themeColorDark}' : '${themeColorLight}')
+        if (changing) {
+          void root.offsetHeight
+          themeSwitchFrame = requestAnimationFrame(() => {
+            themeSwitchFrame = 0
+            root.classList.remove('df-theme-switching')
+          })
+        }
       }
       const activateDarkMode = dragonfly.activateDarkMode = () => setTheme('dark')
       const activateLightMode = dragonfly.activateLightMode = () => setTheme('light')
+      const switchTheme = dragonfly.switchTheme = (next, event, overrideMode) => {
+        const mode = overrideMode || '${transitionMode}'
+        const reduce = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (mode === 'none' || reduce || typeof document.startViewTransition !== 'function') {
+          setTheme(next)
+          return Promise.resolve()
+        }
+        const root = document.documentElement
+        root.dataset.vtMode = mode
+        let x = window.innerWidth / 2
+        let y = window.innerHeight / 2
+        if (event && typeof event.clientX === 'number' && (event.clientX || event.clientY)) {
+          x = event.clientX
+          y = event.clientY
+        } else {
+          const btn = document.getElementById('darkmode')
+          if (btn) {
+            const rect = btn.getBoundingClientRect()
+            if (rect.width || rect.height) {
+              x = rect.left + rect.width / 2
+              y = rect.top + rect.height / 2
+            }
+          }
+        }
+        const endRadius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+        const transition = document.startViewTransition(() => { setTheme(next) })
+        if (mode === 'ripple') {
+          transition.ready.then(() => {
+            root.animate(
+              { clipPath: ['circle(0px at ' + x + 'px ' + y + 'px)', 'circle(' + endRadius + 'px at ' + x + 'px ' + y + 'px)'] },
+              { duration: 380, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' }
+            )
+          }).catch(() => {})
+        }
+        transition.finished.finally(() => {
+          delete root.dataset.vtMode
+        }).catch(() => {})
+        return Promise.resolve(transition.updateCallbackDone).catch(() => {})
+      }
       dragonfly.syncThemeColor = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light')
       const theme = saveToLocal.get('theme')
       if (theme === undefined) { ${automatic} }

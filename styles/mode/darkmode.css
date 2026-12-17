@@ -1,6 +1,27 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
  */
+html.df-theme-switching *,
+html.df-theme-switching *::before,
+html.df-theme-switching *::after {
+  transition: none !important;
+}
+html[data-vt-mode='fade']::view-transition-old(root),
+html[data-vt-mode='fade']::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-vt-mode='ripple']::view-transition-old(root),
+html[data-vt-mode='ripple']::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-vt-mode='ripple']::view-transition-old(root) {
+  z-index: 1;
+}
+html[data-vt-mode='ripple']::view-transition-new(root) {
+  z-index: 9999;
+}
 [data-theme='dark'] {
   --global-bg: #0d0d0d;
   --font-color: rgba(255,255,255,0.7);

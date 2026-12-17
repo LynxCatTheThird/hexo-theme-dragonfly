@@ -56,6 +56,8 @@ darkmode:
   # auto_change 为 2 时的亮色时段起止小时，0~24。
   start: null
   end: null
+  # 切换过渡效果：fade 整屏柔和淡入，ripple 从按钮处圆形扩散，none 瞬间硬切。
+  transition: fade
 
 # 主题配色覆写，按需启用。
 theme_color:
@@ -409,6 +411,8 @@ encrypt:
   kdf_iterations: 600000
   # 为整篇加密文章禁止搜索引擎索引并排除出 Sitemap、RSS/Atom、JSON-LD、站内搜索与相关推荐。
   noindex: true
+  # 开启后整篇加密文章默认不出现在首页、归档、分类、标签与侧栏列表，仅可通过直链访问，单篇可用 hidden 覆盖。
+  unlisted: false
 
 # 5. 内容渲染、图表与媒体
 # ────────────────────────────────

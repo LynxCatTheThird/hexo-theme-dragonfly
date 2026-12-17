@@ -7,7 +7,7 @@ block content
     if top_img === false
       include includes/header/post-info.pug
 
-    article#article-container.container.post-content(data-pagefind-ignore=page.encrypt === true ? '' : false)
+    article#article-container.container.post-content(data-pagefind-ignore=(page.encrypt === true || page._hidden === true || page.hidden === true) ? '' : false)
       if theme.notice.ai && theme.notice.ai.enable && page.ai !== false
         include includes/post/ai-notice.pug
       if theme.notice.outdate.enable && page.outdate !== false && page.noticeOutdate !== false && theme.notice.outdate.position === 'top'

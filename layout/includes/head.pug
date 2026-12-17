@@ -28,7 +28,7 @@ title= tabTitle
 meta(name="author" content=pageAuthor)
 meta(name="copyright" content=pageCopyright)
 meta(name ="format-detection" content="telephone=no")
-if page.encrypt === true && theme.encrypt && theme.encrypt.noindex !== false && page.robots !== false
+if ((page.encrypt === true && theme.encrypt && theme.encrypt.noindex !== false) || page._hidden === true || page.hidden === true) && page.robots !== false
   meta(name="robots" content="noindex, nofollow")
 meta(data-swup-theme name="theme-color" content=themeColor)
 

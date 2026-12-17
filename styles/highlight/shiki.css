@@ -16,12 +16,7 @@
   border: 1px solid color-mix(in srgb, var(--hl-color) 12%, transparent);
 }
 
-.container figure.highlight.shiki .code pre .line span,
-.container figure.highlight.shiki > pre .line span,
-.container figure.highlight.shiki > code .line span,
-.container pre.shiki .code pre .line span,
-.container pre.shiki > pre .line span,
-.container pre.shiki > code .line span {
+.container .shiki .line span {
   color: var(--shiki-light, var(--hl-color));
   font-style: var(--shiki-light-font-style, inherit);
   font-weight: var(--shiki-light-font-weight, inherit);
@@ -38,12 +33,7 @@
   --hl-bg: var(--shiki-dark-bg, #161618);
 }
 
-[data-theme='dark'] .container figure.highlight.shiki .code pre .line span,
-[data-theme='dark'] .container figure.highlight.shiki > pre .line span,
-[data-theme='dark'] .container figure.highlight.shiki > code .line span,
-[data-theme='dark'] .container pre.shiki .code pre .line span,
-[data-theme='dark'] .container pre.shiki > pre .line span,
-[data-theme='dark'] .container pre.shiki > code .line span {
+[data-theme='dark'] .container .shiki .line span {
   color: var(--shiki-dark, var(--hl-color));
   font-style: var(--shiki-dark-font-style, inherit);
   font-weight: var(--shiki-dark-font-weight, inherit);

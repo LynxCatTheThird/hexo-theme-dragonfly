@@ -24,13 +24,14 @@ function parseEncryptArgs (args) {
     message: null,
     wrong_pass_message: null,
     cache_ttl: undefined,
-    lock_button: undefined
+    lock_button: undefined,
+    kdf_iterations: undefined
   }
   const positional = []
   for (const raw of args || []) {
     const token = String(raw || '').trim()
     if (!token) continue
-    const kv = token.match(/^(password|abstract|message|wrong_pass_message|cache_ttl|lock_button):([\s\S]*)$/)
+    const kv = token.match(/^(password|abstract|message|wrong_pass_message|cache_ttl|lock_button|kdf_iterations):([\s\S]*)$/)
     if (kv) {
       const [, key, rawVal] = kv
       const val = rawVal.replace(/^(['"])([\s\S]*)\1$/, '$2')

@@ -142,16 +142,21 @@ document.addEventListener('DOMContentLoaded', () => {
     dragonfly.addPageEventListener(window, 'resize', measureDocHeight, { passive: true })
   }
 
+  let themeChangeFrame = 0
   const handleThemeChange = mode => {
-    const globalFn = window.globalFn || {}
-    const themeChange = globalFn.themeChange
-    if (!themeChange) return
+    if (themeChangeFrame) cancelAnimationFrame(themeChangeFrame)
+    themeChangeFrame = requestAnimationFrame(() => {
+      themeChangeFrame = 0
+      const globalFn = window.globalFn || {}
+      const themeChange = globalFn.themeChange
+      if (!themeChange) return
 
-    Object.keys(themeChange).forEach(key => {
-      const fn = themeChange[key]
-      if (typeof fn !== 'function') return
+      Object.keys(themeChange).forEach(key => {
+        const fn = themeChange[key]
+        if (typeof fn !== 'function') return
 
-      fn(mode)
+        fn(mode)
+      })
     })
   }
 
@@ -175,15 +180,18 @@ document.addEventListener('DOMContentLoaded', () => {
       $body.appendChild(newEle)
       dragonfly.addGlobalFn('pageCleanup', exitReadMode, 'exitReadMode')
     },
-    darkmode: () => { // 切换浅色与深色模式。
+    darkmode: (_, __, event) => { // 切换浅色与深色模式。
       const willChangeMode = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'
-      if (willChangeMode === 'dark') {
-        dragonfly.activateDarkMode()
-      } else {
-        dragonfly.activateLightMode()
-      }
       dragonfly.saveToLocal.set('theme', willChangeMode, 2)
-      handleThemeChange(willChangeMode)
+      let ready
+      if (typeof dragonfly.switchTheme === 'function') {
+        ready = dragonfly.switchTheme(willChangeMode, event)
+      } else {
+        if (willChangeMode === 'dark') dragonfly.activateDarkMode()
+        else dragonfly.activateLightMode()
+        ready = Promise.resolve()
+      }
+      Promise.resolve(ready).then(() => handleThemeChange(willChangeMode))
     },
     'rightside-config': item => { // 展开或收起工具栏按钮。
       const hideLayout = item.firstElementChild
@@ -232,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
   dragonfly.addAppEventListener(document.getElementById('rightside'), 'click', e => {
     const $target = e.target.closest('[id]')
     if ($target && rightSideFn[$target.id]) {
-      rightSideFn[$target.id](e.currentTarget, $target)
+      rightSideFn[$target.id](e.currentTarget, $target, e)
     }
   })
 

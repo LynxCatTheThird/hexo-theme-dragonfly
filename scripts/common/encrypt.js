@@ -36,6 +36,15 @@ function normalizeIterations (value) {
   return DEFAULT_ITERATIONS
 }
 
+function evaluatePasswordStrength (password) {
+  const secret = String(password ?? '')
+  if (!secret) return { weak: true, reason: 'empty' }
+  if (/^(.)\1+$/.test(secret)) return { weak: true, reason: 'repeated' }
+  if (/^\d+$/.test(secret)) return { weak: true, reason: 'digits_only' }
+  if (secret.length < 12) return { weak: true, reason: 'too_short' }
+  return { weak: false, reason: '' }
+}
+
 function deriveSaltAndIv ({ password, canonicalId, plaintextBuf, stableSalt }) {
   if (!stableSalt) {
     return {
@@ -168,20 +177,20 @@ function renderLockBox ({
   const scopeClass = scope === 'block' ? 'df-encrypt-box df-encrypt-block' : 'df-encrypt-box df-encrypt-post'
 
   return `<div class="${scopeClass}" data-encrypt-scope="${escapeHTML(scope)}" data-encrypt-id="${escapeHTML(blockId)}" data-pagefind-ignore>` +
-    '<div class="df-encrypt-card">' +
-      '<div class="df-encrypt-icon" aria-hidden="true"><i class="fas fa-lock"></i></div>' +
-      abstractHtml +
-      '<form class="df-encrypt-form" novalidate>' +
-        '<div class="df-encrypt-field">' +
-          `<input id="${escapeHTML(inputId)}" class="df-encrypt-input" type="password" autocomplete="current-password" placeholder=" " required>` +
-          `<label class="df-encrypt-label" for="${escapeHTML(inputId)}">${escapeHTML(labels.message)}</label>` +
-          `<button type="button" class="df-encrypt-toggle" aria-label="${escapeHTML(labels.show_password)}" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>` +
-          '<span class="df-encrypt-bar" aria-hidden="true"></span>' +
-        '</div>' +
-        `<button type="submit" class="df-encrypt-submit">${escapeHTML(labels.submit)}</button>` +
-        '<p class="df-encrypt-error" role="alert" aria-live="polite"></p>' +
-      '</form>' +
-    '</div>' +
+    abstractHtml +
+    '<form class="df-encrypt-form" novalidate>' +
+      '<div class="df-encrypt-xray">' +
+        `<input id="${escapeHTML(inputId)}" class="df-encrypt-input" type="password" autocomplete="current-password" placeholder=" " required>` +
+        `<label class="df-encrypt-label" for="${escapeHTML(inputId)}">${escapeHTML(labels.message)}</label>` +
+        `<button type="button" class="df-encrypt-toggle" aria-label="${escapeHTML(labels.show_password)}" aria-pressed="false"><i class="fas fa-eye" aria-hidden="true"></i></button>` +
+        '<svg class="df-encrypt-graphic" viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">' +
+          '<path d="M0,56.5c0,0,298.666,0,399.333,0C448.336,56.5,513.994,46,597,46c77.327,0,135,10.5,200.999,10.5c95.996,0,402.001,0,402.001,0"></path>' +
+          '<path d="M0,2.5c0,0,298.666,0,399.333,0C448.336,2.5,513.994,13,597,13c77.327,0,135-10.5,200.999-10.5c95.996,0,402.001,0,402.001,0"></path>' +
+        '</svg>' +
+      '</div>' +
+      `<button type="submit" class="df-encrypt-submit">${escapeHTML(labels.submit)}</button>` +
+      '<p class="df-encrypt-error" role="alert" aria-live="polite"></p>' +
+    '</form>' +
     `<script type="application/json" class="df-encrypt-payload">${safeJsonForScript(payload)}</script>` +
   '</div>'
 }
@@ -192,6 +201,7 @@ module.exports = {
   PROTOCOL_VERSION,
   decryptPayloadNode,
   encryptPayload,
+  evaluatePasswordStrength,
   normalizeCacheTtl,
   normalizeIterations,
   renderLockBox,

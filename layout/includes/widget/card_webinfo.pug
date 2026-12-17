@@ -33,7 +33,17 @@ if theme.aside.card_webinfo.enable
           .item-count(id=counterId('site_pv', 'vercount_value_site_pv') class=counterClass('site_pv'))
             span.df-spinner.df-spinner-sm(aria-hidden="true")
       if theme.aside.card_webinfo.last_push_date
+        -
+          let latestPushTs = 0
+          if (site.posts && site.posts.length) {
+            site.posts.forEach(p => {
+              const raw = p.updated || p.date
+              const ts = raw ? (typeof raw.valueOf === 'function' ? raw.valueOf() : Date.parse(raw)) : 0
+              if (Number.isFinite(ts) && ts > latestPushTs) latestPushTs = ts
+            })
+          }
+          const lastPushDateValue = latestPushTs > 0 ? new Date(latestPushTs) : Date.now()
         .webinfo-item
           .item-name= `${_p('aside.card_webinfo.last_push_date.name')} :`
-          .item-count#last-push-date(data-lastPushDate=date_xml(Date.now()))
+          .item-count#last-push-date(data-lastPushDate=date_xml(lastPushDateValue))
             span.df-spinner.df-spinner-sm(aria-hidden="true")

@@ -2,7 +2,8 @@
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 -
   const isEncryptedPost = page.encrypt === true
-  const encryptNoindex = isEncryptedPost && theme.encrypt && theme.encrypt.noindex !== false && page.robots !== false
+  const isHiddenPage = page._hidden === true || page.hidden === true
+  const encryptNoindex = ((isEncryptedPost && theme.encrypt && theme.encrypt.noindex !== false) || isHiddenPage) && page.robots !== false
   const encryptDesc = page.description || page.abstract || (theme.encrypt && theme.encrypt.abstract) || _p('encrypt.abstract')
 if theme.seo.open_graph.enable
   -

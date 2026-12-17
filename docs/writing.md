@@ -207,4 +207,4 @@ A[开始] --> B[完成]
 {% endencrypt %}
 ```
 
-参数支持位置形式（`密码 [提示文案]`）或命名键值形式（`password:`、`abstract:`、`message:`、`wrong_pass_message:`、`cache_ttl:`、`lock_button:`）；全局默认值与安全模型见[配置指南](configuration.md#内置文章与局部内容加密)。
+参数支持位置形式（`密码 [提示文案]`）或命名键值形式（`password:`、`abstract:`、`message:`、`wrong_pass_message:`、`cache_ttl:`、`lock_button:`、`kdf_iterations:`）；整篇加密与任意文章均支持在 Front matter 中设置 `hidden: true`（仅通过直链访问，不出现在首页/归档/分类/标签列表）与 `kdf_iterations:` 单独覆盖迭代次数。全局默认值与安全模型见[配置指南](configuration.md#内置文章与局部内容加密)。
