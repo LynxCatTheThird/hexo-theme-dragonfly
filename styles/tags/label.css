@@ -5,25 +5,12 @@
   padding: 2px 4px;
   color: var(--btn-color, #fff);
   border-radius: calc(3px * var(--radius-scale));
-}
-.hl-label.default {
-  background-color: var(--btn-default-color);
-}
-.hl-label.blue {
-  background-color: var(--tags-blue-color);
-}
-.hl-label.pink {
-  background-color: var(--tags-pink-color);
-}
-.hl-label.red {
-  background-color: var(--tags-red-color);
-}
-.hl-label.purple {
-  background-color: var(--tags-purple-color);
-}
-.hl-label.orange {
-  background-color: var(--tags-orange-color);
-}
-.hl-label.green {
-  background-color: var(--tags-green-color);
+
+  &.default { background-color: var(--btn-default-color); }
+  &.blue { background-color: var(--tags-blue-color); }
+  &.pink { background-color: var(--tags-pink-color); }
+  &.red { background-color: var(--tags-red-color); }
+  &.purple { background-color: var(--tags-purple-color); }
+  &.orange { background-color: var(--tags-orange-color); }
+  &.green { background-color: var(--tags-green-color); }
 }

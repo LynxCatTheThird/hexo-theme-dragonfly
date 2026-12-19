@@ -214,6 +214,7 @@ const addHighlightTool = $article => {
     isWrappedHighlight ? item.insertBefore(fragment, item.firstChild) : item.parentNode.insertBefore(fragment, item)
   }
 
+  const mountedFigures = []
   $figureHighlight.forEach(item => {
     if (item.dataset.dfCodeMounted === '1') return
     item.dataset.dfCodeMounted = '1'
@@ -221,6 +222,8 @@ const addHighlightTool = $article => {
     if (!isWrappedHighlight) {
       dragonfly.wrap(item, 'figure', { class: 'highlight default' })
     }
+    const figureEl = isWrappedHighlight ? item : item.parentElement
+    if (figureEl) mountedFigures.push(figureEl)
 
     if (!enableLang) {
       createEle('', item)
@@ -238,6 +241,18 @@ const addHighlightTool = $article => {
     }
     createEle(`<div class="code-lang">${escapeHtml(langName)}</div>`, item)
   })
+
+  // 批量读取初始渲染高度后开启 content-visibility: auto，跳过屏外 Shiki/Highlight 代码块的样式重算与绘制。
+  if (mountedFigures.length >= 2) {
+    const heights = mountedFigures.map(el => el.offsetHeight)
+    mountedFigures.forEach((el, idx) => {
+      const h = heights[idx]
+      if (h > 0) {
+        el.style.containIntrinsicSize = `auto ${h}px`
+        el.classList.add('df-cv')
+      }
+    })
+  }
 }
 
 const safeDecodeURI = value => {

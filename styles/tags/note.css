@@ -6,286 +6,125 @@
   margin: 0 0 20px;
   padding: 15px;
   border-radius: var(--note-border-radius);
-}
-.note.icon-padding {
-  padding-left: 3em;
-}
-.note > .note-icon {
-  position: absolute;
-  top: calc(50% - 0.5em);
-  left: 0.8em;
-  font-size: larger;
-}
-.note.blue:not(.disabled) {
-  border-left-color: var(--tags-blue-color) !important;
-}
-.note.blue:not(.disabled).modern {
-  border-left-color: transparent !important;
-  color: var(--tags-blue-color);
-}
-.note.blue:not(.disabled):not(.simple) {
-  background: var(--tags-blue-color-lighten);
-}
-.note.blue > .note-icon {
-  color: var(--tags-blue-color);
-}
-.note.pink:not(.disabled) {
-  border-left-color: var(--tags-pink-color) !important;
-}
-.note.pink:not(.disabled).modern {
-  border-left-color: transparent !important;
-  color: var(--tags-pink-color);
-}
-.note.pink:not(.disabled):not(.simple) {
-  background: var(--tags-pink-color-lighten);
-}
-.note.pink > .note-icon {
-  color: var(--tags-pink-color);
-}
-.note.red:not(.disabled) {
-  border-left-color: var(--tags-red-color) !important;
-}
-.note.red:not(.disabled).modern {
-  border-left-color: transparent !important;
-  color: var(--tags-red-color);
-}
-.note.red:not(.disabled):not(.simple) {
-  background: var(--tags-red-color-lighten);
-}
-.note.red > .note-icon {
-  color: var(--tags-red-color);
-}
-.note.purple:not(.disabled) {
-  border-left-color: var(--tags-purple-color) !important;
-}
-.note.purple:not(.disabled).modern {
-  border-left-color: transparent !important;
-  color: var(--tags-purple-color);
-}
-.note.purple:not(.disabled):not(.simple) {
-  background: var(--tags-purple-color-lighten);
-}
-.note.purple > .note-icon {
-  color: var(--tags-purple-color);
-}
-.note.orange:not(.disabled) {
-  border-left-color: var(--tags-orange-color) !important;
-}
-.note.orange:not(.disabled).modern {
-  border-left-color: transparent !important;
-  color: var(--tags-orange-color);
-}
-.note.orange:not(.disabled):not(.simple) {
-  background: var(--tags-orange-color-lighten);
-}
-.note.orange > .note-icon {
-  color: var(--tags-orange-color);
-}
-.note.green:not(.disabled) {
-  border-left-color: var(--tags-green-color) !important;
-}
-.note.green:not(.disabled).modern {
-  border-left-color: transparent !important;
-  color: var(--tags-green-color);
-}
-.note.green:not(.disabled):not(.simple) {
-  background: var(--tags-green-color-lighten);
-}
-.note.green > .note-icon {
-  color: var(--tags-green-color);
-}
-.note.simple {
-  border: 1px solid var(--note-default-border);
-  border-left-width: 5px;
-}
-.note.modern {
-  border: 1px solid transparent !important;
-  background-color: var(--note-modern-default-bg);
-  color: var(--note-modern-default-text);
-}
-.note.flat {
-  border: initial;
-  border-left: 5px solid var(--note-default-border);
-  background-color: var(--note-default-bg);
-  color: var(--note-default-text);
-}
-.note h2,
-.note h3,
-.note h4,
-.note h5,
-.note h6 {
-  margin-bottom: 0;
-  padding-top: 0 !important;
-  border-bottom: initial;
-}
-.note p:first-child,
-.note ul:first-child,
-.note ol:first-child,
-.note table:first-child,
-.note pre:first-child,
-.note blockquote:first-child,
-.note img:first-child {
-  margin-top: 0 !important;
-}
-.note p:last-child,
-.note ul:last-child,
-.note ol:last-child,
-.note table:last-child,
-.note pre:last-child,
-.note blockquote:last-child,
-.note img:last-child {
-  margin-bottom: 0 !important;
-}
-.note .img-alt {
-  margin: 5px 0 10px;
-}
-.note.default.flat {
-  background: var(--note-default-bg);
-  color: var(--font-color);
-}
-.note.default.modern {
-  border-color: var(--note-modern-default-border) !important;
-  background: var(--note-modern-default-bg);
-  color: var(--note-modern-default-text);
-}
-.note.default.modern a:not(.btn) {
-  color: var(--note-modern-default-text);
-}
-.note.default.modern a:not(.btn):hover {
-  color: var(--note-modern-default-hover);
-}
-.note.default:not(.modern) {
-  border-left-color: var(--note-default-border);
-}
-.note.default:not(.modern) h2,
-.note.default:not(.modern) h3,
-.note.default:not(.modern) h4,
-.note.default:not(.modern) h5,
-.note.default:not(.modern) h6 {
-  color: var(--note-default-text);
-}
-.note.primary.flat {
-  background: var(--note-primary-bg);
-  color: var(--font-color);
-}
-.note.primary.modern {
-  border-color: var(--note-modern-primary-border) !important;
-  background: var(--note-modern-primary-bg);
-  color: var(--note-modern-primary-text);
-}
-.note.primary.modern a:not(.btn) {
-  color: var(--note-modern-primary-text);
-}
-.note.primary.modern a:not(.btn):hover {
-  color: var(--note-modern-primary-hover);
-}
-.note.primary:not(.modern) {
-  border-left-color: var(--note-primary-border);
-}
-.note.primary:not(.modern) h2,
-.note.primary:not(.modern) h3,
-.note.primary:not(.modern) h4,
-.note.primary:not(.modern) h5,
-.note.primary:not(.modern) h6 {
-  color: var(--note-primary-text);
-}
-.note.info.flat {
-  background: var(--note-info-bg);
-  color: var(--font-color);
-}
-.note.info.modern {
-  border-color: var(--note-modern-info-border) !important;
-  background: var(--note-modern-info-bg);
-  color: var(--note-modern-info-text);
-}
-.note.info.modern a:not(.btn) {
-  color: var(--note-modern-info-text);
-}
-.note.info.modern a:not(.btn):hover {
-  color: var(--note-modern-info-hover);
-}
-.note.info:not(.modern) {
-  border-left-color: var(--note-info-border);
-}
-.note.info:not(.modern) h2,
-.note.info:not(.modern) h3,
-.note.info:not(.modern) h4,
-.note.info:not(.modern) h5,
-.note.info:not(.modern) h6 {
-  color: var(--note-info-text);
-}
-.note.success.flat {
-  background: var(--note-success-bg);
-  color: var(--font-color);
-}
-.note.success.modern {
-  border-color: var(--note-modern-success-border) !important;
-  background: var(--note-modern-success-bg);
-  color: var(--note-modern-success-text);
-}
-.note.success.modern a:not(.btn) {
-  color: var(--note-modern-success-text);
-}
-.note.success.modern a:not(.btn):hover {
-  color: var(--note-modern-success-hover);
-}
-.note.success:not(.modern) {
-  border-left-color: var(--note-success-border);
-}
-.note.success:not(.modern) h2,
-.note.success:not(.modern) h3,
-.note.success:not(.modern) h4,
-.note.success:not(.modern) h5,
-.note.success:not(.modern) h6 {
-  color: var(--note-success-text);
-}
-.note.warning.flat {
-  background: var(--note-warning-bg);
-  color: var(--font-color);
-}
-.note.warning.modern {
-  border-color: var(--note-modern-warning-border) !important;
-  background: var(--note-modern-warning-bg);
-  color: var(--note-modern-warning-text);
-}
-.note.warning.modern a:not(.btn) {
-  color: var(--note-modern-warning-text);
-}
-.note.warning.modern a:not(.btn):hover {
-  color: var(--note-modern-warning-hover);
-}
-.note.warning:not(.modern) {
-  border-left-color: var(--note-warning-border);
-}
-.note.warning:not(.modern) h2,
-.note.warning:not(.modern) h3,
-.note.warning:not(.modern) h4,
-.note.warning:not(.modern) h5,
-.note.warning:not(.modern) h6 {
-  color: var(--note-warning-text);
-}
-.note.danger.flat {
-  background: var(--note-danger-bg);
-  color: var(--font-color);
-}
-.note.danger.modern {
-  border-color: var(--note-modern-danger-border) !important;
-  background: var(--note-modern-danger-bg);
-  color: var(--note-modern-danger-text);
-}
-.note.danger.modern a:not(.btn) {
-  color: var(--note-modern-danger-text);
-}
-.note.danger.modern a:not(.btn):hover {
-  color: var(--note-modern-danger-hover);
-}
-.note.danger:not(.modern) {
-  border-left-color: var(--note-danger-border);
-}
-.note.danger:not(.modern) h2,
-.note.danger:not(.modern) h3,
-.note.danger:not(.modern) h4,
-.note.danger:not(.modern) h5,
-.note.danger:not(.modern) h6 {
-  color: var(--note-danger-text);
+
+  &.icon-padding {
+    padding-left: 3em;
+  }
+
+  & > .note-icon {
+    position: absolute;
+    top: calc(50% - 0.5em);
+    left: 0.8em;
+    font-size: larger;
+  }
+
+  &.blue { --n-color: var(--tags-blue-color); --n-color-bg: var(--tags-blue-color-lighten); }
+  &.pink { --n-color: var(--tags-pink-color); --n-color-bg: var(--tags-pink-color-lighten); }
+  &.red { --n-color: var(--tags-red-color); --n-color-bg: var(--tags-red-color-lighten); }
+  &.purple { --n-color: var(--tags-purple-color); --n-color-bg: var(--tags-purple-color-lighten); }
+  &.orange { --n-color: var(--tags-orange-color); --n-color-bg: var(--tags-orange-color-lighten); }
+  &.green { --n-color: var(--tags-green-color); --n-color-bg: var(--tags-green-color-lighten); }
+
+  &:is(.blue, .pink, .red, .purple, .orange, .green) {
+    &:not(.disabled) {
+      border-left-color: var(--n-color) !important;
+      &.modern {
+        border-left-color: transparent !important;
+        color: var(--n-color);
+      }
+      &:not(.simple) {
+        background: var(--n-color-bg);
+      }
+    }
+    & > .note-icon {
+      color: var(--n-color);
+    }
+  }
+
+  &.simple {
+    border: 1px solid var(--note-default-border);
+    border-left-width: 5px;
+  }
+
+  &.modern {
+    border: 1px solid transparent !important;
+    background-color: var(--note-modern-default-bg);
+    color: var(--note-modern-default-text);
+  }
+
+  &.flat {
+    border: initial;
+    border-left: 5px solid var(--note-default-border);
+    background-color: var(--note-default-bg);
+    color: var(--note-default-text);
+  }
+
+  & :is(h2, h3, h4, h5, h6) {
+    margin-bottom: 0;
+    padding-top: 0 !important;
+    border-bottom: initial;
+  }
+
+  & :is(p, ul, ol, table, pre, blockquote, img):first-child {
+    margin-top: 0 !important;
+  }
+
+  & :is(p, ul, ol, table, pre, blockquote, img):last-child {
+    margin-bottom: 0 !important;
+  }
+
+  & .img-alt {
+    margin: 5px 0 10px;
+  }
+
+  &.default {
+    --n-bg: var(--note-default-bg); --n-border: var(--note-default-border); --n-text: var(--note-default-text);
+    --n-m-border: var(--note-modern-default-border); --n-m-bg: var(--note-modern-default-bg);
+    --n-m-text: var(--note-modern-default-text); --n-m-hover: var(--note-modern-default-hover);
+  }
+  &.primary {
+    --n-bg: var(--note-primary-bg); --n-border: var(--note-primary-border); --n-text: var(--note-primary-text);
+    --n-m-border: var(--note-modern-primary-border); --n-m-bg: var(--note-modern-primary-bg);
+    --n-m-text: var(--note-modern-primary-text); --n-m-hover: var(--note-modern-primary-hover);
+  }
+  &.info {
+    --n-bg: var(--note-info-bg); --n-border: var(--note-info-border); --n-text: var(--note-info-text);
+    --n-m-border: var(--note-modern-info-border); --n-m-bg: var(--note-modern-info-bg);
+    --n-m-text: var(--note-modern-info-text); --n-m-hover: var(--note-modern-info-hover);
+  }
+  &.success {
+    --n-bg: var(--note-success-bg); --n-border: var(--note-success-border); --n-text: var(--note-success-text);
+    --n-m-border: var(--note-modern-success-border); --n-m-bg: var(--note-modern-success-bg);
+    --n-m-text: var(--note-modern-success-text); --n-m-hover: var(--note-modern-success-hover);
+  }
+  &.warning {
+    --n-bg: var(--note-warning-bg); --n-border: var(--note-warning-border); --n-text: var(--note-warning-text);
+    --n-m-border: var(--note-modern-warning-border); --n-m-bg: var(--note-modern-warning-bg);
+    --n-m-text: var(--note-modern-warning-text); --n-m-hover: var(--note-modern-warning-hover);
+  }
+  &.danger {
+    --n-bg: var(--note-danger-bg); --n-border: var(--note-danger-border); --n-text: var(--note-danger-text);
+    --n-m-border: var(--note-modern-danger-border); --n-m-bg: var(--note-modern-danger-bg);
+    --n-m-text: var(--note-modern-danger-text); --n-m-hover: var(--note-modern-danger-hover);
+  }
+
+  &:is(.default, .primary, .info, .success, .warning, .danger) {
+    &.flat {
+      background: var(--n-bg);
+      color: var(--font-color);
+    }
+    &.modern {
+      border-color: var(--n-m-border) !important;
+      background: var(--n-m-bg);
+      color: var(--n-m-text);
+      & a:not(.btn) {
+        color: var(--n-m-text);
+        &:hover { color: var(--n-m-hover); }
+      }
+    }
+    &:not(.modern) {
+      border-left-color: var(--n-border);
+      & :is(h2, h3, h4, h5, h6) { color: var(--n-text); }
+    }
+  }
 }

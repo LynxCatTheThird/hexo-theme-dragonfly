@@ -165,9 +165,9 @@ export const createSearchDialog = (dialog, { onOpen, onClose, listSelector = '.s
 
   const close = () => { if (dialog.open) dialog.close() }
 
-  const open = () => {
+  const open = trigger => {
     if (dialog.open) return
-    opener = document.activeElement
+    opener = trigger || document.activeElement
     dialog.showModal()
     onOpen?.()
   }
@@ -677,6 +677,7 @@ export const mountSearchController = ({
     runSearch()
   })
 
+  window.__dfSearchOpen = openSearch
   if (preload) ensureLoaded()
   togglePagination(false)
   syncClearButton()

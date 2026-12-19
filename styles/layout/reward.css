@@ -1,135 +1,78 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
  */
-.post-reward .reward-button {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: translateZ(0);
-}
-.post-reward .reward-button:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  text-decoration: none;
-  transform: translateY(-1px) scale(1.02);
-}
-.post-reward .reward-button:active {
-  transition-duration: 0.1s;
-  transform: translateY(0) scale(0.98);
-}
-.post-reward .reward-button i {
-  display: inline-block;
-  vertical-align: middle;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.post-reward .reward-button:hover i {
-  animation: buttonIconBounce 0.6s ease-in-out;
-}
-.post-reward .reward-button i + span {
-  margin-left: 6px;
-  vertical-align: middle;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.post-reward .reward-button:hover i + span {
-  margin-left: 8px;
-}
-.post-reward .reward-button::before {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  content: '';
-  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.post-reward .reward-button:hover::before {
-  left: 100%;
-}
-.post-reward .reward-button > * {
-  position: relative;
-  z-index: 2;
-}
-.post-reward .reward-button:hover {
-  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-  transform: translateY(-2px) scale(1.03);
-}
 .post-reward {
   position: relative;
   margin-top: 80px;
   width: 100%;
   text-align: center;
   pointer-events: none;
-}
-.post-reward > * {
-  pointer-events: auto;
-}
-.post-reward .reward-button {
-  display: inline-block;
-  padding: 4px 24px;
-  background: var(--btn-bg);
-  color: var(--btn-color);
-  cursor: pointer;
-  border-radius: calc(6px * var(--radius-scale));
-}
-.post-reward .reward-button i {
-  margin-right: 5px;
-  vertical-align: baseline;
-}
-.post-reward:hover .reward-button {
-  background: var(--btn-hover-color);
-}
-.post-reward:hover > .reward-main {
-  display: block;
-}
-.post-reward .reward-main {
-  position: absolute;
-  bottom: 50px;
-  left: 0;
-  z-index: 100;
-  display: none;
-  padding: 0 0 15px;
-  width: 100%;
-}
-.post-reward .reward-main .reward-all {
-  display: inline-block;
-  margin: 0;
-  padding: 20px 10px;
-  background: var(--reward-pop);
-  border-radius: calc(6px * var(--radius-scale));
-}
-.post-reward .reward-main .reward-all:before {
-  position: absolute;
-  bottom: -10px;
-  left: 0;
-  width: 100%;
-  height: 20px;
-  content: '';
-}
-.post-reward .reward-main .reward-all:after {
-  position: absolute;
-  right: 0;
-  bottom: 2px;
-  left: 0;
-  margin: 0 auto;
-  width: 0;
-  height: 0;
-  border-top: 13px solid var(--reward-pop);
-  border-right: 13px solid transparent;
-  border-left: 13px solid transparent;
-  content: '';
-}
-.post-reward .reward-main .reward-all .reward-item {
-  display: inline-block;
-  padding: 0 8px;
-  list-style-type: none;
-  vertical-align: top;
-}
-.post-reward .reward-main .reward-all .reward-item img {
-  width: 130px;
-  height: 130px;
-}
-.post-reward .reward-main .reward-all .reward-item .post-qr-code-desc {
-  width: 130px;
-  color: #858585;
+
+  & > * { pointer-events: auto; }
+  &:hover .reward-button { background: var(--btn-hover-color); }
+  &:hover > .reward-main { display: block; }
+
+  & .reward-button {
+    display: inline-block;
+    padding: 4px 24px;
+    background: var(--btn-bg);
+    color: var(--btn-color);
+    cursor: pointer;
+    border-radius: calc(6px * var(--radius-scale));
+
+    &:hover {
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px) scale(1.03);
+    }
+    & i { margin-right: 5px; vertical-align: baseline; }
+  }
+
+  & .reward-main {
+    position: absolute;
+    bottom: 50px;
+    left: 0;
+    z-index: 100;
+    display: none;
+    padding: 0 0 15px;
+    width: 100%;
+
+    & .reward-all {
+      display: inline-block;
+      margin: 0;
+      padding: 20px 10px;
+      background: var(--reward-pop);
+      border-radius: calc(6px * var(--radius-scale));
+
+      &:before {
+        position: absolute;
+        bottom: -10px;
+        left: 0;
+        width: 100%;
+        height: 20px;
+        content: '';
+      }
+      &:after {
+        position: absolute;
+        right: 0;
+        bottom: 2px;
+        left: 0;
+        margin: 0 auto;
+        width: 0;
+        height: 0;
+        border-top: 13px solid var(--reward-pop);
+        border-right: 13px solid transparent;
+        border-left: 13px solid transparent;
+        content: '';
+      }
+
+      & .reward-item {
+        display: inline-block;
+        padding: 0 8px;
+        list-style-type: none;
+        vertical-align: top;
+        & img { width: 130px; height: 130px; }
+        & .post-qr-code-desc { width: 130px; color: #858585; }
+      }
+    }
+  }
 }

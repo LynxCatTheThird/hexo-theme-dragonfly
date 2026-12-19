@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目文件；来源与署名见 NOTICE。
 import MiniSearch from 'minisearch'
-import { escapeHtml } from '../shared/html.js'
-import { findMatches, mergeMatchesIntoSlices, highlightTextHtml, highlightInlineText, matchSections, collectFacets } from './highlight.js'
+import { collectFacets, normalizeSearchDocs, matchesFacet, buildSearchItem } from './highlight.js'
 
 const CJK_CHAR_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u
 const CJK_RUN_RE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]+/gu
@@ -224,21 +223,6 @@ const buildSmartTerms = (query, zhDictIndex) => {
   return combos
 }
 
-const normalizeDocUrl = raw => {
-  const trimmed = String(raw || '').trim()
-  if (!trimmed) return ''
-  return /^https?:\/\//i.test(trimmed)
-    ? trimmed.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => proto + rest.replace(/\/{2,}/g, '/'))
-    : trimmed.replace(/\/{2,}/g, '/')
-}
-
-const normalizeSections = raw => {
-  if (!Array.isArray(raw)) return []
-  return raw
-    .filter(s => s && typeof s.id === 'string' && s.id.trim() && typeof s.title === 'string' && s.title.trim())
-    .map(s => ({ id: s.id.trim(), title: s.title.trim() }))
-}
-
 export const createMiniSearchIndex = (docs = []) => {
   const zhWords = new Set()
   const index = new MiniSearch({
@@ -257,29 +241,11 @@ export const createMiniSearchIndex = (docs = []) => {
     }
   })
 
-  const normalized = []
-  for (let i = 0; i < docs.length; i++) {
-    const doc = docs[i]
-    if (!doc || typeof doc.title !== 'string' || !doc.title.trim()) continue
-    const url = normalizeDocUrl(doc.url)
-    if (!url) continue
-    const tags = Array.isArray(doc.tags) ? doc.tags.map(String).filter(Boolean) : []
-    const categories = Array.isArray(doc.categories) ? doc.categories.map(String).filter(Boolean) : []
-    const sections = normalizeSections(doc.sections)
-    normalized.push({
-      id: i,
-      title: doc.title.trim(),
-      url,
-      headings: String(doc.headings || ''),
-      sections,
-      content: String(doc.content || ''),
-      tags,
-      categories,
-      tagsText: tags.join(' '),
-      categoriesText: categories.join(' '),
-      encrypted: Boolean(doc.encrypted)
-    })
-  }
+  const normalized = normalizeSearchDocs(docs, base => ({
+    ...base,
+    tagsText: base.tags.join(' '),
+    categoriesText: base.categories.join(' ')
+  }))
 
   index.addAll(normalized)
   index._dfDocs = normalized
@@ -290,22 +256,7 @@ export const createMiniSearchIndex = (docs = []) => {
 
 export const getMiniSearchFacets = index => index?._dfFacets || { categories: [], tags: [] }
 
-const matchesFacet = (doc, category, tag) => {
-  if (category && !(doc.categories || []).includes(category)) return false
-  if (tag && !(doc.tags || []).includes(tag)) return false
-  return true
-}
-
 const buildItem = (doc, { rawTerms, matchedTerms = [], topN, subResultsLimit, origin }) => {
-  let parsedUrl
-  try {
-    const resolved = new URL(doc.url, origin)
-    if (!['http:', 'https:'].includes(resolved.protocol)) return null
-    parsedUrl = resolved
-  } catch {
-    return null
-  }
-
   const lowerRaw = rawTerms.map(t => t.toLowerCase())
   const usefulMatched = matchedTerms.filter(term => {
     if (!term) return false
@@ -313,36 +264,13 @@ const buildItem = (doc, { rawTerms, matchedTerms = [], topN, subResultsLimit, or
     return term.length >= 2 && !lowerRaw.some(r => r.includes(term.toLowerCase()))
   })
 
-  const highlightTerms = [...new Set([...rawTerms, ...usefulMatched.slice(0, 8)])]
-  if (highlightTerms.length) {
-    parsedUrl.searchParams.set('highlight', highlightTerms.slice(0, 8).join(' '))
-  }
-
-  const titleRes = highlightInlineText(doc.title, highlightTerms)
-  const titleHtml = titleRes.html || escapeHtml(doc.title)
-
-  const contentMatches = highlightTerms.length ? findMatches(highlightTerms, doc.content) : []
-  const contentSlices = mergeMatchesIntoSlices(doc.content, contentMatches, { maxLength: 140, preContext: 28, topN })
-  const snippetsHtml = contentSlices.length
-    ? contentSlices.map(slice => `<p class="search-result">${highlightTextHtml(doc.content, slice)}</p>`).join('')
-    : (rawTerms.length === 0 && doc.content
-        ? `<p class="search-result">${escapeHtml(doc.content.slice(0, 120))}${doc.content.length > 120 ? '...' : ''}</p>`
-        : '')
-
-  const subResults = !doc.encrypted && highlightTerms.length
-    ? matchSections(doc.sections, highlightTerms, parsedUrl.href, { limit: subResultsLimit })
-    : []
-
-  return {
-    href: parsedUrl.href,
-    titleHtml,
-    snippetsHtml,
-    subResults,
-    categories: Array.isArray(doc.categories) ? doc.categories : [],
-    tags: Array.isArray(doc.tags) ? doc.tags : [],
-    highlightTerms,
-    encrypted: Boolean(doc.encrypted)
-  }
+  return buildSearchItem(doc, {
+    highlightTerms: [...new Set([...rawTerms, ...usefulMatched.slice(0, 8)])],
+    rawTerms,
+    topN,
+    subResultsLimit,
+    origin
+  })
 }
 
 const runSubstringFallback = (docs, query, { category, tag }) => {

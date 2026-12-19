@@ -36,48 +36,9 @@
     animation: none !important;
   }
 }
-@-moz-keyframes df-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-webkit-keyframes df-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-o-keyframes df-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 @keyframes df-spin {
   to {
     transform: rotate(360deg);
-  }
-}
-@-moz-keyframes df-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-@-webkit-keyframes df-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
-}
-@-o-keyframes df-shimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
   }
 }
 @keyframes df-shimmer {

@@ -1,65 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
  */
-#rightside > div > button,
-#rightside > div > a {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: translateZ(0);
-}
-#rightside > div > button:hover,
-#rightside > div > a:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  text-decoration: none;
-  transform: translateY(-1px) scale(1.02);
-}
-#rightside > div > button:active,
-#rightside > div > a:active {
-  transition-duration: 0.1s;
-  transform: translateY(0) scale(0.98);
-}
-#rightside > div > button i,
-#rightside > div > a i {
-  display: inline-block;
-  vertical-align: middle;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-#rightside > div > button:hover i,
-#rightside > div > a:hover i {
-  animation: buttonIconBounce 0.6s ease-in-out;
-}
-#rightside > div > button i + span,
-#rightside > div > a i + span {
-  margin-left: 6px;
-  vertical-align: middle;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-#rightside > div > button:hover i + span,
-#rightside > div > a:hover i + span {
-  margin-left: 8px;
-}
-#rightside > div > button::before,
-#rightside > div > a::before {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  content: '';
-  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-#rightside > div > button:hover::before,
-#rightside > div > a:hover::before {
-  left: 100%;
-}
-#rightside > div > button > *,
-#rightside > div > a > * {
-  position: relative;
-  z-index: 2;
-}
 #rightside {
   position: fixed;
   right: -48px;
@@ -67,57 +8,43 @@
   z-index: 100;
   opacity: 0;
   transition: all 0.5s;
-}
-#rightside.rightside-show {
-  opacity: 0.8;
-  transform: translate(-58px, 0);
-}
-#rightside #rightside-config-hide {
-  height: 0;
-  opacity: 0;
-  transition: transform 0.4s;
-  transform: translate(45px, 0);
-}
-#rightside #rightside-config-hide.show {
-  height: auto;
-  opacity: 1;
-  transform: translate(0, 0);
-}
-#rightside #rightside-config-hide.status {
-  height: auto;
-  opacity: 1;
-}
-#rightside > div > button,
-#rightside > div > a {
-  display: block;
-  margin-bottom: 5px;
-  width: 35px;
-  height: 35px;
-  background-color: var(--btn-bg);
-  color: var(--btn-color);
-  text-align: center;
-  font-size: 16px;
-  line-height: 35px;
-  border-radius: calc(5px * var(--radius-scale));
-}
-#rightside > div > button:hover,
-#rightside > div > a:hover {
-  background-color: var(--btn-hover-color);
-}
-#rightside > div > button i,
-#rightside > div > a i {
-  vertical-align: baseline;
-}
-#rightside #mobile-toc-button {
-  display: none;
-}
-@media screen and (max-width: 900px) {
-  #rightside #mobile-toc-button {
-    display: block;
+
+  &.rightside-show {
+    opacity: 0.8;
+    transform: translate(-58px, 0);
   }
-}
-@media screen and (max-width: 900px) {
-  #rightside #hide-aside-btn {
+
+  & #rightside-config-hide {
+    height: 0;
+    opacity: 0;
+    transition: transform 0.4s;
+    transform: translate(45px, 0);
+    &.show { height: auto; opacity: 1; transform: translate(0, 0); }
+    &.status { height: auto; opacity: 1; }
+  }
+
+  & > div > :is(button, a) {
+    display: block;
+    margin-bottom: 5px;
+    width: 35px;
+    height: 35px;
+    background-color: var(--btn-bg);
+    color: var(--btn-color);
+    text-align: center;
+    font-size: 16px;
+    line-height: 35px;
+    border-radius: calc(5px * var(--radius-scale));
+
+    &:hover { background-color: var(--btn-hover-color); }
+    & i { vertical-align: baseline; }
+  }
+
+  & #mobile-toc-button {
     display: none;
+    @media screen and (max-width: 900px) { display: block; }
+  }
+
+  @media screen and (max-width: 900px) {
+    & #hide-aside-btn { display: none; }
   }
 }

@@ -1,135 +1,68 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
  */
-.toggle > .toggle-button::before {
-  display: inline-block;
-  font-weight: 600;
-  font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free';
-  text-rendering: auto;
-  -webkit-font-smoothing: antialiased;
+:is(.hide-inline, .hide-block) {
+  & > .hide-button {
+    display: inline-block;
+    padding: 5px 18px;
+    background: var(--theme-color);
+    color: var(--white);
+    border-radius: calc(6px * var(--radius-scale));
+
+    &:hover { background-color: var(--btn-hover-color); }
+    &.open {
+      display: none;
+      & + div { display: block; }
+      & + span { display: inline; }
+    }
+  }
+
+  & > .hide-content {
+    display: none;
+  }
 }
-.hide-inline > .hide-button,
-.hide-block > .hide-button {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  transform: translateZ(0);
-}
-.hide-inline > .hide-button:hover,
-.hide-block > .hide-button:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  text-decoration: none;
-  transform: translateY(-1px) scale(1.02);
-}
-.hide-inline > .hide-button:active,
-.hide-block > .hide-button:active {
-  transition-duration: 0.1s;
-  transform: translateY(0) scale(0.98);
-}
-.hide-inline > .hide-button i,
-.hide-block > .hide-button i {
-  display: inline-block;
-  vertical-align: middle;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hide-inline > .hide-button:hover i,
-.hide-block > .hide-button:hover i {
-  animation: buttonIconBounce 0.6s ease-in-out;
-}
-.hide-inline > .hide-button i + span,
-.hide-block > .hide-button i + span {
-  margin-left: 6px;
-  vertical-align: middle;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hide-inline > .hide-button:hover i + span,
-.hide-block > .hide-button:hover i + span {
-  margin-left: 8px;
-}
-.hide-inline > .hide-button::before,
-.hide-block > .hide-button::before {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  content: '';
-  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.hide-inline > .hide-button:hover::before,
-.hide-block > .hide-button:hover::before {
-  left: 100%;
-}
-.hide-inline > .hide-button > *,
-.hide-block > .hide-button > * {
-  position: relative;
-  z-index: 2;
-}
-.hide-inline > .hide-button,
-.hide-block > .hide-button {
-  display: inline-block;
-  padding: 5px 18px;
-  background: var(--theme-color);
-  color: var(--white);
-  border-radius: calc(6px * var(--radius-scale));
-}
-.hide-inline > .hide-button:hover,
-.hide-block > .hide-button:hover {
-  background-color: var(--btn-hover-color);
-}
-.hide-inline > .hide-button.open,
-.hide-block > .hide-button.open {
-  display: none;
-}
-.hide-inline > .hide-button.open + div,
-.hide-block > .hide-button.open + div {
-  display: block;
-}
-.hide-inline > .hide-button.open + span,
-.hide-block > .hide-button.open + span {
-  display: inline;
-}
-.hide-inline > .hide-content,
-.hide-block > .hide-content {
-  display: none;
-}
-.hide-inline > .hide-button {
+
+.hide-inline > :is(.hide-button, .hide-content) {
   margin: 0 6px;
 }
-.hide-inline > .hide-content {
-  margin: 0 6px;
-}
+
 .hide-block {
   margin: 0 0 16px;
 }
+
 .toggle {
   margin-bottom: 20px;
   border: 1px solid #f0f0f0;
   border-radius: calc(5px * var(--radius-scale));
   overflow: hidden;
-}
-.toggle > .toggle-content {
-  margin: 30px 24px;
-}
-.toggle > .toggle-button {
-  padding: 6px 15px;
-  background: #f0f0f0;
-  color: #1f2d3d;
-  list-style: none;
-  cursor: pointer;
-}
-.toggle > .toggle-button::-webkit-details-marker {
-  display: none;
-}
-.toggle > .toggle-button::before {
-  margin-right: 8px;
-  content: '\f0d7';
-  transition: transform 0.3s ease;
-  transform: rotate(-90deg);
-  transform-origin: center center;
-}
-.toggle[open] summary::before {
-  transform: rotate(0);
+
+  & > .toggle-content {
+    margin: 30px 24px;
+  }
+
+  & > .toggle-button {
+    padding: 6px 15px;
+    background: #f0f0f0;
+    color: #1f2d3d;
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker { display: none; }
+    &::before {
+      display: inline-block;
+      margin-right: 8px;
+      font-weight: 600;
+      font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free';
+      text-rendering: auto;
+      -webkit-font-smoothing: antialiased;
+      content: '\f0d7';
+      transition: transform 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: center center;
+    }
+  }
+
+  &[open] summary::before {
+    transform: rotate(0);
+  }
 }

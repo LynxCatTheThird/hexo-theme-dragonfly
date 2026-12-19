@@ -103,36 +103,6 @@
     padding: 4px 12px;
   }
 }
-@-moz-keyframes artalkVoteRipple {
-  0% {
-    opacity: 0.8;
-    transform: translate(-50%, -50%) scale(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(20);
-  }
-}
-@-webkit-keyframes artalkVoteRipple {
-  0% {
-    opacity: 0.8;
-    transform: translate(-50%, -50%) scale(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(20);
-  }
-}
-@-o-keyframes artalkVoteRipple {
-  0% {
-    opacity: 0.8;
-    transform: translate(-50%, -50%) scale(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(20);
-  }
-}
 @keyframes artalkVoteRipple {
   0% {
     opacity: 0.8;

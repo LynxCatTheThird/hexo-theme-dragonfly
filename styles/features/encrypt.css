@@ -3,9 +3,16 @@
  * 内置加密引擎 Xray 双线水波输入样式（交互构型参考 hexo-blog-encrypt xray 与 Codrops Nao，
  * SVG 曲线与样式由 Dragonfly 独立实现），完整适配主题色、亮/暗模式与整篇/局部双场景。
  */
-
 .df-encrypt-box {
   width: 100%;
+
+  &.is-error {
+    & .df-encrypt-graphic { stroke: #d94b4b; }
+    & .df-encrypt-xray {
+      animation: df-encrypt-shake 0.3s ease;
+      @media (prefers-reduced-motion: reduce) { animation: none; }
+    }
+  }
 }
 
 .df-encrypt-post {
@@ -20,6 +27,12 @@
   border-radius: calc(3px * var(--radius-scale));
   background: var(--note-default-bg);
   text-align: center;
+
+  & .df-encrypt-xray {
+    max-width: 460px;
+    margin: 2px auto 8px;
+    padding-bottom: 2.15em;
+  }
 }
 
 .df-encrypt-abstract {
@@ -49,12 +62,6 @@
   text-align: left;
 }
 
-.df-encrypt-block .df-encrypt-xray {
-  max-width: 460px;
-  margin: 2px auto 8px;
-  padding-bottom: 2.15em;
-}
-
 .df-encrypt-input {
   position: relative;
   z-index: 2;
@@ -71,12 +78,21 @@
   outline: none;
   box-shadow: none;
   -webkit-appearance: none;
-}
 
-.df-encrypt-input:focus,
-.df-encrypt-input:focus-visible {
-  outline: none;
-  box-shadow: none;
+  &:is(:focus, :focus-visible) {
+    outline: none;
+    box-shadow: none;
+  }
+  &:is(:focus, :not(:placeholder-shown)) {
+    & + .df-encrypt-label {
+      color: var(--theme-color);
+      transform: translate3d(0, 2.55em, 0) scale3d(0.88, 0.88, 1);
+    }
+    & ~ .df-encrypt-graphic {
+      stroke: var(--theme-color);
+      transform: translate3d(-66.6%, 0, 0);
+    }
+  }
 }
 
 .df-encrypt-label {
@@ -97,12 +113,6 @@
   transition: transform 0.24s 0.08s ease-out, color 0.28s ease;
 }
 
-.df-encrypt-input:focus + .df-encrypt-label,
-.df-encrypt-input:not(:placeholder-shown) + .df-encrypt-label {
-  color: var(--theme-color);
-  transform: translate3d(0, 2.55em, 0) scale3d(0.88, 0.88, 1);
-}
-
 .df-encrypt-toggle {
   position: absolute;
   top: 1.24em;
@@ -121,16 +131,9 @@
   font-size: 0.95em;
   cursor: pointer;
   transition: color 0.2s ease;
-}
 
-.df-encrypt-toggle:hover,
-.df-encrypt-toggle:focus-visible {
-  color: var(--theme-color);
-}
-
-.df-encrypt-toggle:focus-visible {
-  outline: 2px solid var(--theme-color);
-  outline-offset: 2px;
+  &:is(:hover, :focus-visible) { color: var(--theme-color); }
+  &:focus-visible { outline: 2px solid var(--theme-color); outline-offset: 2px; }
 }
 
 .df-encrypt-graphic {
@@ -147,12 +150,6 @@
   transition: transform 0.7s cubic-bezier(0, 0.25, 0.5, 1), stroke 0.45s ease;
 }
 
-.df-encrypt-input:focus ~ .df-encrypt-graphic,
-.df-encrypt-input:not(:placeholder-shown) ~ .df-encrypt-graphic {
-  stroke: var(--theme-color);
-  transform: translate3d(-66.6%, 0, 0);
-}
-
 .df-encrypt-submit {
   min-width: 112px;
   padding: 0.5em 1.7em;
@@ -165,16 +162,9 @@
   line-height: 1.45;
   cursor: pointer;
   transition: background-color 0.2s ease, opacity 0.2s ease;
-}
 
-.df-encrypt-submit:hover:not(:disabled),
-.df-encrypt-submit:focus-visible:not(:disabled) {
-  background: var(--btn-hover-color);
-}
-
-.df-encrypt-submit:disabled {
-  opacity: 0.65;
-  cursor: wait;
+  &:is(:hover, :focus-visible):not(:disabled) { background: var(--btn-hover-color); }
+  &:disabled { opacity: 0.65; cursor: wait; }
 }
 
 .df-encrypt-error {
@@ -185,24 +175,13 @@
   line-height: 1.4;
 }
 
-.df-encrypt-box.is-error .df-encrypt-graphic {
-  stroke: #d94b4b;
-}
-
-.df-encrypt-box.is-error .df-encrypt-xray {
-  animation: df-encrypt-shake 0.3s ease;
-}
-
 .df-encrypt-unlocked-block {
   margin: 16px 0;
   padding: 14px 16px;
   border-left: 4px solid var(--note-success-border);
   border-radius: calc(3px * var(--radius-scale));
   background: color-mix(in srgb, var(--font-color) 2.5%, transparent);
-}
-
-.df-encrypt-unlocked-block .encrypt-notice {
-  margin-bottom: 14px;
+  & .encrypt-notice { margin-bottom: 14px; }
 }
 
 .df-encrypt-relock {
@@ -211,57 +190,28 @@
   gap: 5px;
 }
 
-.df-encrypt-content > :first-child {
-  margin-top: 0;
-}
-
-.df-encrypt-content > :last-child {
-  margin-bottom: 0;
+.df-encrypt-content {
+  & > :first-child { margin-top: 0; }
+  & > :last-child { margin-bottom: 0; }
 }
 
 @keyframes df-encrypt-shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-
-  25% {
-    transform: translateX(-5px);
-  }
-
-  50% {
-    transform: translateX(5px);
-  }
-
-  75% {
-    transform: translateX(-3px);
-  }
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-5px); }
+  50% { transform: translateX(5px); }
+  75% { transform: translateX(-3px); }
 }
 
-[data-theme='dark'] .df-encrypt-graphic {
-  stroke: rgba(255, 255, 255, 0.26);
-}
-
-[data-theme='dark'] .df-encrypt-input:focus ~ .df-encrypt-graphic,
-[data-theme='dark'] .df-encrypt-input:not(:placeholder-shown) ~ .df-encrypt-graphic {
-  stroke: var(--theme-color);
-}
-
-[data-theme='dark'] .df-encrypt-error {
-  color: #f07878;
-}
-
-[data-theme='dark'] .df-encrypt-box.is-error .df-encrypt-graphic {
-  stroke: #f07878;
+[data-theme='dark'] {
+  & .df-encrypt-graphic { stroke: rgba(255, 255, 255, 0.26); }
+  & .df-encrypt-input:is(:focus, :not(:placeholder-shown)) ~ .df-encrypt-graphic { stroke: var(--theme-color); }
+  & .df-encrypt-error { color: #f07878; }
+  & .df-encrypt-box.is-error .df-encrypt-graphic { stroke: #f07878; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .df-encrypt-graphic,
   .df-encrypt-label {
     transition: color 0.15s ease, stroke 0.15s ease;
-  }
-
-  .df-encrypt-box.is-error .df-encrypt-xray {
-    animation: none;
   }
 }

@@ -119,6 +119,7 @@ script(data-swup-theme).
     lightbox: !{safeJSON(theme.media.lightbox.use || 'null')},
     lightboxSrc: !{safeJSON(theme.media.lightbox.use ? url_for(theme.asset[theme.media.lightbox.use]) : '')},
     lightboxCoreSrc: !{safeJSON(theme.media.lightbox.use === 'photoswipe' ? url_for(theme.asset.photoswipe_core) : '')},
+    lightboxCssSrc: !{safeJSON(theme.media.lightbox.use === 'photoswipe' ? url_for(theme.asset.photoswipe_css) : '')},
     lightboxOptions: !{safeJSON(theme.media.lightbox.options || {})},
     infinitegrid: {
       js: !{safeJSON(url_for(theme.asset.egjs_infinitegrid))},

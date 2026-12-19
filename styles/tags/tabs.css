@@ -9,95 +9,63 @@
   border-left: 1px solid var(--tab-border-color);
   border-radius: calc(6px * var(--radius-scale));
   overflow: hidden;
-}
-.container .tabs > .nav-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0;
-  background: var(--tab-button-bg);
-}
-.container .tabs > .nav-tabs > .tab {
-  flex-grow: 1;
-  padding: 8px 18px;
-  border-top: 2px solid var(--tab-border-color);
-  background: var(--tab-button-bg);
-  color: var(--tab-button-color);
-  line-height: 2;
-  transition: all 0.4s;
-}
-.container .tabs > .nav-tabs > .tab i {
-  width: 1.5em;
-}
-.container .tabs > .nav-tabs > .tab.active {
-  border-top: 2px solid var(--theme-color);
-  background: var(--tab-button-active-bg);
-  cursor: default;
-}
-.container .tabs > .nav-tabs > .tab:not(.active):hover {
-  border-top: 2px solid var(--tab-button-hover-bg);
-  background: var(--tab-button-hover-bg);
-}
-.container .tabs > .nav-tabs.no-default ~ .tab-to-top {
-  display: none;
-}
-.container .tabs > .tab-contents .tab-item-content {
-  position: relative;
-  display: none;
-  padding: 36px 24px 10px;
-}
-@media screen and (max-width: 768px) {
-  .container .tabs > .tab-contents .tab-item-content {
-    padding: 24px 14px;
+
+  & > .nav-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    background: var(--tab-button-bg);
+
+    & > .tab {
+      flex-grow: 1;
+      padding: 8px 18px;
+      border-top: 2px solid var(--tab-border-color);
+      background: var(--tab-button-bg);
+      color: var(--tab-button-color);
+      line-height: 2;
+      transition: all 0.4s;
+
+      & i { width: 1.5em; }
+      &.active {
+        border-top: 2px solid var(--theme-color);
+        background: var(--tab-button-active-bg);
+        cursor: default;
+      }
+      &:not(.active):hover {
+        border-top: 2px solid var(--tab-button-hover-bg);
+        background: var(--tab-button-hover-bg);
+      }
+    }
+
+    &.no-default ~ .tab-to-top { display: none; }
+  }
+
+  & > .tab-contents .tab-item-content {
+    position: relative;
+    display: none;
+    padding: 36px 24px 10px;
+
+    @media screen and (max-width: 768px) { padding: 24px 14px; }
+    &.active {
+      display: block;
+      animation: tabshow 0.5s;
+    }
+    & > :last-child { margin-bottom: 0; }
+  }
+
+  & > .tab-to-top {
+    padding: 0 16px 10px 0;
+    width: 100%;
+    text-align: right;
+    & button {
+      color: #99a9bf;
+      &:hover { color: var(--theme-color); }
+    }
   }
 }
-.container .tabs > .tab-contents .tab-item-content.active {
-  display: block;
-  animation: tabshow 0.5s;
-}
-.container .tabs > .tab-contents .tab-item-content > :last-child {
-  margin-bottom: 0;
-}
-.container .tabs > .tab-to-top {
-  padding: 0 16px 10px 0;
-  width: 100%;
-  text-align: right;
-}
-.container .tabs > .tab-to-top button {
-  color: #99a9bf;
-}
-.container .tabs > .tab-to-top button:hover {
-  color: var(--theme-color);
-}
-@-moz-keyframes tabshow {
-  0% {
-    transform: translateY(15px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-webkit-keyframes tabshow {
-  0% {
-    transform: translateY(15px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-o-keyframes tabshow {
-  0% {
-    transform: translateY(15px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
+
 @keyframes tabshow {
-  0% {
-    transform: translateY(15px);
-  }
-  100% {
-    transform: translateY(0);
-  }
+  0% { transform: translateY(15px); }
+  100% { transform: translateY(0); }
 }

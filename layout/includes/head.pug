@@ -60,9 +60,6 @@ if needs_katex_css(page)
   //- 按页动态加载的样式禁止带 data-swup-theme，否则 SwupHeadPlugin 会在切页时忽略注入。
   link(rel='stylesheet' href=url_for(theme.asset.katex))
 
-if theme.media.lightbox.use === 'photoswipe'
-  link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.photoswipe_css) media="print" onload="this.media='all'")
-
 !=fragment_cache('injectHeadJs', function(){return inject_head_js()})
 
 //- 字体。

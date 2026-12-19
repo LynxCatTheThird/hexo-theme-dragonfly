@@ -134,7 +134,9 @@
       const service = GLOBAL_CONFIG.lightbox
       if (!ele.length || !['medium_zoom', 'photoswipe'].includes(service)) return
       try {
-        await dragonfly.getScript(GLOBAL_CONFIG.lightboxSrc)
+        const loaders = [dragonfly.getScript(GLOBAL_CONFIG.lightboxSrc)]
+        if (service === 'photoswipe' && GLOBAL_CONFIG.lightboxCssSrc) loaders.push(dragonfly.getCSS(GLOBAL_CONFIG.lightboxCssSrc))
+        await Promise.all(loaders)
       } catch (error) { console.error('[lightbox]', error); return }
       if (signal.aborted) return
       ele = [...ele].filter(element => element.isConnected)

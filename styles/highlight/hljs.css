@@ -2,83 +2,20 @@
  * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
  * Highlight.js 11 无前缀语法着色令牌（highlight.hljs: false）。
  */
-
-figure.highlight pre .comment,
-figure.highlight pre .quote {
-  color: var(--hl-token-comment);
-}
-
-figure.highlight pre .deletion {
-  color: var(--hl-token-deletion);
-}
-
-figure.highlight pre .addition {
-  color: var(--hl-token-addition);
-}
-
-figure.highlight pre .meta {
-  color: var(--hl-token-purple);
-}
-
-figure.highlight pre .variable,
-figure.highlight pre .template-variable,
-figure.highlight pre .attribute,
-figure.highlight pre .regexp,
-figure.highlight pre .tag .name,
-figure.highlight pre .selector-id,
-figure.highlight pre .selector-class,
-figure.highlight pre .selector-attr,
-figure.highlight pre .selector-pseudo,
-figure.highlight pre .doctag {
-  color: var(--hl-token-red);
-}
-
-figure.highlight pre .number,
-figure.highlight pre .literal,
-figure.highlight pre .params,
-figure.highlight pre .link,
-figure.highlight pre .meta .keyword {
-  color: var(--hl-token-orange);
-}
-
-figure.highlight pre .built_in,
-figure.highlight pre .type,
-figure.highlight pre .class .title,
-figure.highlight pre .title.class_ {
-  color: var(--hl-token-yellow);
-}
-
-figure.highlight pre .string,
-figure.highlight pre .symbol,
-figure.highlight pre .bullet,
-figure.highlight pre .formula,
-figure.highlight pre .template-tag {
-  color: var(--hl-token-green);
-}
-
-figure.highlight pre .tag,
-figure.highlight pre .keyword,
-figure.highlight pre .selector-tag,
-figure.highlight pre .operator {
-  color: var(--hl-token-aqua);
-}
-
-figure.highlight pre .title,
-figure.highlight pre .title.function_,
-figure.highlight pre .section,
-figure.highlight pre .property,
-figure.highlight pre .attr {
-  color: var(--hl-token-blue);
-}
-
-figure.highlight pre .subst {
-  color: var(--hl-color);
-}
-
-figure.highlight pre .emphasis {
-  font-style: italic;
-}
-
-figure.highlight pre .strong {
-  font-weight: bold;
+figure.highlight pre {
+  & :is(.comment, .quote) { color: var(--hl-token-comment); }
+  & .deletion { color: var(--hl-token-deletion); }
+  & .addition { color: var(--hl-token-addition); }
+  & .meta { color: var(--hl-token-purple); }
+  & :is(.variable, .template-variable, .attribute, .regexp, .tag .name, .selector-id, .selector-class, .selector-attr, .selector-pseudo, .doctag) {
+    color: var(--hl-token-red);
+  }
+  & :is(.number, .literal, .params, .link, .meta .keyword) { color: var(--hl-token-orange); }
+  & :is(.built_in, .type, .class .title, .title.class_) { color: var(--hl-token-yellow); }
+  & :is(.string, .symbol, .bullet, .formula, .template-tag) { color: var(--hl-token-green); }
+  & :is(.tag, .keyword, .selector-tag, .operator) { color: var(--hl-token-aqua); }
+  & :is(.title, .title.function_, .section, .property, .attr) { color: var(--hl-token-blue); }
+  & .subst { color: var(--hl-color); }
+  & .emphasis { font-style: italic; }
+  & .strong { font-weight: bold; }
 }

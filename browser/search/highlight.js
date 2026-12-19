@@ -212,6 +212,94 @@ const highlightTextNode = (node, hits) => {
 
 const HIGHLIGHT_EXCLUDE_SELECTOR = 'button, select, textarea, script, style, [hidden], svg, math, .katex, mjx-container, .mermaid, .mermaid-wrap, .language-mermaid, .gallery-items, .gutter, .echarts-container, .chartjs-container, .post-notice, .copy-button, .code-expand-btn, .highlight-tools, .header-anchor, .headerlink, mark.search-keyword'
 
+export const normalizeDocUrl = raw => {
+  const trimmed = String(raw || '').trim()
+  if (!trimmed) return ''
+  return /^https?:\/\//i.test(trimmed)
+    ? trimmed.replace(/^(https?:\/\/)(.*)$/i, (_, proto, rest) => proto + rest.replace(/\/{2,}/g, '/'))
+    : trimmed.replace(/\/{2,}/g, '/')
+}
+
+export const normalizeSections = raw => {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter(s => s && typeof s.id === 'string' && s.id.trim() && typeof s.title === 'string' && s.title.trim())
+    .map(s => ({ id: s.id.trim(), title: s.title.trim() }))
+}
+
+export const normalizeSearchDocs = (docs = [], decorate) => {
+  const normalized = []
+  for (let i = 0; i < docs.length; i++) {
+    const doc = docs[i]
+    if (!doc || typeof doc.title !== 'string' || !doc.title.trim()) continue
+    const url = normalizeDocUrl(doc.url)
+    if (!url) continue
+    const tags = Array.isArray(doc.tags) ? doc.tags.map(String).filter(Boolean) : []
+    const categories = Array.isArray(doc.categories) ? doc.categories.map(String).filter(Boolean) : []
+    const sections = normalizeSections(doc.sections)
+    const base = {
+      id: i,
+      title: doc.title.trim(),
+      url,
+      headings: String(doc.headings || ''),
+      sections,
+      content: String(doc.content || ''),
+      tags,
+      categories,
+      encrypted: Boolean(doc.encrypted)
+    }
+    normalized.push(decorate ? decorate(base) : base)
+  }
+  return normalized
+}
+
+export const matchesFacet = (doc, category, tag) => {
+  if (category && !(doc.categories || []).includes(category)) return false
+  if (tag && !(doc.tags || []).includes(tag)) return false
+  return true
+}
+
+export const buildSearchItem = (doc, { highlightTerms = [], rawTerms = [], topN = 1, subResultsLimit = 3, origin }) => {
+  let parsedUrl
+  try {
+    const resolved = new URL(doc.url, origin)
+    if (!['http:', 'https:'].includes(resolved.protocol)) return null
+    parsedUrl = resolved
+  } catch {
+    return null
+  }
+
+  if (highlightTerms.length) {
+    parsedUrl.searchParams.set('highlight', highlightTerms.slice(0, 8).join(' '))
+  }
+
+  const titleRes = highlightInlineText(doc.title, highlightTerms)
+  const titleHtml = titleRes.html || escapeHtml(doc.title)
+
+  const contentMatches = highlightTerms.length ? findMatches(highlightTerms, doc.content) : []
+  const contentSlices = mergeMatchesIntoSlices(doc.content, contentMatches, { maxLength: 140, preContext: 28, topN })
+  const snippetsHtml = contentSlices.length
+    ? contentSlices.map(slice => `<p class="search-result">${highlightTextHtml(doc.content, slice)}</p>`).join('')
+    : (rawTerms.length === 0 && doc.content
+        ? `<p class="search-result">${escapeHtml(doc.content.slice(0, 120))}${doc.content.length > 120 ? '...' : ''}</p>`
+        : '')
+
+  const subResults = !doc.encrypted && highlightTerms.length
+    ? matchSections(doc.sections, highlightTerms, parsedUrl.href, { limit: subResultsLimit })
+    : []
+
+  return {
+    href: parsedUrl.href,
+    titleHtml,
+    snippetsHtml,
+    subResults,
+    categories: Array.isArray(doc.categories) ? doc.categories : [],
+    tags: Array.isArray(doc.tags) ? doc.tags : [],
+    highlightTerms,
+    encrypted: Boolean(doc.encrypted)
+  }
+}
+
 export const highlightSearchWords = body => {
   if (!body) return
   const params = new URL(location.href).searchParams.getAll('highlight')

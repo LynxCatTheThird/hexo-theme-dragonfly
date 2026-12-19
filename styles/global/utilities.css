@@ -1,565 +1,124 @@
 /* SPDX-License-Identifier: Apache-2.0
  * Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
  */
-.limit-one-line {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.limit-more-line {
-  display: -webkit-box;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-}
-.fontawesomeIcon {
-  display: inline-block;
-  font-weight: 600;
-  font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free';
-  text-rendering: auto;
-  -webkit-font-smoothing: antialiased;
-}
-.cardHover {
-  background: var(--card-bg);
-  box-shadow: var(--card-box-shadow);
-  transition: all 0.3s;
-}
-.cardHover:hover {
-  box-shadow: var(--card-hover-box-shadow);
-}
-.imgHover {
-  width: 100%;
-  height: 100%;
-  transition: filter 375ms ease-in 0.2s, transform 0.6s;
-  object-fit: cover;
-}
-.imgHover:hover {
-  transform: scale(1.1);
-}
-.postImgHover:hover .cover {
-  opacity: 0.5;
-  transform: scale(1.1);
-}
-.postImgHover .cover {
-  width: 100%;
-  height: 100%;
-  opacity: 0.4;
-  transition: all 0.6s, filter 375ms ease-in 0.2s;
-  object-fit: cover;
-}
-.list-beauty {
-  list-style: none;
-}
-.list-beauty li {
-  position: relative;
-  padding: 0.12em 0.4em 0.12em 1.4em;
-}
-.list-beauty li:hover:before {
-  border-color: var(--pseudo-hover);
-}
-.list-beauty li:before {
-  position: absolute;
-  top: 0.67em;
-  left: 0;
-  width: 0.43em;
-  height: 0.43em;
-  border: 0.215em solid var(--theme-color);
-  border-radius: 0.43em;
-  background: transparent;
-  content: '';
-  cursor: pointer;
-  transition: all 0.3s ease-out;
-}
 .custom-hr {
   position: relative;
   margin: 40px auto;
   border: 2px dashed var(--hr-border);
 }
-.verticalCenter {
-  position: absolute;
-  top: 50%;
-  width: 100%;
-  transform: translate(0, -50%);
-}
+
 .scroll-down-effects {
   animation: scroll-down-effect 1.5s infinite;
 }
+
 .reward-main {
   animation: donate_effcet 0.3s 0.1s ease both;
 }
-.btn-effects {
+
+:is(
+  .container .btn-beautify,
+  .hide-inline > .hide-button,
+  .hide-block > .hide-button,
+  .post-reward .reward-button,
+  .read-mode .exit-readmode,
+  .shuoshuo-navigation button:not(:disabled),
+  :where(#aside-content .card-info #card-info-btn),
+  :where(#rightside > div > button),
+  :where(#rightside > div > a)
+) {
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   transform: translateZ(0);
-}
-.btn-effects:hover {
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  text-decoration: none;
-  transform: translateY(-1px) scale(1.02);
-}
-.btn-effects:active {
-  transition-duration: 0.1s;
-  transform: translateY(0) scale(0.98);
-}
-.btn-effects i {
-  display: inline-block;
-  vertical-align: middle;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.btn-effects:hover i {
-  animation: buttonIconBounce 0.6s ease-in-out;
-}
-.btn-effects i + span {
-  margin-left: 6px;
-  vertical-align: middle;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.btn-effects:hover i + span {
-  margin-left: 8px;
-}
-.btn-effects::before {
-  position: absolute;
-  top: 0;
-  left: -100%;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-  content: '';
-  transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-.btn-effects:hover::before {
-  left: 100%;
-}
-.btn-effects > * {
-  position: relative;
-  z-index: 2;
-}
-.btn-effects-large:hover {
-  box-shadow: 0 6px 16px rgba(0,0,0,0.2);
-  transform: translateY(-2px) scale(1.03);
-}
-@-moz-keyframes scroll-down-effect {
-  0% {
-    opacity: 0.4;
-    transform: translate(0, 0);
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    text-decoration: none;
+    transform: translateY(-1px) scale(1.02);
   }
-  50% {
-    opacity: 1;
-    transform: translate(0, -16px);
+  &:active {
+    transition-duration: 0.1s;
+    transform: translateY(0) scale(0.98);
   }
-  100% {
-    opacity: 0.4;
-    transform: translate(0, 0);
+  & i {
+    display: inline-block;
+    vertical-align: middle;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  &:hover i {
+    animation: buttonIconBounce 0.6s ease-in-out;
+  }
+  & i + span {
+    margin-left: 6px;
+    vertical-align: middle;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  &:hover i + span {
+    margin-left: 8px;
+  }
+  &::before {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    content: '';
+    transition: left 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  &:hover::before {
+    left: 100%;
+  }
+  & > * {
+    position: relative;
+    z-index: 2;
   }
 }
-@-webkit-keyframes scroll-down-effect {
-  0% {
-    opacity: 0.4;
-    transform: translate(0, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(0, -16px);
-  }
-  100% {
-    opacity: 0.4;
-    transform: translate(0, 0);
-  }
-}
-@-o-keyframes scroll-down-effect {
-  0% {
-    opacity: 0.4;
-    transform: translate(0, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(0, -16px);
-  }
-  100% {
-    opacity: 0.4;
-    transform: translate(0, 0);
-  }
-}
+
 @keyframes scroll-down-effect {
-  0% {
-    opacity: 0.4;
-    transform: translate(0, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(0, -16px);
-  }
-  100% {
-    opacity: 0.4;
-    transform: translate(0, 0);
-  }
-}
-@-moz-keyframes header-effect {
-  0% {
-    transform: translateY(-35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-webkit-keyframes header-effect {
-  0% {
-    transform: translateY(-35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-o-keyframes header-effect {
-  0% {
-    transform: translateY(-35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
+  0%, 100% { opacity: 0.4; transform: translate(0, 0); }
+  50% { opacity: 1; transform: translate(0, -16px); }
 }
 @keyframes header-effect {
-  0% {
-    transform: translateY(-35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-moz-keyframes bottom-top {
-  0% {
-    transform: translateY(35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-webkit-keyframes bottom-top {
-  0% {
-    transform: translateY(35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-o-keyframes bottom-top {
-  0% {
-    transform: translateY(35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
+  0% { transform: translateY(-35px); }
+  100% { transform: translateY(0); }
 }
 @keyframes bottom-top {
-  0% {
-    transform: translateY(35px);
-  }
-  100% {
-    transform: translateY(0);
-  }
-}
-@-moz-keyframes titleScale {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@-webkit-keyframes titleScale {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@-o-keyframes titleScale {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
+  0% { transform: translateY(35px); }
+  100% { transform: translateY(0); }
 }
 @keyframes titleScale {
-  0% {
-    opacity: 0;
-    transform: scale(0.7);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@-moz-keyframes to_show {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@-webkit-keyframes to_show {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@-o-keyframes to_show {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
+  0% { opacity: 0; transform: scale(0.7); }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes to_show {
-  0% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-@-moz-keyframes to_hide {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@-webkit-keyframes to_hide {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@-o-keyframes to_hide {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
+  0% { opacity: 0; }
+  100% { opacity: 1; }
 }
 @keyframes to_hide {
-  0% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-@-moz-keyframes avatar_turn_around {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-webkit-keyframes avatar_turn_around {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-o-keyframes avatar_turn_around {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  0% { opacity: 1; }
+  100% { opacity: 0; }
 }
 @keyframes avatar_turn_around {
-  from {
-    transform: rotate(0);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@-moz-keyframes sub_menus {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@-webkit-keyframes sub_menus {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@-o-keyframes sub_menus {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
 }
 @keyframes sub_menus {
-  0% {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@-moz-keyframes donate_effcet {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@-webkit-keyframes donate_effcet {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@-o-keyframes donate_effcet {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes donate_effcet {
-  0% {
-    opacity: 0;
-    transform: translateY(-20px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@-moz-keyframes sidebarItem {
-  0% {
-    transform: translateX(200px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-@-webkit-keyframes sidebarItem {
-  0% {
-    transform: translateX(200px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-@-o-keyframes sidebarItem {
-  0% {
-    transform: translateX(200px);
-  }
-  100% {
-    transform: translateX(0);
-  }
+  0% { opacity: 0; transform: translateY(-20px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 @keyframes sidebarItem {
-  0% {
-    transform: translateX(200px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-@-moz-keyframes buttonIconBounce {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(-3px) scale(1.1) rotateZ(-5deg);
-  }
-  50% {
-    transform: translateY(0) scale(1.05) rotateZ(0);
-  }
-  75% {
-    transform: translateY(-1px) scale(1.02) rotateZ(2deg);
-  }
-}
-@-webkit-keyframes buttonIconBounce {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(-3px) scale(1.1) rotateZ(-5deg);
-  }
-  50% {
-    transform: translateY(0) scale(1.05) rotateZ(0);
-  }
-  75% {
-    transform: translateY(-1px) scale(1.02) rotateZ(2deg);
-  }
-}
-@-o-keyframes buttonIconBounce {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(-3px) scale(1.1) rotateZ(-5deg);
-  }
-  50% {
-    transform: translateY(0) scale(1.05) rotateZ(0);
-  }
-  75% {
-    transform: translateY(-1px) scale(1.02) rotateZ(2deg);
-  }
+  0% { transform: translateX(200px); }
+  100% { transform: translateX(0); }
 }
 @keyframes buttonIconBounce {
-  0%, 100% {
-    transform: translateY(0) scale(1);
-  }
-  25% {
-    transform: translateY(-3px) scale(1.1) rotateZ(-5deg);
-  }
-  50% {
-    transform: translateY(0) scale(1.05) rotateZ(0);
-  }
-  75% {
-    transform: translateY(-1px) scale(1.02) rotateZ(2deg);
-  }
+  0%, 100% { transform: translateY(0) scale(1); }
+  25% { transform: translateY(-3px) scale(1.1) rotateZ(-5deg); }
+  50% { transform: translateY(0) scale(1.05) rotateZ(0); }
+  75% { transform: translateY(-1px) scale(1.02) rotateZ(2deg); }
 }

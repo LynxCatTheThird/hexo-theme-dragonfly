@@ -74,9 +74,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const $rightside = document.getElementById('rightside')
     let initTop = window.scrollY || document.documentElement.scrollTop
     const $header = document.getElementById('page-header')
+    const $sticky = document.querySelector('#aside-content .sticky_layout')
+    const isFixedNav = Boolean($header?.classList.contains('fixed'))
     const isShowPercent = GLOBAL_CONFIG.percent.rightside
     let isShortDoc = false
     let flag = ''
+
+    const setNavVisible = visible => {
+      $header?.classList.toggle('nav-visible', visible)
+      if (!isFixedNav) $sticky?.classList.toggle('nav-visible', visible)
+    }
 
     const syncScrollUI = isInitial => {
       if (isShortDoc) return
@@ -92,22 +99,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isInitial) {
           // 初始加载、刷新或恢复滚动位置时停留在页面中部，不主动弹出漂浮顶栏，仅在真正上滚时显示。
-          $header?.classList.remove('nav-visible')
+          setNavVisible(false)
           flag = 'down'
         } else if (delta > 0) {
           if (flag !== 'down') {
-            $header?.classList.remove('nav-visible')
+            setNavVisible(false)
             flag = 'down'
           }
         } else if (delta < 0 && flag !== 'up') {
-          $header?.classList.add('nav-visible')
+          setNavVisible(true)
           flag = 'up'
         }
       } else {
         flag = ''
         // 兼容高分屏小数 scrollY（如 0.5px）以及在顶部 56px 内初次挂载或向下滚的情况，避免顶栏滞留漂浮。
         if (currentTop <= 2 || isInitial || delta > 0) {
-          $header?.classList.remove('nav-fixed', 'nav-visible')
+          $header?.classList.remove('nav-fixed')
+          setNavVisible(false)
         }
         $rightside?.classList.remove('rightside-show')
       }
@@ -122,7 +130,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isShortDoc) {
         flag = ''
         $rightside?.classList.add('rightside-show')
-        $header?.classList.remove('nav-fixed', 'nav-visible')
+        $header?.classList.remove('nav-fixed')
+        setNavVisible(false)
       } else if (wasShort) {
         syncScrollUI(true)
       }
@@ -356,6 +365,53 @@ document.addEventListener('DOMContentLoaded', () => {
         box.__dfPendingSubmit = true
       }
     })
+
+    // 搜索模块默认按需延迟加载：仅在用户悬停/聚焦/点击搜索按钮或按 Ctrl+K / `/` 时再拉取搜索脚本。
+    const findSearchScript = () => document.querySelector('script[data-dragonfly-module="minisearch"], script[data-dragonfly-module="fuse"], script[data-dragonfly-module="pagefind"]')
+    let searchModulePromise = null
+    const ensureSearchModule = () => {
+      if (typeof window.__dfSearchOpen === 'function') return Promise.resolve()
+      if (searchModulePromise) return searchModulePromise
+      const script = findSearchScript()
+      if (!script?.dataset?.src) return Promise.resolve()
+      const name = script.dataset.dragonflyModule
+      loadedModules.add(name)
+      searchModulePromise = import(script.dataset.src).catch(error => {
+        loadedModules.delete(name)
+        searchModulePromise = null
+        console.error('[module]', error)
+      })
+      return searchModulePromise
+    }
+    const openLazySearch = async trigger => {
+      if (typeof window.__dfSearchOpen === 'function') return
+      await ensureSearchModule()
+      window.__dfSearchOpen?.(trigger)
+    }
+    dragonfly.addAppEventListener(document, 'pointerenter', event => {
+      if (event.target?.closest?.('#search-button')) ensureSearchModule()
+    }, true)
+    dragonfly.addAppEventListener(document, 'focusin', event => {
+      if (event.target?.closest?.('#search-button')) ensureSearchModule()
+    })
+    dragonfly.addAppEventListener(document, 'click', event => {
+      const btn = event.target?.closest?.('#search-button .search')
+      if (!btn || typeof window.__dfSearchOpen === 'function') return
+      event.preventDefault()
+      openLazySearch(btn)
+    })
+    dragonfly.addAppEventListener(document, 'keydown', event => {
+      if (event.defaultPrevented || event.isComposing || typeof window.__dfSearchOpen === 'function') return
+      if (!findSearchScript()) return
+      const key = typeof event.key === 'string' ? event.key.toLowerCase() : ''
+      const isShortcut = ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && key === 'k')
+      const active = document.activeElement
+      const isEditable = Boolean(active && typeof active.matches === 'function' && (active.matches('input, textarea, select') || active.isContentEditable))
+      const isSlash = !isShortcut && event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey && !isEditable && !document.querySelector('dialog[open]')
+      if (!isShortcut && !isSlash) return
+      event.preventDefault()
+      openLazySearch(active)
+    })
   }
 
   const scrollDownInIndex = () => {
@@ -367,7 +423,13 @@ document.addEventListener('DOMContentLoaded', () => {
     $scrollDownEle && dragonfly.addPageEventListener($scrollDownEle, 'click', handleScrollToDest)
   }
 
+  const shouldLoadSearchNow = name => Boolean(
+    GLOBAL_CONFIG[name]?.preload || new URLSearchParams(location.search).has('highlight')
+  )
   const optionalModuleMatches = {
+    minisearch: () => shouldLoadSearchNow('minisearch'),
+    fuse: () => shouldLoadSearchNow('fuse'),
+    pagefind: () => shouldLoadSearchNow('pagefind'),
     encrypt_runtime: () => Boolean(document.querySelector('.df-encrypt-box')),
     echarts_runtime: () => Boolean(document.querySelector('#article-container .echarts-container')),
     mermaid_runtime: () => Boolean(document.querySelector('#article-container .mermaid-wrap, #article-container pre > code.mermaid, #article-container pre > code.language-mermaid')),
@@ -445,6 +507,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   dragonfly.addGlobalFn('pageLoad', () => refreshFn(true), 'refreshFn')
+  // Swup 开始拉取目标页 HTML 时并行预热 article.js，消除切页完成后的二次串行 RTT。
+  let articlePrefetched = false
+  dragonfly.addGlobalFn('navigationStart', () => {
+    if (articlePrefetched) return
+    articlePrefetched = true
+    import('./modules/article.js').catch(() => { articlePrefetched = false })
+  }, 'prefetchArticle')
   dragonfly.addAppEventListener(document, 'theme:page-load', loadOptionalModules)
   refreshFn(false)
   unRefreshFn()
