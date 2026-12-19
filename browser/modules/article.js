@@ -17,10 +17,16 @@ const addHighlightTool = $article => {
   if (!((isShowTool || heightLimit) && $figureHighlight.length)) return
 
   const highlightShrinkClass = codeShrink === true ? 'closed' : ''
-  const highlightShrinkEle = codeShrink !== undefined ? '<i class="fas fa-angle-down expand"></i>' : ''
-  const highlightCopyEle = enableCopy ? '<i class="fas fa-paste copy-button"></i>' : ''
-  const highlightMacStyleEle = '<div class="mac-style"><div class="mac-close"></div><div class="mac-minimize"></div><div class="mac-maximize"></div></div>'
-  const highlightFullpageEle = enableFullpage ? '<i class="fa-solid fa-up-right-and-down-left-from-center fullpage-button"></i>' : ''
+  const highlightShrinkEle = codeShrink !== undefined
+    ? `<i class="fas fa-angle-down expand" role="button" tabindex="0" aria-label="Toggle code block" aria-expanded="${codeShrink === true ? 'false' : 'true'}"></i>`
+    : ''
+  const highlightCopyEle = enableCopy
+    ? '<i class="fas fa-paste copy-button" role="button" tabindex="0" aria-label="Copy code"></i>'
+    : ''
+  const highlightMacStyleEle = '<div class="mac-style" aria-hidden="true"><div class="mac-close"></div><div class="mac-minimize"></div><div class="mac-maximize"></div></div>'
+  const highlightFullpageEle = enableFullpage
+    ? '<i class="fa-solid fa-up-right-and-down-left-from-center fullpage-button" role="button" tabindex="0" aria-label="Toggle fullscreen code block" aria-pressed="false"></i>'
+    : ''
 
   const alertInfo = (ele, text) => {
     if (!ele.isConnected) return
@@ -28,6 +34,8 @@ const addHighlightTool = $article => {
     let removeTimer
     const newEle = document.createElement('div')
     newEle.className = 'copy-notice'
+    newEle.setAttribute('role', 'status')
+    newEle.setAttribute('aria-live', 'polite')
     newEle.textContent = text
     document.body.appendChild(newEle)
 
@@ -96,7 +104,10 @@ const addHighlightTool = $article => {
     $buttonParent.classList.remove('copy-true')
   }
 
-  const highlightShrinkFn = ele => ele.classList.toggle('closed')
+  const highlightShrinkFn = (ele, clickEle) => {
+    const closed = ele.classList.toggle('closed')
+    clickEle?.setAttribute('aria-expanded', closed ? 'false' : 'true')
+  }
 
   const codeFullpage = (item, clickEle) => {
     const wrapEle = item.closest('figure.highlight')
@@ -107,17 +118,50 @@ const addHighlightTool = $article => {
     if (isFullpage) dragonfly.addGlobalFn('pageCleanup', () => { document.body.style.overflow = '' }, 'codeFullpage')
     clickEle.classList.toggle('fa-down-left-and-up-right-to-center', isFullpage)
     clickEle.classList.toggle('fa-up-right-and-down-left-from-center', !isFullpage)
+    clickEle.setAttribute('aria-pressed', isFullpage ? 'true' : 'false')
   }
 
   const highlightToolsFn = e => {
     const $target = e.target.classList
     const currentElement = e.currentTarget
-    if ($target.contains('expand')) highlightShrinkFn(currentElement)
+    if ($target.contains('expand')) highlightShrinkFn(currentElement, e.target)
     else if ($target.contains('copy-button')) highlightCopyFn(currentElement, e.target)
     else if ($target.contains('fullpage-button')) codeFullpage(currentElement, e.target)
   }
 
-  const expandCode = e => e.currentTarget.classList.toggle('expand-done')
+  const highlightToolsKeyFn = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    const cls = e.target.classList
+    if (!cls.contains('expand') && !cls.contains('copy-button') && !cls.contains('fullpage-button')) return
+    e.preventDefault()
+    highlightToolsFn(e)
+  }
+
+  const expandCode = e => {
+    const expanded = e.currentTarget.classList.toggle('expand-done')
+    e.currentTarget.setAttribute('aria-expanded', expanded ? 'true' : 'false')
+  }
+
+  const expandCodeKey = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return
+    e.preventDefault()
+    expandCode(e)
+  }
+
+  if (enableFullpage) {
+    dragonfly.addPageEventListener(document, 'keydown', e => {
+      if (e.key !== 'Escape') return
+      const activeFullpage = document.querySelector('figure.highlight.code-fullpage')
+      if (!activeFullpage) return
+      const btn = activeFullpage.querySelector('.fullpage-button')
+      const tools = activeFullpage.querySelector('.highlight-tools')
+      if (btn && tools) {
+        e.preventDefault()
+        codeFullpage(tools, btn)
+        btn.focus()
+      }
+    })
+  }
 
   // 获取隐藏状态下元素的真实高度
   const getActualHeight = item => {
@@ -150,14 +194,20 @@ const addHighlightTool = $article => {
       hlTools.className = `highlight-tools ${highlightShrinkClass}`
       hlTools.innerHTML = highlightMacStyleEle + highlightShrinkEle + lang + highlightCopyEle + highlightFullpageEle
       dragonfly.addPageEventListener(hlTools, 'click', highlightToolsFn)
+      dragonfly.addPageEventListener(hlTools, 'keydown', highlightToolsKeyFn)
       fragment.appendChild(hlTools)
     }
 
     if (heightLimit && getActualHeight(item) > heightLimit + 30) {
       const ele = document.createElement('div')
       ele.className = 'code-expand-btn'
+      ele.setAttribute('role', 'button')
+      ele.setAttribute('tabindex', '0')
+      ele.setAttribute('aria-label', 'Expand code block')
+      ele.setAttribute('aria-expanded', 'false')
       ele.innerHTML = '<i class="fas fa-angle-double-down"></i>'
       dragonfly.addPageEventListener(ele, 'click', expandCode)
+      dragonfly.addPageEventListener(ele, 'keydown', expandCodeKey)
       fragment.appendChild(ele)
     }
 

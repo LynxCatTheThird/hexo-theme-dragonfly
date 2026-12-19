@@ -126,7 +126,11 @@
 .df-encrypt-toggle:hover,
 .df-encrypt-toggle:focus-visible {
   color: var(--theme-color);
-  outline: none;
+}
+
+.df-encrypt-toggle:focus-visible {
+  outline: 2px solid var(--theme-color);
+  outline-offset: 2px;
 }
 
 .df-encrypt-graphic {

@@ -315,8 +315,10 @@ toc:
 post:
   # 阅读模式按钮。
   readmode: true
-  # 上一篇/下一篇方向：1 较新在左，2 较旧在左，false 关闭。
+  # 上一篇/下一篇方向：1 较旧在左，2 较新在左，false 关闭。
   pagination: 1
+  # 上一篇/下一篇作用域：all 全站，category 同最深层分类；同 series 文章始终优先按系列串联。
+  pagination_scope: all
   anchor:
     # 滚动阅读时自动同步地址栏锚点。
     auto_update: false
@@ -352,6 +354,8 @@ post:
       #   text: 微信
   related:
     enable: true
+    # 推荐算法：hybrid 混合打分，taxonomy 仅系列与分类标签。
+    algorithm: hybrid
     limit: 6
     # 日期显示：created / updated。
     date_type: created

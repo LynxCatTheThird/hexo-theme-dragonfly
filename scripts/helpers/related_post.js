@@ -3,74 +3,30 @@
 /* eslint-disable camelcase */
 /**
  * 上游：Butterfly（Jerry 及贡献者）。
- * 相关文章。
- * 按共同标签匹配。
+ * 相关文章推荐（Dragonfly 升级为确定性多信号混合算法：系列 + 多级分类 + 标签 IDF + 标题正文 TF-IDF）。
  */
 
 'use strict'
 
 const { postDesc } = require('../common/postDesc')
-const { isAiLevelTag, shouldHideAiTags } = require('../common/tags')
+const { getRelatedPosts } = require('../common/related')
 
-hexo.extend.helper.register('related_posts', function (currentPost) {
-  const relatedPosts = new Map()
-  const tagsData = currentPost.tags
-
-  if (!tagsData || !tagsData.length) return ''
-
+hexo.extend.helper.register('related_posts', function (currentPost, sitePosts) {
   const themeCfg = this.theme || hexo.theme?.config
-  const hideAi = shouldHideAiTags(themeCfg)
-  const hideEncrypted = themeCfg?.encrypt?.noindex !== false
+  const posts = sitePosts || this.site?.posts
+  const relatedPostsList = getRelatedPosts(currentPost, posts, themeCfg, hexo)
 
-  tagsData.forEach(tag => {
-    if (hideAi && isAiLevelTag(tag.name)) return
-    const posts = tag.posts
-    posts.forEach(post => {
-      if (currentPost.path === post.path) return
-      if (hideEncrypted && post.encrypt === true) return
-
-      if (relatedPosts.has(post.path)) {
-        relatedPosts.get(post.path).weight += 1
-      } else {
-        relatedPosts.set(post.path, {
-          title: post.title,
-          path: post.path,
-          cover: post.cover,
-          cover_type: post.cover_type,
-          weight: 1,
-          updated: post.updated,
-          created: post.date,
-          post,
-          random: Math.random()
-        })
-      }
-    })
-  })
-
-  if (relatedPosts.size === 0) {
-    return ''
-  }
+  if (!relatedPostsList.length) return ''
 
   const hexoConfig = hexo.config
-  const config = hexo.theme.config
-
-  const limitNum = config.post.related.limit || 6
-  const dateType = config.post.related.date_type || 'created'
+  const dateType = themeCfg?.post?.related?.date_type || 'created'
   const headlineLang = this._p('post.recommend')
-
-  const relatedPostsList = Array.from(relatedPosts.values()).sort((a, b) => {
-    if (b.weight !== a.weight) {
-      return b.weight - a.weight
-    }
-    return b.random - a.random
-  })
 
   let result = '<div class="relatedPosts">'
   result += `<div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>${headlineLang}</span></div>`
   result += '<div class="relatedPosts-list">'
 
-  const max = Math.min(relatedPostsList.length, limitNum)
-  for (let i = 0; i < max; i++) {
+  for (let i = 0; i < relatedPostsList.length; i++) {
     const item = relatedPostsList[i]
     let { cover, title, path, cover_type, created, updated, post } = item
     const { escape_html, url_for, date } = this

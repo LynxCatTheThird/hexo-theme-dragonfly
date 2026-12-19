@@ -114,15 +114,20 @@ module.exports = async (browser, origin, mount) => {
   assert.ok(copied.includes('function greet(name)'), `Copied code mismatch: ${copied}`)
   assert.ok(!/^\s*1\s*\n\s*2\s*\n/.test(copied), `Copied text must not contain gutter line numbers: ${copied}`)
 
-  // 折叠与全屏按钮。
+  // 折叠与全屏按钮（含键盘 Enter 与 Escape 退出全屏无障碍验证）。
   await figure.locator('.expand').click()
   assert.equal(await figure.locator('.highlight-tools').evaluate(el => el.classList.contains('closed')), true)
-  await figure.locator('.expand').click()
+  assert.equal(await figure.locator('.expand').getAttribute('aria-expanded'), 'false')
+  await figure.locator('.expand').press('Enter')
   assert.equal(await figure.locator('.highlight-tools').evaluate(el => el.classList.contains('closed')), false)
-  await figure.locator('.fullpage-button').click()
+  assert.equal(await figure.locator('.expand').getAttribute('aria-expanded'), 'true')
+  await figure.locator('.fullpage-button').focus()
+  await figure.locator('.fullpage-button').press('Enter')
   assert.equal(await figure.evaluate(el => el.classList.contains('code-fullpage')), true)
-  await figure.locator('.fullpage-button').click()
+  assert.equal(await figure.locator('.fullpage-button').getAttribute('aria-pressed'), 'true')
+  await page.keyboard.press('Escape')
   assert.equal(await figure.evaluate(el => el.classList.contains('code-fullpage')), false)
+  assert.equal(await figure.locator('.fullpage-button').getAttribute('aria-pressed'), 'false')
 
   // 验证 search.json 不包含行号噪音且保留正文内容。
   const searchJson = await page.evaluate(async url => (await fetch(url)).json(), origin + withRoot('/search.json'))

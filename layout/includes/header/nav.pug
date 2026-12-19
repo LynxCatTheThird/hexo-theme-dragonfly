@@ -24,5 +24,5 @@ nav#nav
       != partial('includes/header/menu_item', {}, {cache: true})
 
       #toggle-menu
-        span.site-page
+        button.site-page(type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar-menus")
           i.fas.fa-bars.fa-fw

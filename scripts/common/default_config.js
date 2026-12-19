@@ -241,6 +241,7 @@ module.exports = {
   post: {
     readmode: true,
     pagination: 1,
+    pagination_scope: 'all',
     anchor: {
       auto_update: false,
       click_to_scroll: false
@@ -276,6 +277,7 @@ module.exports = {
     },
     related: {
       enable: true,
+      algorithm: 'hybrid',
       limit: 6,
       date_type: 'created'
     }

@@ -10,28 +10,28 @@ if page.total !== 1
     }
 
   if globalPageType === 'post'
-    - let paginationOrder = theme.post.pagination === 2 ? { prev: page.prev, next: page.next } : { prev: page.next, next: page.prev }
+    - const paginationOrder = post_pagination(page, site.posts)
+    if paginationOrder.prev || paginationOrder.next
+      nav#pagination.pagination-post(aria-label="Post pagination")
+        each direction, key in paginationOrder
+          if direction
+            - const getPostDesc = direction.postDesc || postDesc(direction)
+            - let className = key === 'prev' ? (paginationOrder.next ? '' : 'full-width') : (paginationOrder.prev ? '' : 'full-width')
+            - className = getPostDesc ? className : className + ' no-desc'
 
-    nav#pagination.pagination-post
-      each direction, key in paginationOrder
-        if direction
-          - const getPostDesc = direction.postDesc || postDesc(direction)
-          - let className = key === 'prev' ? (paginationOrder.next ? '' : 'full-width') : (paginationOrder.prev ? '' : 'full-width')
-          - className = getPostDesc ? className : className + ' no-desc'
+            a.pagination-related(class=className href=url_for(direction.path) title=direction.title)
+              if direction.cover_type === 'img'
+                img.cover(src=url_for(direction.pagination_cover || direction.cover) onerror=`onerror=null;src='${url_for(theme.media.error_img.post_page)}'` alt=`cover of ${key === 'prev' ? 'previous' : 'next'} post`)
+              else
+                .cover(style=`background: ${direction.cover || 'var(--default-bg-color)'}`)
 
-          a.pagination-related(class=className href=url_for(direction.path) title=direction.title)
-            if direction.cover_type === 'img'
-              img.cover(src=url_for(direction.pagination_cover || direction.cover) onerror=`onerror=null;src='${url_for(theme.media.error_img.post_page)}'` alt=`cover of ${key === 'prev' ? 'previous' : 'next'} post`)
-            else
-              .cover(style=`background: ${direction.cover || 'var(--default-bg-color)'}`)
-
-            .info(class=key === 'prev' ? '' : 'text-right')
-              .info-1
-                .info-item-1=_p(`pagination.${key}`)
-                .info-item-2= direction.title
-              if getPostDesc
-                .info-2
-                  .info-item-1!=getPostDesc
+              .info(class=key === 'prev' ? '' : 'text-right')
+                .info-1
+                  .info-item-1=_p(`pagination.${key}`)
+                  .info-item-2= direction.title
+                if getPostDesc
+                  .info-2
+                    .info-item-1!=getPostDesc
   else
     nav#pagination
       .pagination

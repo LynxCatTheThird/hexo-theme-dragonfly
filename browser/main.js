@@ -32,18 +32,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 移动端侧栏菜单。
+  const syncToggleMenuExpanded = expanded => {
+    const btn = document.querySelector('#toggle-menu button')
+    if (btn) btn.setAttribute('aria-expanded', expanded ? 'true' : 'false')
+  }
   const sidebarFn = {
     open: () => {
       dragonfly.overflowPaddingR.add()
       dragonfly.animateIn(document.getElementById('menu-mask'), 'to_show 0.5s')
-      document.getElementById('sidebar-menus').classList.add('open')
+      const sidebarMenus = document.getElementById('sidebar-menus')
+      sidebarMenus?.classList.add('open')
+      sidebarMenus?.setAttribute('aria-hidden', 'false')
+      syncToggleMenuExpanded(true)
       mobileSidebarOpen = true
     },
-    close: () => {
+    close: (restoreFocus = false) => {
       dragonfly.overflowPaddingR.remove()
       dragonfly.animateOut(document.getElementById('menu-mask'), 'to_hide 0.5s')
-      document.getElementById('sidebar-menus').classList.remove('open')
+      const sidebarMenus = document.getElementById('sidebar-menus')
+      sidebarMenus?.classList.remove('open')
+      sidebarMenus?.setAttribute('aria-hidden', 'true')
+      syncToggleMenuExpanded(false)
       mobileSidebarOpen = false
+      if (restoreFocus) document.querySelector('#toggle-menu button')?.focus()
     }
   }
 
@@ -175,6 +186,7 @@ document.addEventListener('DOMContentLoaded', () => {
       $body.classList.add('read-mode')
       newEle.type = 'button'
       newEle.className = 'exit-readmode'
+      newEle.setAttribute('aria-label', 'Exit read mode')
       newEle.innerHTML = '<i class="fas fa-sign-out-alt"></i>'
       newEle.addEventListener('click', exitReadMode)
       $body.appendChild(newEle)
@@ -193,7 +205,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       Promise.resolve(ready).then(() => handleThemeChange(willChangeMode))
     },
-    'rightside-config': item => { // 展开或收起工具栏按钮。
+    'rightside-config': (item, target) => { // 展开或收起工具栏按钮。
       const hideLayout = item.firstElementChild
       if (hideLayout.classList.contains('show')) {
         hideLayout.classList.add('status')
@@ -202,7 +214,8 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 300)
       }
 
-      hideLayout.classList.toggle('show')
+      const expanded = hideLayout.classList.toggle('show')
+      target?.setAttribute('aria-expanded', expanded ? 'true' : 'false')
     },
     'go-up': () => { // 返回顶部。
       dragonfly.scrollToDest(0, 500)
@@ -215,9 +228,11 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     'mobile-toc-button': (p, item) => { // 显示移动端目录。
       const tocEle = document.getElementById('card-toc')
+      if (!tocEle) return
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         tocEle.style.cssText = ''
-        tocEle.classList.toggle('open')
+        const open = tocEle.classList.toggle('open')
+        item?.setAttribute('aria-expanded', open ? 'true' : 'false')
         return
       }
       tocEle.style.transition = 'transform 0.3s ease-in-out'
@@ -230,7 +245,8 @@ document.addEventListener('DOMContentLoaded', () => {
         tocEle.style.transformOrigin = `right ${tocEleHeight - tocEleBottom - btData.height / 2}px`
       }
 
-      tocEle.classList.toggle('open')
+      const open = tocEle.classList.toggle('open')
+      item?.setAttribute('aria-expanded', open ? 'true' : 'false')
       tocEle.addEventListener('transitionend', () => {
         tocEle.style.cssText = ''
       }, { once: true })
@@ -245,14 +261,28 @@ document.addEventListener('DOMContentLoaded', () => {
   })
 
   const clickFnOfSubMenu = () => {
+    const toggleGroup = target => {
+      const hidden = target.classList.toggle('hide')
+      target.setAttribute('aria-expanded', hidden ? 'false' : 'true')
+    }
     const handleClickOfSubMenu = e => {
       const target = e.target.closest('.site-page.group')
       if (!target) return
-      target.classList.toggle('hide')
+      toggleGroup(target)
+    }
+    const handleKeyOfSubMenu = e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return
+      const target = e.target.closest('.site-page.group')
+      if (!target) return
+      e.preventDefault()
+      toggleGroup(target)
     }
 
     const menusItems = document.querySelector('#sidebar-menus .menus_items')
-    menusItems && dragonfly.addAppEventListener(menusItems, 'click', handleClickOfSubMenu)
+    if (menusItems) {
+      dragonfly.addAppEventListener(menusItems, 'click', handleClickOfSubMenu)
+      dragonfly.addAppEventListener(menusItems, 'keydown', handleKeyOfSubMenu)
+    }
   }
 
   const openMobileMenu = () => {
@@ -286,6 +316,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const menuMask = document.getElementById('menu-mask')
     menuMask && dragonfly.addAppEventListener(menuMask, 'click', () => { sidebarFn.close() })
+    dragonfly.addAppEventListener(document, 'keydown', e => {
+      if (e.key !== 'Escape') return
+      if (mobileSidebarOpen) {
+        e.preventDefault()
+        sidebarFn.close(true)
+        return
+      }
+      const tocEle = document.getElementById('card-toc')
+      if (tocEle?.classList.contains('open')) {
+        e.preventDefault()
+        tocEle.classList.remove('open')
+        const tocBtn = document.getElementById('mobile-toc-button')
+        tocBtn?.setAttribute('aria-expanded', 'false')
+        tocBtn?.focus()
+        return
+      }
+      if (document.body.classList.contains('read-mode')) {
+        const exitBtn = document.querySelector('.exit-readmode')
+        if (exitBtn) {
+          e.preventDefault()
+          exitBtn.click()
+          document.getElementById('readmode')?.focus()
+        }
+      }
+    })
     dragonfly.addAppEventListener(document, 'theme:page-leave', () => {
       if (mobileSidebarOpen) sidebarFn.close()
     })

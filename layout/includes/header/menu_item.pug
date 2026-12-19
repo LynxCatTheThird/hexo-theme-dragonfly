@@ -14,7 +14,7 @@ if theme.menu
         .menus_item
           - const [groupLabel, groupIcon, groupClass] = label.split('||').map(part => trim(part))
           - const hideClass = groupClass === 'hide' ? 'hide' : ''
-          span.site-page.group(class=hideClass)
+          span.site-page.group(class=hideClass role="button" tabindex="0" aria-expanded=(hideClass ? 'false' : 'true'))
             if groupIcon
               i.fa-fw(class=groupIcon)
             span= ' ' + groupLabel

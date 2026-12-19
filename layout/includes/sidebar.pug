@@ -2,8 +2,8 @@
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 if theme.menu
   #sidebar
-    #menu-mask
-    #sidebar-menus
+    #menu-mask(aria-hidden="true")
+    #sidebar-menus(role="navigation" aria-label="Mobile menu" aria-hidden="true")
       .avatar-img.text-center
         img(src=url_for(theme.avatar.img) onerror=`this.onerror=null;this.src='${url_for(theme.media.error_img.flink)}'` alt="avatar")
       .site-data.text-center

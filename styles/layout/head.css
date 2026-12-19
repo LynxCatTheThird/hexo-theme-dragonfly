@@ -317,13 +317,11 @@
   color: var(--white);
 }
 #nav a,
-#nav :is(span,
-#nav button).site-page {
+#nav :is(span, button).site-page {
   color: var(--light-grey);
 }
 #nav a:hover,
-#nav :is(span:hover,
-#nav button).site-page:hover {
+#nav :is(span, button).site-page:hover {
   color: var(--white);
 }
 #nav .site-name {
@@ -338,10 +336,12 @@
   display: inline-block;
   padding: 0 0 0 14px;
 }
-#nav .menus_items .menus_item:hover .menus_item_child {
+#nav .menus_items .menus_item:hover .menus_item_child,
+#nav .menus_items .menus_item:focus-within .menus_item_child {
   display: block;
 }
-#nav .menus_items .menus_item:hover > span > i:last-child {
+#nav .menus_items .menus_item:hover > span > i:last-child,
+#nav .menus_items .menus_item:focus-within > span > i:last-child {
   transform: rotate(180deg);
 }
 #nav .menus_items .menus_item > span > i:last-child {
@@ -397,10 +397,14 @@
   display: inline;
   padding: 0 0 0 14px;
 }
+#nav #toggle-menu button,
 #nav #search-button button {
   font-family: inherit;
   line-height: inherit;
 }
+#nav a:focus-visible,
+#nav .site-page:focus-visible,
+#nav #toggle-menu button:focus-visible,
 #nav #search-button button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;

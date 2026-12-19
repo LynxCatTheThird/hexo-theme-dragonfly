@@ -164,6 +164,12 @@
   color: var(--theme-color);
 }
 
+.container .highlight-tools [role='button']:focus-visible {
+  outline: 2px solid var(--theme-color);
+  outline-offset: -1px;
+  border-radius: calc(3px * var(--radius-scale));
+}
+
 .container .highlight-tools.closed ~ * {
   display: none;
 }

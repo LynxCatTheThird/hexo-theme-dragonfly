@@ -166,7 +166,7 @@ footer:
 
 `banner.enable: false` 全局关闭顶部封面，文章或页面的 `top_img: false` 单独关闭当前页。`cover` 下的三个开关分别控制首页、侧栏和归档中的文章封面显示。
 
-普通文章图保留真实 `src`、`srcset` 与尺寸，并补充浏览器原生懒加载属性。`media.lazyload.field: post` 处理正文，`site` 处理完整页面；专用图库保留自己的布局和加载流程。首屏关键图可写为：
+普通文章图保留真实 `src`、`srcset` 与作者手写的尺寸，并补充浏览器原生懒加载属性；对于未手写宽高的本地静态图片（PNG/JPEG/GIF/WebP/SVG），构建期自动读取文件头补全 `width` 与 `height` 以降低页面布局抖动（CLS）。`media.lazyload.field: post` 处理正文，`site` 处理完整页面；专用图库保留自己的布局和加载流程。首屏关键图可写为：
 
 ```html
 <img
@@ -269,6 +269,11 @@ notice:
 ```
 
 主题会优先读取文章 Front matter 的 `ai` 字段；未填写时自动回退读取文章标签中的 `A0`–`A4`。开启 `hide_tags: true` 可避免将 `A0`–`A4` 等级标签渲染进文章标签列表、标签云、标签计数、搜索索引和相关推荐匹配。`notice.outdate`（文章时效提示）与 `notice.ai` 共用统一的 `.post-notice` 提示块外观（`style: flat` / `simple`）及语言包配置，默认提示文案在 `languages/*.yml` 的 `post.outdate_notice` 中设置。
+
+### 相关文章推荐与上下篇导航
+
+- **相关文章（`post.related`）**：默认启用 `algorithm: hybrid`（零依赖确定性多信号混合算法），综合同 `series`、多级 `categories` 公共前缀、可见 `tags` 的 IDF 加权以及标题与正文（基于 Node 原生 `Intl.Segmenter` 分词）的 TF-IDF 余弦相似度打分，并按「得分 → 发布时间 → 路径」确定性排序（零随机抖动），自动排除隐藏 AI 标签与默认 `noindex` 整篇加密文章；也可设为 `taxonomy` 仅按系列与分类标签打分。
+- **上下篇导航（`post.pagination` / `post.pagination_scope`）**：`pagination` 控制方向（`1` 较旧在左、`2` 较新在左、`false` 关闭），`pagination_scope` 可选 `all`（全站）或 `category`（同最深层分类）；带有 `series` 字段的系列文章始终优先按 `series` 配置顺序串联，且自动跳过隐身与默认 `noindex` 加密文章。
 
 ## 内置文章与局部内容加密
 

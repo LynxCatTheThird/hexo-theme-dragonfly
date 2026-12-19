@@ -8,23 +8,23 @@ mixin rightsideItem(array)
     case item
       when 'readmode'
         if globalPageType === 'post' && readmode
-          button#readmode(type="button" title=_p('rightside.readmode_title'))
+          button#readmode(type="button" title=_p('rightside.readmode_title') aria-label=_p('rightside.readmode_title'))
             i.fas.fa-book-open
       when 'darkmode'
         if darkmode.enable && darkmode.button
-          button#darkmode(type="button" title=_p('rightside.night_mode_title'))
+          button#darkmode(type="button" title=_p('rightside.night_mode_title') aria-label=_p('rightside.night_mode_title'))
             i.fas.fa-adjust
       when 'hide_aside'
         if aside.enable && aside.button && page.aside !== false
-          button#hide-aside-btn(type="button" title=_p('rightside.aside'))
+          button#hide-aside-btn(type="button" title=_p('rightside.aside') aria-label=_p('rightside.aside'))
             i.fas.fa-arrows-alt-h
       when 'toc'
         if showToc
-          button#mobile-toc-button.close(type="button" title=_p("rightside.toc"))
+          button#mobile-toc-button.close(type="button" title=_p("rightside.toc") aria-label=_p("rightside.toc") aria-expanded="false" aria-controls="card-toc")
             i.fas.fa-list-ul
       when 'comment'
         if commentsJsLoad
-          a#to_comment(href="#post-comment" title=_p("rightside.scroll_to_comment"))
+          a#to_comment(href="#post-comment" title=_p("rightside.scroll_to_comment") aria-label=_p("rightside.scroll_to_comment"))
             i.fas.fa-comments
 
 - const { enable, hide, show } = theme.rightside.item_order
@@ -48,12 +48,12 @@ mixin rightsideItem(array)
 
   #rightside-config-show
     if needCogBtn
-      button#rightside-config(type="button" title=_p("rightside.setting"))
+      button#rightside-config(type="button" title=_p("rightside.setting") aria-label=_p("rightside.setting") aria-expanded="false" aria-controls="rightside-config-hide")
         i.fas.fa-cog(class=theme.rightside.config_animation ? 'fa-spin' : '')
 
     if showArray.length
       +rightsideItem(showArray)
 
-    button#go-up(type="button" title=_p("rightside.back_to_top"))
+    button#go-up(type="button" title=_p("rightside.back_to_top") aria-label=_p("rightside.back_to_top"))
       span.scroll-percent
       i.fas.fa-arrow-up

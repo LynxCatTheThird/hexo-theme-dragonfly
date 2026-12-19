@@ -114,10 +114,16 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
-button:focus:not(:focus-visible) {
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role='button']:focus:not(:focus-visible),
+summary:focus:not(:focus-visible) {
   outline: 0;
 }
-button:focus-visible {
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--theme-color);
   outline-offset: 2px;
 }

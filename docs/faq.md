@@ -49,49 +49,56 @@ Dragonfly 直接依托现代浏览器基线（Baseline）原生能力来替代�
 
 ---
 
-## 4. 为什么移除了这些功能或集成？
+## 4. 为什么移除了或替换了这些组件与功能？
 
-Dragonfly 主动移除了以下历史集成，遵循“宁缺毋滥、能由原生或注入解决就不塞进核心”的原则：
+Dragonfly 对上游 Butterfly 历史集成的调整主要分为三类：**用浏览器/Node 原生能力或零依赖自研模块替代旧库**、**替换为更合适且许可清晰的现代库**、以及**主动精简不再内置的边缘集成**。对照完整迭代记录整理如下：
 
-- **Algolia / DocSearch**：需要外部账号、爬虫同步或额度管理，跨境访问延迟高；个人博客采用零外部服务的内置本地搜索更可靠。
-- **部分海外或陈旧评论系统**（Disqus、Giscus、Utterances、Valine、Livere、Facebook Comments 等）：有的在大陆访问受限，有的长期停更或存在安全隐患；收拢为维护活跃、支持自托管的 **Artalk、Twikoo、Waline**。
-- **第三方统计、广告位、分享栏、在线客服与装饰特效**（不蒜子、各类分析/广告 SDK、AddToAny、Chatra/Tidio/Crisp、`butterfly-extsrc` 特效等）：侵入性强、拖慢加载或干扰阅读；如有需要可通过 `inject` 自行接入。
-- **PWA 清单与 Service Worker 模板**：静态博客一旦 Service Worker 缓存策略处理不当，极易出现读者长期看不到更新的“幽灵旧页”，收益远低于排障成本。
-- **`snackbar` 通知、`abcjs` 乐谱、`window.btf` 历史别名、`css_prefix`**：受众极窄、已被更克制的交互替代或属于历史兼容包袱。
-
----
-
-## 5. 为什么把这些组件替换成了新方案？
-
-- **`Pjax` → `Swup 4`**：旧版 Pjax 长期缺乏维护；Swup 4 模块化清晰，内置 Head/Preload/Scripts/A11y 插件，与页面级 `AbortSignal` 结合后能根治切页监听器与图表泄漏。
-- **`Stylus` + `normalize.css` → 标准现代 CSS + 内置 `esbuild` + 现代 Reset**：Stylus 生态停滞且编译慢；现代 CSS 原生支持变量与 `color-mix()`，配合内置 `esbuild` 毫秒级编译，无需额外预处理器依赖。
-- **`Fancybox`（`@fancyapps/ui`）→ `PhotoSwipe v5`**：Fancybox v4 起改为 GPLv3 / 商业许可，与 Apache-2.0 主题分发存在合规冲突；PhotoSwipe v5 为纯粹的 MIT 许可，原生触控手势流畅且体积极轻。
-- **`Prism.js` → `Shiki`**：Prism.js 长期处于维护停滞状态；Shiki 在构建期直接用 TextMate 语法生成亮/暗双主题高亮 HTML，零浏览器运行时开销，语言覆盖与准确度明显更好。
-- **`hexo-generator-searchdb` + 旧本地搜索 → 内置 `MiniSearch` / `Fuse.js` / `Pagefind`**：解决旧本地搜索只能做简陋子串匹配且依赖外部插件的问题，提供中文分词回溯模糊、小节 `#` 锚点直达与可选 WASM 分片检索。
-- **`hexo-blog-encrypt` → 内置 Web Crypto 加密引擎**：采用标准 `PBKDF2-SHA256`（默认 600,000 次迭代）+ `AES-256-GCM` 认证加密，原生支持局部 `{% encrypt %}` 块、加密目录、可控缓存有效期、隐身直链与全链路防意外索引（RSS/Atom/Sitemap/搜索/OG/JSON-LD/相关推荐）。
-- **`hexo-yam` → 内置零依赖输出压缩管线**：直接复用主题已有的 `esbuild` 与原生 JSON 压缩，省去近百个老旧压缩依赖包，实测站点构建提速 4 倍以上而 Brotli 体积几乎持平。
-- **`moment-timezone` / `typed.js` / `vanilla-lazyload` / `pace-js` / `hexo-filter-nofollow` / `hexo-pangu` → 原生能力 / 零依赖内置实现**：分别以 `Intl.DateTimeFormat`、内置打字机、`<img loading="lazy">`、内置顶部细进度条、内置 HTML 滤波器与原生 CSS `text-autospace` 替代。
-
----
-
-## 6. 为什么没有把某些组件替换成更“新”或呼声更高的方案？
-
-Dragonfly 坚持一条选型原则：**“技术新”“基准强”与“适合本主题”是三件不同的事**。相比单纯追新，我们更看重真实收益、依赖体量、开源许可兼容性以及跨平台长期维护成本：
-
-- **为什么输出压缩没用 `Lightning CSS`、`@minify-html/node` 或 `Oxc`？**
-  - 在真实博客产物上实测 Brotli 传输体积后，复用主题内置 `esbuild` 搭配安全 HTML 压缩的效果已打平甚至略优于 `@minify-html/node`；`Lightning CSS` 在本主题已由 `esbuild` 压缩的 CSS 上仅多省约 `0.4 KB`，却需要额外接入原生二进制、处理 MPL-2.0 许可兼容与跨平台安装/版本适配问题。对静态博客而言，零额外适配成本复用已有 `esbuild` 是综合性价比最高的选择（完整实测与量化分析见[附录一：输出压缩引擎实测对比](#附录一输出压缩引擎实测对比)）。
-- **为什么代码高亮没换成 `Starry Night` 或 `Tree-sitter`？**
-  - 两者依赖更重、体积更大，在静态博客的代码片段高亮场景中属于“杀鸡用牛刀”；Shiki 已经覆盖几乎全部主流语言，且完全在构建期完成、浏览器端零运行时负担。
-- **为什么没有强行只保留 `Pagefind`，或换成其他新锐搜索引擎？**
-  - 绝大多数个人博客只有几十到几百篇文章，MiniSearch 搭配浏览器原生 `Intl.Segmenter` 与中文词典回溯就能以极小单文件做好中文模糊召回；同时保留 Fuse.js 与 Pagefind，把选型权交给不同文章体量的站长，而不是用“一刀切”增加部署复杂度。
-- **为什么没有把灯箱换成功能更复杂的媒体工作台？**
-  - 阅读型博客绝大多数看图场景只需要“点开放大、双指缩放、左右切图、顺滑关掉”。PhotoSwipe v5 负责画廊级手势，medium-zoom 负责轻量原位缩放，克制且无冗余 UI 负担。
-- **为什么不强制在主题层把所有图片转成 AVIF？**
-  - AVIF 在摄影与插画上体积优势明显，但在细小中文字截图、无损压缩及部分社交平台 `og:image` 预览上仍不如 WebP / PNG 省心；图片编码属于内容资产策略，由站长按图类自选（摄影/插画用 AVIF、截图用 WebP 或全站 WebP）更为合适。
+| 原组件 / 功能 | 处理方式 | 现方案 | 主要原因 |
+| --- | --- | --- | --- |
+| `hexo-renderer-stylus`、`normalize.css`、`Stylus nib`、`css_prefix` | 内置自研 / 原生替代 | 标准现代 CSS + 内置 `esbuild` + 精简现代 Reset | Stylus 生态停滞且编译慢；现代 CSS 原生支持变量与 `color-mix()`，配合 `esbuild` 毫秒级编译且零预处理器依赖 |
+| `hexo-blog-encrypt` | 内置自研 / 原生替代 | 内置 Web Crypto 加密引擎（`PBKDF2-SHA256` + `AES-256-GCM`） | 原生支持局部 `{% encrypt %}` 块、加密目录、可控缓存、隐身直链与全链路防索引泄露（RSS/Atom/Sitemap/搜索/OG/JSON-LD） |
+| `hexo-yam` / `hexo-all-minifier` | 内置自研 / 原生替代 | 内置零依赖输出压缩管线（复用 `esbuild` + 原生 JSON） | 省去近百个老旧压缩依赖包，站点构建显著提速而 Brotli 传输体积基本持平（见[附录一](#附录一输出压缩引擎实测对比)） |
+| `hexo-generator-searchdb` + 旧 `local_search` | 内置自研 / 原生替代 | 内置 `MiniSearch` / `Fuse.js` / `Pagefind` + 原生 `<dialog>` 面板 | 取代旧版简陋子串匹配，提供中文词典回溯模糊、小节 `#` 锚点直达、分类标签快筛与可选 WASM 分片检索 |
+| `moment-timezone` | 内置自研 / 原生替代 | 浏览器原生 `Intl.DateTimeFormat` | 彻底省去庞大时区数据包与第三方日期库 |
+| `typed.js` | 内置自研 / 原生替代 | 内置零依赖副标题打字机 | 几十行原生代码即可满足副标题轮播需求，零外链依赖 |
+| `vanilla-lazyload` | 内置自研 / 原生替代 | 原生 `<img loading="lazy" decoding="async">` + 构建期本地图片宽高探测 | 现代浏览器已原生支持懒加载，保留真实 `src`/`srcset`，并自动补全本地静态图 `width`/`height` 降低 CLS 抖动 |
+| `pace-js` & 全屏预加载遮罩 | 内置自研 / 原生替代 | 内置零依赖顶部细进度条 | 避免全屏遮罩阻塞首屏可见内容，轻巧无侵入 |
+| `hexo-filter-nofollow` | 内置自研 / 原生替代 | 内置 `htmlparser2` 外链 `nofollow` 滤波器 | 少装一个停更插件，构建期一次性完成外链安全属性注入 |
+| `hexo-pangu` | 内置自研 / 原生替代 | 原生 CSS `text-autospace: normal` | 无需在构建期或浏览器端改写 DOM 文本节点，由浏览器排版引擎原生处理中英文混排间距 |
+| `katex/contrib/copy-tex` | 内置自研 / 原生替代 | 内置 `browser/modules/copy.js` 公式复制模块 | 与文章复制版权链路统一托管，减少第三方脚本请求 |
+| 不蒜子（`busuanzi`）外链脚本 | 内置自研 / 原生替代 | 内置轻量 `visitor_counter`（默认对接 Vercount API） | 摆脱长期不稳定的老旧外链脚本，支持超时控制与自定义接口 |
+| 旧版单标签随机相关文章与纯时间上下篇 | 内置自研 / 原生替代 | 内置确定性多信号混合推荐（系列/多级分类/标签 IDF/`Intl.Segmenter` TF-IDF）+ 同系列优先上下篇 | 消除每次构建随机抖动造成的全站伪变更，解决孤岛标签无推荐问题，并自动跳过加密文章 |
+| 旧版纯前端 `MathJax` / `KaTeX` 渲染与全局脚本 | 内置自研 / 原生替代 | 构建期 Markdown 扩展 + SSR 公式预渲染 + ESM 按需分包（`esbuild`） | 公开文章公式关闭 JS 仍可读；按页面 DOM 条件按需加载 ESM 模块，并以 `AbortSignal` 根治切页泄漏 |
+| `Pjax` | 替换为现代库 | `Swup 4`（Head / Preload / Scripts / A11y 插件） | 旧版 Pjax 长期缺乏维护；Swup 4 模块化清晰，与显式页面生命周期配合更稳定 |
+| `Fancybox`（`@fancyapps/ui`） | 替换为现代库 | `PhotoSwipe v5`（按需加载） | Fancybox v4 起改为 GPLv3 / 商业许可，与 Apache-2.0 分发存在合规冲突；PhotoSwipe v5 为纯粹 MIT 许可且触控手势流畅 |
+| `Prism.js` | 替换为现代库 | `Shiki`（与 `Highlight.js` 并列可选） | Prism.js 长期维护停滞；Shiki 在构建期基于 TextMate 语法输出亮/暗双主题 HTML，零浏览器运行时开销 |
+| `Algolia` / `DocSearch` | 主动精简移除 | 内置三套本地搜索引擎 | 需外部账号、爬虫同步或额度管理，且跨境访问延迟高；个人博客采用零外部服务的本地搜索更可靠 |
+| 海外或陈旧评论（Disqus、Disqusjs、Giscus、Utterances、Gitalk、Valine、Livere、Facebook Comments、Remark42） | 主动精简移除 | 收拢为 **Artalk / Twikoo / Waline** | 部分服务在大陆访问受限、长期停更或存在安全隐患；收拢为三套维护活跃且支持自托管的现代方案 |
+| 第三方分析与广告位（Google/Baidu/Cloudflare/Clarity/CNZZ/Umami、Google AdSense、侧栏广告卡） | 主动精简移除 | 按需通过 `inject` 自行注入 | 侵入性强且平台脚本频繁变动，不属于主题核心职责 |
+| 分享栏与在线客服（AddToAny、Share.js、Chatra、Crisp、Tidio、Knocket） | 主动精简移除 | 按需通过 `inject` 自行注入 | 拖慢首屏加载、干扰阅读且绝大多数个人博客并不使用 |
+| `butterfly-extsrc` 与 7 项画布/雪花/彩带装饰特效 | 主动精简移除 | 不再内置 | 持续占用 CPU/GPU 渲染资源、干扰阅读并引入额外外链依赖 |
+| PWA 清单与 Service Worker 模板 | 主动精简移除 | 不再内置 | 静态博客一旦 SW 缓存策略处理不当，极易造成读者长期停留在“幽灵旧页”，排障成本远高于收益 |
+| `snackbar` 提示条、`abcjs` 乐谱、`tw_cn.js` 繁简转换 | 主动精简移除 | 不再内置 | 受众极窄或已被更克制的交互替代，降低核心包维护面 |
+| 旧版平铺配置键与 `window.btf` 别名 | 主动精简移除 | 7 大类小写 `snake_case` + `window.dragonfly` | 消除双套键名优先级冲突与历史死代码（完整映射见[迁移说明](migration.md)） |
 
 ---
 
-## 7. 有些组件看起来并不“现代”，为什么还是保留了？
+## 5. 为什么没有替换为其他更“新”或呼声更高的方案？
+
+Dragonfly 坚持一条选型原则：**“技术新”“基准强”与“适合本主题”是三件不同的事**。相比单纯追新，我们更看重真实场景收益、依赖体量、开源许可兼容性以及跨平台长期维护成本：
+
+| 呼声较高 / 更“新”的备选方案 | Dragonfly 当前方案 | 未采纳原因（适合优先） |
+| --- | --- | --- |
+| `Lightning CSS`、`@minify-html/node`、`Oxc` | 复用已内置的 `esbuild` + 原生 JSON | 真实站点 Brotli 实测中，`esbuild` 搭配安全 HTML 压缩已打平甚至优于 `@minify-html/node`；`Lightning CSS` 仅多省约 `0.4 KB` / 整站构建省 `4.9 ms`，却需额外引入原生二进制、处理 MPL-2.0 许可与跨平台适配摩擦（量化证明见[附录一](#附录一输出压缩引擎实测对比)） |
+| `Starry Night` / `Tree-sitter` | `Shiki` / `Highlight.js` | 依赖更重、体积更大，对静态博客代码片段高亮属于“杀鸡用牛刀”；Shiki 已覆盖主流语言且构建期直出零客户端开销 |
+| 仅保留 `Pagefind` 或换用新锐搜索库（如 `Orama`） | `MiniSearch` / `Fuse.js` / `Pagefind` 三选一 | 几十到几百篇的个人博客用 MiniSearch 单文件索引即可兼顾体积与中文模糊召回；保留三套引擎让不同体量站长按需选用，避免“一刀切”增加部署复杂度 |
+| 全能媒体工作台类复杂灯箱 | `PhotoSwipe v5` + `medium-zoom` | 阅读型博客 99% 的看图需求只是“点开放大、手势缩放、左右切图、顺滑关闭”；现有组合克制、轻巧且全 MIT 许可 |
+| 主题层强制将所有图片转码为 `AVIF` | 保留原格式 + 原生懒加载 + 本地尺寸探测 | AVIF 在细小中文截图、无损压缩及部分社交平台 `og:image` 预览上仍不如 WebP / PNG 省心；图片编码属于内容资产策略，由站长按图类自选更合理 |
+| 基于外部向量 Embedding / LLM 的相关文章推荐 | 零依赖确定性多信号混合算法（系列/分类/标签 IDF/本地分词 TF-IDF） | 避免把静态构建绑定到外部 API 密钥、网络波动与额外费用上；本地算法毫秒级完成且 100% 离线确定性可复现 |
+
+---
+
+## 6. 有些组件看起来并不“现代”，为什么还是保留了？
 
 同样基于“适合”的务实原则，以下组件虽然年代较早或不是最新潮流，但目前仍具备不可替代的实用价值：
 
@@ -103,13 +110,13 @@ Dragonfly 坚持一条选型原则：**“技术新”“基准强”与“适�
 
 ---
 
-## 8. 为什么不再保留旧版平铺配置与 `window.btf` 兼容？
+## 7. 为什么不再保留旧版平铺配置与 `window.btf` 兼容？
 
 保留两套配置键名和全局别名看似省事，实则会在配置合并、样式编译和运行时脚本里埋下大量难以察觉的优先级冲突与死代码，也让新用户难以分辨哪个键才是规范写法。Dragonfly 在 6.0 alpha 阶段选择一次性整理为 7 大分组、全量小写 `snake_case` 和统一的 `window.dragonfly`，并在[迁移说明](migration.md)中提供完整对照表，换取后续更清晰的长期维护体验。
 
 ---
 
-## 9. 内置文章加密有多安全？适合存放敏感内容吗？
+## 8. 内置文章加密有多安全？适合存放敏感内容吗？
 
 Dragonfly 的加密引擎采用标准 **PBKDF2-SHA256**（默认 600,000 次迭代，支持单篇覆盖至更高值）+ **AES-256-GCM** 认证加密，并在默认开启 `encrypt.noindex: true` 时自动封死搜索引擎爬虫、Sitemap、RSS/Atom、Open Graph、JSON-LD、站内搜索、相关推荐与 `<!-- more -->` 自动摘要泄露；配合 `hidden: true`（或 `encrypt.unlisted: true`）还可做到仅限直链访问。
 
@@ -120,7 +127,7 @@ Dragonfly 的加密引擎采用标准 **PBKDF2-SHA256**（默认 600,000 次迭�
 
 ---
 
-## 10. 有计划脱离 Hexo 独立发展，或移植到 Astro / Hugo / VitePress 等框架吗？
+## 9. 有计划脱离 Hexo 独立发展，或移植到 Astro / Hugo / VitePress 等框架吗？
 
 **目前暂时没有移植计划**，主要基于以下几点现实考虑：
 
@@ -132,7 +139,7 @@ Dragonfly 的加密引擎采用标准 **PBKDF2-SHA256**（默认 600,000 次迭�
 
 ---
 
-## 11. 主题开发高度依赖 AI，可靠性如何保证？
+## 10. 主题开发高度依赖 AI，可靠性如何保证？
 
 正如 [README](../README.md) 顶部提示的那样，Dragonfly 的开发确实深度借助了 AI 编程工具，但并非“生成即合并”：
 
