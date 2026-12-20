@@ -101,7 +101,7 @@ A[开始] --> B[完成]
 {% endmermaid %}
 ```
 
-`charts.mermaid.code_write: true` 可直接渲染普通 ` ```mermaid ` 围栏代码块：使用 `syntax_highlighter: shiki` 时会自动跳过 `mermaid` 围栏开箱即用；使用 `highlight.js` 时需同时在站点 `_config.yml` 的 `highlight.exclude_languages` 中加入 `mermaid`。单图参数可写在标签首个参数中，例如 `{% mermaid {"theme":"forest"} %}`；使用紧凑 JSON，避免空格拆分参数。
+`charts.mermaid.render` 默认为 `server`，在构建期使用 Mermaid 13 原生 Node.js 管线直接预渲染浅色与深色双套内联 SVG（零浏览器 Mermaid 运行时下载，切深浅色时纯 CSS 切换，仍保留拖拽缩放与新标签页打开）；如需浏览器端动态渲染可设为 `client`。`charts.mermaid.code_write: true` 可直接渲染普通 ` ```mermaid ` 围栏代码块：使用 `syntax_highlighter: shiki` 时会自动跳过 `mermaid` 围栏开箱即用；使用 `highlight.js` 时需同时在站点 `_config.yml` 的 `highlight.exclude_languages` 中加入 `mermaid`。单图参数可写在标签首个参数中，例如 `{% mermaid {"theme":"forest"} %}`；使用紧凑 JSON，避免空格拆分参数。Mermaid 13 默认将节点内常见行内标记（`<b>`、`<i>`、`<br>`、`<a>` 等）直接转为 SVG 文本节点，不再默认渲染任意原始 HTML 表格或块级标签。
 
 ### Chart.js
 

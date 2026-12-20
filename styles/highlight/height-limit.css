@@ -40,15 +40,6 @@
 }
 
 @keyframes code-expand-key {
-  0% {
-    opacity: 0.6;
-  }
-
-  50% {
-    opacity: 0.1;
-  }
-
-  100% {
-    opacity: 0.6;
-  }
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 0.1; }
 }

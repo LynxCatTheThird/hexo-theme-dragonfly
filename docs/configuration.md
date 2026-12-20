@@ -126,6 +126,8 @@ social:
 
 `font` 设置字体名称和字号，`font.title_link` 与 `font.title_family` 可加载并指定站点标题专用字体。正文自定义字体可通过 `inject.head` 引入自己的 CSS，并在 `font.font_family` 中填写对应名称。
 
+`icons.mode` 控制 Font Awesome 图标渲染方式：默认 `svg` 在构建期按需从本地 `@fortawesome/fontawesome-free` 提取页面实际使用的免费图标并内联为 SVG（CSS 伪元素图标转为 SVG `mask`），彻底省去外部字体与样式表下载，同时完全兼容现有 `fas fa-*` / `fab fa-*` / `far fa-*` 类名与 `\f101` 等 Unicode 转义写法；若站点需使用自定义字体表或 Pro 字体，可设为 `font` 回退至传统 CDN 样式表。
+
 自定义配色的完整 `theme_color` 示例位于配置文件的“外观与布局”部分。需要时取消整个配置块的注释，设置 `enable: true`；十六进制颜色保留引号，并同时填写浅色和深色的浏览器栏颜色。
 
 `darkmode.default` 指定初始配色（`light` / `dark`）。`darkmode.auto_change: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。`darkmode.transition` 控制深浅色切换动效，可选 `fade`（默认，基于 View Transitions API 的 220ms 整屏柔和淡入淡出）、`ripple`（基于 View Transitions API 与 `clip-path` 的 380ms 按钮坐标圆形扩散）或 `none`（无过渡瞬间硬切）；不支持 View Transitions 或系统开启减少动态效果时自动回退为无过渡硬切。
@@ -164,7 +166,7 @@ footer:
 | 首页、归档页     | `banner.index` / `banner.archive` → `banner.default`                                 |
 | 标签、分类详情页 | `banner.tag_per` / `banner.category_per` 中的对应名称 → 通用详情页封面 → `banner.default` |
 
-`banner.enable: false` 全局关闭顶部封面，文章或页面的 `top_img: false` 单独关闭当前页。`cover` 下的三个开关分别控制首页、侧栏和归档中的文章封面显示。
+`banner.enable: false` 全局关闭顶部封面，文章或页面的 `top_img: false` 单独关闭当前页。当当前页横幅解析为图片地址时，主题会自动在 `<head>` 输出高优先级 `<link rel="preload" as="image" fetchpriority="high">` 帮助浏览器提前发现首屏主图。`cover` 下的三个开关分别控制首页、侧栏和归档中的文章封面显示。
 
 普通文章图保留真实 `src`、`srcset` 与作者手写的尺寸，并补充浏览器原生懒加载属性；对于未手写宽高的本地静态图片（PNG/JPEG/GIF/WebP/SVG），构建期自动读取文件头补全 `width` 与 `height` 以降低页面布局抖动（CLS）。`media.lazyload.field: post` 处理正文，`site` 处理完整页面；专用图库保留自己的布局和加载流程。首屏关键图可写为：
 
@@ -222,8 +224,8 @@ KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX �
 syntax_highlighter: shiki # 可选：highlight.js / shiki
 ```
 
-- **`highlight.js`**：Hexo 默认高亮引擎，配色在主题配置 `code_blocks.theme`（`darker` / `pale night` / `light` / `ocean` / `false`）中调整，高亮选项位于站点 `_config.yml` 的 `highlight` 段。
-- **`shiki`**（推荐）：基于 VS Code TextMate 语法的构建期双主题高亮，使用 CSS 变量自动跟随站点亮/暗模式切换，零客户端 JS。在主题配置 `code_blocks.shiki` 下设置亮色/暗色主题与行号行为（站点 `_config.yml` 同名 `shiki` 段可覆盖）：
+- **`highlight.js`**：Hexo 默认高亮引擎，配色在主题配置 `code_blocks.highlight.theme`（`darker` / `pale night` / `light` / `ocean` / `false`）中调整，高亮选项位于站点 `_config.yml` 的 `highlight` 段。
+- **`shiki`**（推荐）：基于 VS Code TextMate 语法的构建期双主题高亮，使用 CSS 变量自动跟随站点亮/暗模式切换，零客户端 JS。在主题配置 `code_blocks.shiki` 下设置亮色/暗色主题与行号行为（站点 `_config.yml` 同名 `shiki` 段可覆盖）；`code_blocks` 顶层的 `mac_style`、`height_limit`、`word_wrap`、`copy`、`language`、`shrink`、`fullpage` 为两种引擎共用：
 
 ```yaml
 # 站点 _config.dragonfly.yml
@@ -237,13 +239,16 @@ code_blocks:
     themes:
       light: material-theme-lighter
       dark: material-theme-darker
+    background:
+      light: '#f6f8fa' # 留空则沿用所选 Shiki 主题默认底色
+      dark: '#171717'
     line_number: true
     line_threshold: 0
     tab_replace: ''
     exclude_languages: []
 ```
 
-`code_blocks.shiki.themes.light` 与 `dark` 支持全部 Shiki 内置主题名（见 [Shiki 主题列表](https://shiki.style/themes)），也支持指向本地 VS Code TextMate 主题 JSON 文件的路径。开启 `charts.mermaid.enable` 与 `charts.mermaid.code_write` 时，Shiki 会自动跳过 `mermaid` 围栏代码块，无需手动加入 `exclude_languages`。切换高亮引擎或配色后，运行 `pnpm exec hexo clean && pnpm exec hexo generate` 重新构建页面与样式。
+`code_blocks.shiki.themes.light` 与 `dark` 支持全部 Shiki 内置主题名（见 [Shiki 主题列表](https://shiki.style/themes)），也支持指向本地 VS Code TextMate 主题 JSON 文件的路径；如需让代码块底色与页面卡片更融合，可通过 `code_blocks.shiki.background.light / dark` 覆写底色而不改动语法配色规则。开启 `charts.mermaid.enable` 与 `charts.mermaid.code_write` 时，Shiki 会自动跳过 `mermaid` 围栏代码块，无需手动加入 `exclude_languages`。切换高亮引擎或配色后，运行 `pnpm exec hexo clean && pnpm exec hexo generate` 重新构建页面与样式。
 
 ## 标签排序、AI 标识与文章时效提示
 
@@ -412,7 +417,7 @@ comments:
 
 先部署对应评论服务，再填写 `comments.artalk.server`、`comments.twikoo.env_id` 或 `comments.waline.server_url`。`comments.use` 最多保留两个服务，第一个默认显示。各服务的 `option` 用于传递其组件参数。文章可通过 `comments: false` 隐藏评论区。
 
-`comments.count` 与 `card_post_count` 分别控制文章页和首页的评论数。需要立即显示数量时使用 `lazyload: false`；懒加载会推迟评论服务初始化。访问量通常由 Vercount 提供，默认评论服务启用自己的 `visitor` 或 `pageview` 时，文章阅读量优先使用该服务。
+`comments.count` 与 `card_post_count` 分别控制文章页和首页的评论数。默认开启 `comments.lazyload: true`，滚动至距离评论区约 `300px` 时并行拉取评论脚本与样式表并初始化；若希望首屏立即拉取文章页评论数/阅读量，可设为 `lazyload: false`。访问量通常由 Vercount 提供，默认评论服务启用自己的 `visitor` 或 `pageview` 时，文章阅读量优先使用该服务。
 
 `post.wordcount.enable` 使用主题内置统计（无需额外安装 `hexo-wordcount`）。Vercount 的 `api_url` 接受兼容接口：POST JSON `{"url":"https://example.com/post/","isNewUv":true}`，成功响应形如 `{"status":"success","data":{"site_uv":1,"site_pv":1,"page_pv":1}}`。请求失败时显示 `—`，`timeout` 单位为毫秒。
 
@@ -485,6 +490,87 @@ cdn:
 `cdn.internal_custom_format` 为内部资源单独设置模板。内部 JS 的 `${file}` 形如 `dist/source/js/build/production/main-….js`；上传时保留资源包的目录层级。`${version}` 对内部 JS 是源码摘要，不等同于 npm 版本号。`version` 开关控制内置 provider 的版本标记，自定义模板按自身内容展开。
 
 子路径部署要同时设置站点 `url` 与 `root`，例如 `https://example.com/blog` 与 `/blog/`。导航排除路径、手写脚本地址和自定义注入资源都要按实际部署路径填写。
+
+## 部署缓存与响应头建议
+
+Dragonfly 构建输出的 `/js/build/*` 均带有内容哈希，可直接长期不可变缓存（`immutable`）；`/css/*`、`/img/*` 与 `/pagefind/*` 适合使用 `stale-while-revalidate` 兼顾二次访问零等待与版本更新。由于不同托管平台的配置文件属于站点基础设施、易与自定义路由冲突，主题不自动生成平台文件，可按所用平台将下列片段放入站点 `source/`：
+
+### Vercel（`source/vercel.json`）
+
+```json
+{
+  "routes": [
+    {
+      "src": "/js/build/(.*)",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
+    },
+    {
+      "src": "/css/(.*)",
+      "headers": { "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400" },
+      "continue": true
+    },
+    {
+      "src": "/(img|font|pagefind)/(.*)",
+      "headers": { "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800" },
+      "continue": true
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Frame-Options": "SAMEORIGIN"
+      },
+      "continue": true
+    },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "status": 404, "dest": "/404.html" }
+  ]
+}
+```
+
+> 若站点未开启 `error_404.enable: true` 或采用子路径部署，可删除末行 `404.html` 规则或调整路径前缀。
+
+### Cloudflare Pages / Netlify（`source/_headers`）
+
+Hexo 默认忽略以下划线开头的文件，需同步在站点 `_config.yml` 中配置 `include: [_headers]`（Cloudflare Pages 会自动将不存在路径指向 `/404.html`，无需额外路由规则）：
+
+```text
+/js/build/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/css/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/font/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/pagefind/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+```
+
+### Nginx
+
+```nginx
+location ^~ /js/build/ {
+  add_header Cache-Control "public, max-age=31536000, immutable";
+}
+location ^~ /css/ {
+  add_header Cache-Control "public, max-age=3600, stale-while-revalidate=86400";
+}
+location ~* ^/(img|font|pagefind)/ {
+  add_header Cache-Control "public, max-age=86400, stale-while-revalidate=604800";
+}
+```
 
 ## 扩展与常见排查
 

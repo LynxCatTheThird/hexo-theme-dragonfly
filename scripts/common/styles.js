@@ -7,6 +7,7 @@ const path = require('node:path')
 const esbuild = require('esbuild')
 const { deepMerge } = require('hexo-util')
 const defaultConfig = require('./default_config')
+const { resolveFaUnicode, toMaskDataUri } = require('./icons')
 
 const DEFAULT_STYLES_DIR = path.resolve(__dirname, '../../styles')
 const CSS_TARGETS = ['chrome109', 'firefox115', 'safari16']
@@ -247,7 +248,7 @@ function resolveStyleTokens ({ hexoConfig = {}, themeConfig = {} } = {}) {
   const rawOffset = merged.article_style?.note?.light_bg_offset
   const lightBgOffset = typeof rawOffset === 'number' && Number.isFinite(rawOffset) ? rawOffset : 0
 
-  const hlThemeKey = merged.code_blocks?.theme
+  const hlThemeKey = merged.code_blocks?.highlight?.theme
   const hlPalette = HIGHLIGHT_THEMES[hlThemeKey] || HIGHLIGHT_THEMES.light
   const hlFlags = resolveHighlightFlags(hexoConfig, merged)
 
@@ -348,6 +349,23 @@ function buildDynamicRules ({ merged, hlFlags }) {
   const rules = []
   const rounded = merged.appearance?.rounded_corners !== false
   const siteNameFont = merged.font?.title_family ? String(merged.font.title_family).trim() : null
+  const svgIcons = merged.icons?.mode !== 'font'
+  const maskStyle = maskUri => `content: ''; background-color: currentColor; -webkit-mask: ${maskUri} no-repeat center / contain; mask: ${maskUri} no-repeat center / contain;`
+
+  // 文章版权角标与折叠块三角箭头：svg 模式下改用 SVG mask，无需加载 Font Awesome 字体。
+  if (svgIcons) {
+    const copyrightMask = toMaskDataUri(resolveFaUnicode('\\f1f9'))
+    if (copyrightMask) {
+      rules.push(`#post .post-copyright:before { top: 10px; width: 1em; height: 1em; ${maskStyle(copyrightMask)} }`)
+    }
+    const caretMask = toMaskDataUri(resolveFaUnicode('\\f0d7'))
+    if (caretMask) {
+      rules.push(`.toggle > .toggle-button::before { width: 0.7em; height: 1em; vertical-align: -0.15em; ${maskStyle(caretMask)} }`)
+    }
+  } else {
+    rules.push("#post .post-copyright:before { top: 2px; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; content: '\\f1f9'; }")
+    rules.push(".toggle > .toggle-button::before { font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; content: '\\f0d7'; }")
+  }
 
   if (!merged.post?.copy?.enable) {
     rules.push('body { user-select: none; -webkit-user-select: none; }')
@@ -373,9 +391,15 @@ function buildDynamicRules ({ merged, hlFlags }) {
     const hrSelectors = `.custom-hr${beautifyHr}`
     const hrHoverBefore = hrSelectors.split(', ').map(s => `${s}:hover::before`).join(', ')
     const hrBefore = hrSelectors.split(', ').map(s => `${s}::before`).join(', ')
+    const hrMask = svgIcons ? toMaskDataUri(resolveFaUnicode(merged.appearance.hr_icon.icon || '\\f0c4')) : null
+    const hrGlyph = hrMask
+      ? `width: 1em; height: 1em; ${maskStyle(hrMask)}`
+      : (svgIcons
+        ? 'content: var(--hr-icon); font-weight: 600;'
+        : "content: var(--hr-icon); font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased;")
     rules.push(`${hrSelectors} { width: calc(100% - 4px); }
 ${hrHoverBefore} { left: calc(95% - 20px); }
-${hrBefore} { position: absolute; top: var(--hr-icon-top); left: 5%; z-index: 1; color: var(--hr-before-color); content: var(--hr-icon); font-size: 20px; line-height: 1; transition: all 1s ease-in-out; display: inline-block; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; }`)
+${hrBefore} { position: absolute; top: var(--hr-icon-top); left: 5%; z-index: 1; color: var(--hr-before-color); font-size: 20px; line-height: 1; transition: all 1s ease-in-out; display: inline-block; ${hrGlyph} }`)
   }
   if (merged.appearance?.enter_transitions) {
     rules.push(`#content-inner, #footer { animation: bottom-top 1s; }
@@ -495,8 +519,14 @@ ${hrBefore} { position: absolute; top: var(--hr-icon-top); left: 5%; z-index: 1;
     const headingCss = headings.map(([h, fs]) =>
       `${scope} ${h} { padding-left: ${fs + 8}px; } ${scope} ${h}::before { font-size: ${fs - 2}px; } ${scope} ${h}:hover { padding-left: ${fs + 12}px; }`
     ).join('\n')
+    const titleMask = svgIcons ? toMaskDataUri(resolveFaUnicode(merged.article_style.beautify.title_prefix_icon || '\\f0c1')) : null
+    const titleBefore = titleMask
+      ? `position: absolute; top: 50%; left: 0; width: 1em; height: 1em; margin-top: -0.5em; color: var(--title-prefix-icon-color); line-height: 1; transition: all .2s ease-out; display: inline-block; ${maskStyle(titleMask)}`
+      : (svgIcons
+        ? 'position: absolute; top: calc(50% - 7px); left: 0; color: var(--title-prefix-icon-color); content: var(--title-prefix-icon); line-height: 1; transition: all .2s ease-out; display: inline-block; font-weight: 600;'
+        : "position: absolute; top: calc(50% - 7px); left: 0; color: var(--title-prefix-icon-color); content: var(--title-prefix-icon); line-height: 1; transition: all .2s ease-out; display: inline-block; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased;")
     rules.push(`${scope} :is(h1, h2, h3, h4, h5, h6) { transition: all .2s ease-out; }
-${scope} :is(h1, h2, h3, h4, h5, h6)::before { position: absolute; top: calc(50% - 7px); left: 0; color: var(--title-prefix-icon-color); content: var(--title-prefix-icon); line-height: 1; transition: all .2s ease-out; display: inline-block; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; }
+${scope} :is(h1, h2, h3, h4, h5, h6)::before { ${titleBefore} }
 ${scope} :is(h1, h2, h3, h4, h5, h6):hover::before { color: var(--theme-color); }
 ${headingCss}
 ${scope} :is(ol, ul) p { margin: 0 0 8px; }
@@ -510,13 +540,24 @@ ${scope} hr { position: relative; margin: 40px auto; border: 2px dashed var(--hr
       ['default', '\\f0a9'], ['primary', '\\f055'], ['info', '\\f05a'],
       ['success', '\\f058'], ['warning', '\\f06a'], ['danger', '\\f056']
     ]
-    const iconRules = noteIcons.map(([t, code]) =>
-      `.note.${t}:not(.no-icon)::before { content: '${code}'; } .note.${t}:not(.no-icon):not(.modern)::before { color: var(--note-${t}-text); }`
-    ).join('\n')
-    rules.push(`.note :is(h2, h3, h4, h5, h6) { margin-top: 3px; }
+    if (svgIcons) {
+      const iconRules = noteIcons.map(([t, code]) => {
+        const uri = toMaskDataUri(resolveFaUnicode(code))
+        return `.note.${t}:not(.no-icon)::before { -webkit-mask-image: ${uri}; mask-image: ${uri}; } .note.${t}:not(.no-icon):not(.modern)::before { color: var(--note-${t}-text); }`
+      }).join('\n')
+      rules.push(`.note :is(h2, h3, h4, h5, h6) { margin-top: 3px; }
+.note:not(.no-icon) { padding-left: 3em; }
+.note:not(.no-icon)::before { position: absolute; top: 50%; left: .8em; width: 1em; height: 1em; transform: translateY(-50%); font-size: larger; display: inline-block; content: ''; background-color: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+${iconRules}`)
+    } else {
+      const iconRules = noteIcons.map(([t, code]) =>
+        `.note.${t}:not(.no-icon)::before { content: '${code}'; } .note.${t}:not(.no-icon):not(.modern)::before { color: var(--note-${t}-text); }`
+      ).join('\n')
+      rules.push(`.note :is(h2, h3, h4, h5, h6) { margin-top: 3px; }
 .note:not(.no-icon) { padding-left: 3em; }
 .note:not(.no-icon)::before { position: absolute; top: calc(50% - .95em); left: .8em; font-size: larger; display: inline-block; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; }
 ${iconRules}`)
+    }
   } else {
     rules.push('.note :is(h2, h3, h4, h5, h6) { margin-top: 0; }')
   }
@@ -524,6 +565,15 @@ ${iconRules}`)
   // 代码块交互与工具栏布局。
   const macStyle = Boolean(merged.code_blocks?.mac_style)
   const shrinkEnabled = merged.code_blocks?.shrink !== 'none'
+  if (hlFlags.shikiEnable) {
+    const shikiBg = merged.code_blocks?.shiki?.background || {}
+    if (shikiBg.light) {
+      rules.push(`.container figure.highlight.shiki, .container pre.shiki { --hl-bg: ${String(shikiBg.light).trim()}; }`)
+    }
+    if (shikiBg.dark) {
+      rules.push(`[data-theme='dark'] .container figure.highlight.shiki, [data-theme='dark'] .container pre.shiki { --hl-bg: ${String(shikiBg.dark).trim()}; }`)
+    }
+  }
   if (hlFlags.wordWrap) {
     rules.push('.container pre, .container figure.highlight { counter-reset: line; white-space: pre-wrap; }')
     rules.push('.container figure.highlight .line::before { display: inline-block; padding: 0 6px 0 0; min-width: 30px; color: var(--hlnumber-color); content: counter(line); counter-increment: line; text-align: left; }')
@@ -563,7 +613,7 @@ ${iconRules}`)
   }
   if (merged.charts?.mermaid?.enable) {
     if (merged.charts.mermaid.zoom_pan) {
-      rules.push('.mermaid-wrap > svg { cursor: grab; -webkit-user-select: none; user-select: none; touch-action: none; } .mermaid-wrap > svg:active { cursor: grabbing; }')
+      rules.push('.mermaid-wrap > svg, .mermaid-wrap .mermaid-svg > svg { cursor: grab; -webkit-user-select: none; user-select: none; touch-action: none; } .mermaid-wrap > svg:active, .mermaid-wrap .mermaid-svg > svg:active { cursor: grabbing; }')
     }
     if (merged.charts.mermaid.code_write) {
       rules.push('pre > code.mermaid, pre > code.language-mermaid { display: none; }')

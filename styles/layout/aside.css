@@ -68,10 +68,10 @@
   }
 
   & .sticky_layout {
-    @media screen and (min-width: 900px) {
+    @media screen and (min-width: 901px) {
       position: sticky;
       top: 20px;
-      transition: top 0.3s;
+      transition: transform 0.3s ease;
     }
     &:only-child > :first-child { margin-top: 0; }
   }
@@ -253,6 +253,7 @@
       color: #a9a9a9;
       font-style: italic;
       font-size: 140%;
+      contain: layout style;
     }
 
     & .toc-content {

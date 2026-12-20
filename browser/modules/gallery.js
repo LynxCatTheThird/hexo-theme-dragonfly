@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 import { escapeHtml, safeMediaUrl } from '../shared/html.js'
+import { renderIcon } from '../shared/icons.js'
+import { ICON_ARROW_DOWN } from '../shared/ui-icons.js'
 
 const loading = new WeakSet()
 const indexGrids = new WeakMap()
@@ -71,7 +73,7 @@ const runJustifiedGallery = (container, data, config, signal) => {
 
     const button = document.createElement('button')
     button.type = 'button'
-    button.innerHTML = `<span>${escapeHtml(GLOBAL_CONFIG.infinitegrid.buttonText)}</span><i class="fa-solid fa-arrow-down" aria-hidden="true"></i>`
+    button.innerHTML = `<span>${escapeHtml(GLOBAL_CONFIG.infinitegrid.buttonText)}</span>${renderIcon(ICON_ARROW_DOWN, 'fa-solid fa-arrow-down', 'aria-hidden="true"')}`
 
     dragonfly.addPageEventListener(button, 'click', () => {
       isLoadMoreButtonShown = false

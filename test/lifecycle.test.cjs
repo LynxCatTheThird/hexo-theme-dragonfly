@@ -44,14 +44,15 @@ test('page replacement aborts page listeners and callbacks while app listeners s
   target.dispatchEvent(new Event('probe'))
   assert.equal(calls, 13)
   const active = new Set()
-  let lastObserver, comments = 0
+  let lastObserver, lastObserverOptions, comments = 0
   context.IntersectionObserver = class {
-    constructor (callback) { this.callback = callback; lastObserver = this }
+    constructor (callback, options) { this.callback = callback; lastObserver = this; lastObserverOptions = options }
     observe () { active.add(this) }
     disconnect () { active.delete(this) }
   }
   dragonfly.loadComment({ isConnected: true }, () => { comments++ })
   assert.equal(active.size, 1)
+  assert.equal(lastObserverOptions.rootMargin, '300px 0px')
   dragonfly.resetPageScope()
   assert.equal(active.size, 0)
   lastObserver.callback([{ isIntersecting: true }])

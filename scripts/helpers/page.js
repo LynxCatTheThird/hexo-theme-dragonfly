@@ -5,12 +5,43 @@
 const { truncateContent, postDesc } = require('../common/postDesc')
 const { prettyUrls, stripHTML, escapeHTML } = require('hexo-util')
 const { formatDateInTimezone } = require('../common/date')
+const { renderInlineSvg, resolveFaIcon, transformIconsHtml } = require('../common/icons')
 
 const absoluteUrlPattern = /^(?:[a-z][a-z\d+.-]*:)?\/\//i
 const relativeUrlPattern = /^(\.\/|\.\.\/|\/|[^/]+\/).*$/
 const colorPattern = /^(#|rgb|rgba|hsl|hsla)/i
-const simpleFilePattern = /\.(png|jpg|jpeg|gif|bmp|webp|svg|tiff)$/i
+const cssFunctionPattern = /^[a-z-]+\(/i
+const simpleFilePattern = /\.(png|jpg|jpeg|gif|bmp|webp|avif|svg|tiff)$/i
 const escapeRegex = value => String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+const isBgImageUrl = value => {
+  if (typeof value !== 'string') return false
+  const trimmed = value.trim()
+  if (!trimmed || colorPattern.test(trimmed) || cssFunctionPattern.test(trimmed)) return false
+  return absoluteUrlPattern.test(trimmed) || relativeUrlPattern.test(trimmed) || simpleFilePattern.test(trimmed)
+}
+
+const resolveTopImg = (page, globalPageType, theme) => {
+  const banner = theme?.banner || {}
+  if (!banner.enable || page?.top_img === false) return false
+  const returnTopImg = img => (img !== false ? img || banner.default : false)
+  switch (globalPageType) {
+    case 'post':
+      return page.top_img || page.cover || banner.default
+    case 'page':
+      return page.top_img || banner.default
+    case 'tag':
+      return (banner.tag_per && banner.tag_per[page.tag]) || returnTopImg(banner.tag)
+    case 'category':
+      return (banner.category_per && banner.category_per[page.category]) || returnTopImg(banner.category)
+    case 'home':
+      return returnTopImg(banner.index)
+    case 'archive':
+      return returnTopImg(banner.archive)
+    default:
+      return page?.top_img || banner.default
+  }
+}
 
 const { version: themeVersion } = require('../../package.json')
 
@@ -125,12 +156,25 @@ hexo.extend.helper.register('findArchivesTitle', function (page, menu, date) {
   return loop(menu) || defaultTitle
 })
 
+hexo.extend.helper.register('isBgImageUrl', isBgImageUrl)
+
+hexo.extend.helper.register('resolveTopImg', resolveTopImg)
+
+hexo.extend.helper.register('renderFaIcon', className => {
+  const cls = String(className || '').trim()
+  if (!cls) return ''
+  if (hexo.theme?.config?.icons?.mode === 'font') return `<i class="${escapeHTML(cls)}"></i>`
+  const icon = resolveFaIcon(cls)
+  if (!icon) return `<i class="${escapeHTML(cls)}"></i>`
+  return `<i class="${escapeHTML(cls)} df-svg-icon">${renderInlineSvg(icon)}</i>`
+})
+
 hexo.extend.helper.register('getBgPath', function (path) {
   if (!path) return ''
 
   if (colorPattern.test(path)) {
     return `background-color: ${path};`
-  } else if (absoluteUrlPattern.test(path) || relativeUrlPattern.test(path) || simpleFilePattern.test(path)) {
+  } else if (isBgImageUrl(path)) {
     return `background-image: url(${this.url_for(path)});`
   } else {
     return `background: ${path};`
@@ -218,6 +262,9 @@ hexo.extend.helper.register('shuoshuoFN', (data, page) => {
     }
 
     item.content = item.content.replace(/<!--CODEBLOCK_(\d+)-->/g, (_, i) => codeBlocks[+i])
+    if (hexo.theme?.config?.icons?.mode !== 'font') {
+      item.content = transformIconsHtml(item.content)
+    }
   })
 
   return processedData

@@ -58,6 +58,9 @@ module.exports = {
     title_link: null,
     title_family: null
   },
+  icons: {
+    mode: 'svg'
+  },
   appearance: {
     background: null,
     rounded_corners: true,
@@ -362,7 +365,6 @@ module.exports = {
     }
   },
   code_blocks: {
-    theme: 'light',
     mac_style: false,
     height_limit: false,
     word_wrap: false,
@@ -370,10 +372,17 @@ module.exports = {
     language: true,
     shrink: false,
     fullpage: false,
+    highlight: {
+      theme: 'light'
+    },
     shiki: {
       themes: {
         light: 'material-theme-lighter',
         dark: 'material-theme-darker'
+      },
+      background: {
+        light: null,
+        dark: null
       },
       line_number: true,
       line_threshold: 0,
@@ -426,6 +435,7 @@ module.exports = {
   charts: {
     mermaid: {
       enable: false,
+      render: 'server',
       code_write: false,
       theme: {
         light: 'default',
@@ -528,7 +538,7 @@ module.exports = {
   comments: {
     use: null,
     text: true,
-    lazyload: false,
+    lazyload: true,
     count: false,
     card_post_count: false,
     artalk: {

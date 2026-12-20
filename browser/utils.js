@@ -74,16 +74,16 @@
       return dateSuffix.just
     },
 
-    loadComment: (dom, callback) => {
+    loadComment: (dom, callback, options = {}) => {
       const signal = dragonfly.pageSignal
       if (!dom || signal.aborted) return
       if ('IntersectionObserver' in window) {
         const observerItem = new IntersectionObserver(entries => {
-          if (!signal.aborted && dom.isConnected && entries[0].isIntersecting) {
+          if (!signal.aborted && dom.isConnected && entries.some(entry => entry.isIntersecting)) {
             callback()
             observerItem.disconnect()
           }
-        }, { threshold: [0] })
+        }, { rootMargin: '300px 0px', threshold: [0], ...options })
         observerItem.observe(dom)
         signal.addEventListener('abort', () => observerItem.disconnect(), { once: true })
       } else {

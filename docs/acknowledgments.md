@@ -35,7 +35,7 @@ Dragonfly 的诞生与演进受益于众多开源项目、设计实践与社区�
 
 - **[Swup](https://github.com/swup/swup)**（MIT）：提供无刷新页面导航与 Head / Preload / Scripts / A11y 官方插件体系。
 - **[PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe)**（Dmitry Semenov，MIT）与 **[medium-zoom](https://github.com/francoischalifour/medium-zoom)**（François Chalifour，MIT）：提供画廊式与轻量原位图片灯箱。
-- **[ECharts](https://echarts.apache.org/)**（Apache Software Foundation，Apache-2.0）、**[Chart.js](https://www.chartjs.org/)**（MIT）与 **[Mermaid](https://mermaid.js.org/)**（MIT）：提供按需加载的交互式图表与流程图支持。
+- **[ECharts](https://echarts.apache.org/)**（Apache Software Foundation，Apache-2.0）、**[Chart.js](https://www.chartjs.org/)**（MIT）与 **[Mermaid](https://mermaid.js.org/)**（MIT）：提供图表与流程图支持（Mermaid 13 默认构建期预渲染双主题 SVG，并保留按需客户端回退）。
 - **[@egjs/infinitegrid](https://github.com/naver/egjs-infinitegrid)**（NAVER Corp.，MIT）：提供瀑布流首页与等高相册排版布局。
 - **[Artalk](https://artalk.js.org/)**（MIT）、**[Twikoo](https://twikoo.js.org/)**（MIT）与 **[Waline](https://waline.js.org/)**：支持自托管的评论系统与阅读计数集成。
 - **[Vercount](https://vercount.one/)**：内置访客计数默认对接的服务。

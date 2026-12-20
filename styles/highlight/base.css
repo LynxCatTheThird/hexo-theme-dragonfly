@@ -55,10 +55,7 @@
   & figure.highlight {
     position: relative;
     border-radius: calc(6px * var(--radius-scale));
-
-    &.df-cv:not(.code-fullpage):not(.copy-true) {
-      content-visibility: auto;
-    }
+    contain: layout style;
 
     & pre { margin: 0; padding: 8px 0; border: none; }
     &.default pre { padding: 10px 20px; }

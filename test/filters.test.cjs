@@ -134,6 +134,7 @@ test('retained comment systems keep comment counts and their own page views', ()
   for (const [name, view, count] of [['Artalk', 'ArtalkPV', 'ArtalkCount'], ['Twikoo', 'twikoo_visitors', 'twikoo-count'], ['Waline', 'waline-pageview-count', 'waline-comment-count']]) {
     const theme = structuredClone(defaults)
     theme.comments.use = [name]
+    theme.comments.lazyload = false
     theme.comments.count = true
     theme.comments[name.toLowerCase()][name === 'Waline' ? 'pageview' : 'visitor'] = true
     theme.post_meta.post.date_type = false
@@ -148,6 +149,7 @@ test('Waline preserves option overrides and destroys regular page instances once
   const pug = require('pug')
   const theme = structuredClone(require('../scripts/common/default_config'))
   theme.comments.use = ['Waline']
+  theme.comments.lazyload = false
   theme.comments.waline.option = { pageview: true }
   theme.asset = {}
   const html = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/comments/waline.pug'), { theme, url_for: value => value || '' })
@@ -173,6 +175,7 @@ test('Artalk binds theme counters and registers cleanup without a lightbox', asy
   const pug = require('pug')
   const theme = structuredClone(require('../scripts/common/default_config'))
   theme.comments.use = ['Artalk']
+  theme.comments.lazyload = false
   theme.asset = {}
   const html = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/comments/artalk.pug'), { theme, url_for: value => value || '' })
   const script = html.match(/<script[^>]*>([\s\S]*)<\/script>/)[1]
@@ -471,6 +474,54 @@ test('preconnect 滤波器将预连接插在 viewport 之后并排在样式表�
   const vpIdx = out.indexOf('<meta name="viewport"')
   const cssIdx = out.indexOf('<link rel="stylesheet" href="https://cdn.test/fa.css">')
   assert.ok(preIdx > vpIdx && preIdx < cssIdx)
+
+  // 延迟组件（灯箱/图表/瀑布流/懒加载评论）不抢占首屏预连接；首屏图片预加载使用无 crossorigin 预连接。
+  theme.comments.lazyload = true
+  theme.asset = {
+    main_css: '/css/index.css',
+    photoswipe: 'https://lazy.test/pswp.js',
+    egjs_infinitegrid: 'https://lazy.test/ig.js',
+    echarts: 'https://lazy.test/echarts.js',
+    waline_js: 'https://comment.test/waline.js',
+    swup: 'https://swup.test/swup.js'
+  }
+  const lazyHtml = '<html><head><meta name="viewport" content="width=device-width">' +
+    '<link rel="preload" as="image" href="https://img.test/hero.webp" fetchpriority="high">' +
+    '<script>const GLOBAL_CONFIG={lightboxSrc:"https://lazy.test/pswp.js",infinitegrid:{js:"https://lazy.test/ig.js"}}</script>' +
+    '<script data-echarts-src="https://lazy.test/echarts.js" data-navigation=\'{"swup":"https://swup.test/swup.js"}\'></script>' +
+    '<script>import("https://comment.test/waline.js")</script>' +
+    '</head></html>'
+  const lazyOut = filterFn(lazyHtml)
+  assert.ok(lazyOut.includes('<link rel="preconnect" href="https://img.test">'))
+  assert.ok(!lazyOut.includes('<link rel="preconnect" href="https://img.test" crossorigin>'))
+  assert.ok(lazyOut.includes('<link rel="preconnect" href="https://swup.test" crossorigin>'))
+  assert.ok(!lazyOut.includes('https://lazy.test"'))
+  assert.ok(!lazyOut.includes('https://comment.test"'))
+})
+
+test('评论默认开启视口懒加载并并行拉取样式与脚本，Artalk 投票图标兼容内联 SVG', async () => {
+  const pug = require('pug')
+  const theme = structuredClone(require('../scripts/common/default_config'))
+  assert.equal(theme.comments.lazyload, true)
+  theme.comments.use = ['Waline']
+  theme.comments.count = true
+  theme.comments.waline.pageview = true
+  theme.asset = { waline_css: 'https://cdn.test/waline.css', waline_js: 'https://cdn.test/waline.js' }
+  const walineHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/comments/waline.pug'), { theme, url_for: v => v })
+  assert.ok(walineHtml.includes('dragonfly.loadComment(document.getElementById(\'waline-wrap\')'))
+  assert.ok(walineHtml.includes('Promise.all(['))
+  assert.ok(walineHtml.includes('pageview: false'))
+  assert.ok(walineHtml.includes('comment: false'))
+
+  theme.comments.use = ['Artalk']
+  theme.comments.artalk.vote = true
+  theme.asset = { artalk_css: 'https://cdn.test/artalk.css', artalk_js: 'https://cdn.test/artalk.js' }
+  const { resolveFaIcon, renderInlineSvg } = require('../scripts/common/icons')
+  const renderFaIcon = cls => `<i class="${cls} df-svg-icon">${renderInlineSvg(resolveFaIcon(cls))}</i>`
+  const artalkHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/third-party/comments/artalk.pug'), { theme, url_for: v => v, renderFaIcon })
+  assert.ok(artalkHtml.includes('Promise.all(['))
+  assert.ok(artalkHtml.includes('fa-thumbs-up df-svg-icon'))
+  assert.ok(artalkHtml.includes('fa-thumbs-down df-svg-icon'))
 })
 
 test('inject_head_js 在 meta[name="theme-color"] 被替换后仍能通过 syncThemeColor 与 setTheme 同步', () => {
@@ -792,7 +843,7 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、代�
   const hlBuild = compileStyles({
     hexoConfig: { syntax_highlighter: 'highlight.js', highlight: { enable: true, line_number: true }, language: ['zh-CN'] },
     themeConfig: {
-      code_blocks: { theme: 'darker', mac_style: true, height_limit: 180, fullpage: true },
+      code_blocks: { highlight: { theme: 'darker' }, mac_style: true, height_limit: 180, fullpage: true },
       theme_color: { enable: true, main: '#336699' },
       appearance: { rounded_corners: false, preloader: true },
       aside: { position: 'left', card_recent_post: { sort_order: 2 } },
@@ -808,11 +859,16 @@ test('aside_categories、findArchivesTitle、aside_archives、navigation、代�
 
   const shikiBuild = compileStyles({
     hexoConfig: { syntax_highlighter: 'shiki', language: ['zh-TW'] },
-    themeConfig: { cdn: { development: true } }
+    themeConfig: {
+      cdn: { development: true },
+      code_blocks: { shiki: { background: { light: '#f6f8fa', dark: '#171717' } } }
+    }
   })
   assert.equal(shikiBuild.warnings.length, 0)
   assert.ok(shikiBuild.imports.includes('highlight/shiki.css') && !shikiBuild.imports.includes('highlight/hljs.css'))
   assert.ok(shikiBuild.css.includes('PingFang TC'))
+  assert.ok(shikiBuild.css.includes('--hl-bg: #f6f8fa'))
+  assert.ok(shikiBuild.css.includes('--hl-bg: #171717'))
   assert.ok(shikiBuild.css.includes('sourceMappingURL'))
 
   // 404.pug 无图时不渲染 /null；config_site.pug 对说说页禁用 isToc；rightside.pug 裁剪空格并在无隐藏项时隐藏齿轮。

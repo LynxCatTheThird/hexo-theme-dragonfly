@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目文件；来源与署名见 NOTICE。
+import { renderIcon, updateIcon } from './shared/icons.js'
+import { ICON_UNLOCK, ICON_LOCK, ICON_EYE, ICON_EYE_SLASH } from './shared/ui-icons.js'
 
 const AAD_PREFIX = 'dragonfly-encrypt-v1:'
 const STORAGE_PREFIX = 'df-enc:'
@@ -173,7 +175,7 @@ const mountBox = (box, signal, autoFocus) => {
       const badge = document.createElement('span')
       badge.className = 'post-notice-badge'
       badge.setAttribute('aria-hidden', 'true')
-      badge.innerHTML = '<i class="fas fa-unlock"></i>'
+      badge.innerHTML = renderIcon(ICON_UNLOCK, 'fas fa-unlock')
       const barBody = document.createElement('div')
       barBody.className = 'post-notice-body'
       const title = document.createElement('strong')
@@ -182,7 +184,7 @@ const mountBox = (box, signal, autoFocus) => {
       const lockBtn = document.createElement('button')
       lockBtn.type = 'button'
       lockBtn.className = 'post-notice-link df-encrypt-relock'
-      lockBtn.innerHTML = '<i class="fas fa-lock" aria-hidden="true"></i><span></span>'
+      lockBtn.innerHTML = `${renderIcon(ICON_LOCK, 'fas fa-lock', 'aria-hidden="true"')}<span></span>`
       lockBtn.querySelector('span').textContent = labels.lock || 'Lock again'
       dragonfly.addPageEventListener(lockBtn, 'click', () => {
         clearCachedKey(blockId)
@@ -236,7 +238,7 @@ const mountBox = (box, signal, autoFocus) => {
       toggleBtn.setAttribute('aria-pressed', showing ? 'false' : 'true')
       toggleBtn.setAttribute('aria-label', showing ? (labels.show_password || 'Show password') : (labels.hide_password || 'Hide password'))
       const icon = toggleBtn.querySelector('i')
-      if (icon) icon.className = showing ? 'fas fa-eye' : 'fas fa-eye-slash'
+      if (icon) updateIcon(icon, showing ? ICON_EYE : ICON_EYE_SLASH, showing ? 'fas fa-eye' : 'fas fa-eye-slash')
     })
   }
 

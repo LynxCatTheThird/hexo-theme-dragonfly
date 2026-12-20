@@ -153,7 +153,6 @@
     & #nav { position: fixed; }
     & + .layout > .aside-content > .sticky_layout {
       top: 70px;
-      transition: top 0.5s;
     }
     & + .layout #card-toc .toc-content {
       max-height: calc(100vh - 170px);
@@ -161,9 +160,10 @@
   }
 }
 
-#aside-content .sticky_layout.nav-visible {
-  top: 70px;
-  transition: top 0.5s;
+@media screen and (min-width: 901px) {
+  #aside-content .sticky_layout.nav-visible {
+    transform: translate3d(0, 50px, 0);
+  }
 }
 
 #page .page-title {

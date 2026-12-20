@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 import { addRuntime, addLastPushDate, relativeDate, addPostOutdateNotice } from './dates.js'
+import { renderIcon } from './shared/icons.js'
+import { ICON_SIGN_OUT } from './shared/ui-icons.js'
 
 document.addEventListener('DOMContentLoaded', () => {
   let headerContentWidth, $nav
@@ -58,18 +60,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  const rightsideScrollPercent = currentTop => {
-    const scrollPercent = dragonfly.getScrollPercent(currentTop, document.body)
-
-    if (!goUpElement || !scrollPercentElement) return
-    if (scrollPercent < 95) {
-      goUpElement.classList.add('show-percent')
-      scrollPercentElement.textContent = scrollPercent
-    } else {
-      goUpElement.classList.remove('show-percent')
-    }
-  }
-
   const scrollFn = (isSwup = false) => {
     const $rightside = document.getElementById('rightside')
     let initTop = window.scrollY || document.documentElement.scrollTop
@@ -78,12 +68,70 @@ document.addEventListener('DOMContentLoaded', () => {
     const isFixedNav = Boolean($header?.classList.contains('fixed'))
     const isShowPercent = GLOBAL_CONFIG.percent.rightside
     let isShortDoc = false
+    let docScrollable = 1
+    let lastScrollPercent = -1
+    let lastShowPercent = null
+    let navFixed = Boolean($header?.classList.contains('nav-fixed'))
+    let rightsideShown = Boolean($rightside?.classList.contains('rightside-show'))
+    let navVisible = Boolean($header?.classList.contains('nav-visible'))
     let flag = ''
 
+    const setNavFixed = active => {
+      if (navFixed === active) return
+      navFixed = active
+      $header?.classList.toggle('nav-fixed', active)
+    }
+
+    const setRightsideShown = active => {
+      if (rightsideShown === active) return
+      rightsideShown = active
+      $rightside?.classList.toggle('rightside-show', active)
+    }
+
     const setNavVisible = visible => {
+      if (navVisible === visible) return
+      navVisible = visible
       $header?.classList.toggle('nav-visible', visible)
       if (!isFixedNav) $sticky?.classList.toggle('nav-visible', visible)
     }
+
+    let percentTimer = 0
+    let lastPercentTick = 0
+    const flushRightsidePercent = () => {
+      percentTimer = 0
+      lastPercentTick = performance.now()
+      if (!goUpElement || !scrollPercentElement) return
+      const currentTop = window.scrollY || document.documentElement.scrollTop
+      const scrollPercent = Math.max(0, Math.min(100, Math.round((currentTop / docScrollable) * 100)))
+      const showPercent = scrollPercent < 95
+      if (showPercent !== lastShowPercent) {
+        lastShowPercent = showPercent
+        goUpElement.classList.toggle('show-percent', showPercent)
+      }
+      if (showPercent && scrollPercent !== lastScrollPercent) {
+        lastScrollPercent = scrollPercent
+        scrollPercentElement.textContent = scrollPercent
+      }
+    }
+
+    // 滚动百分比按 ~120ms 节流并附尾帧兜底，避免平滑滚动期间每帧写 DOM 抢占合成线程。
+    const scheduleRightsidePercent = immediate => {
+      if (!goUpElement || !scrollPercentElement) return
+      if (immediate) {
+        clearTimeout(percentTimer)
+        flushRightsidePercent()
+        return
+      }
+      const elapsed = performance.now() - lastPercentTick
+      if (elapsed >= 120) {
+        clearTimeout(percentTimer)
+        flushRightsidePercent()
+      } else if (!percentTimer) {
+        percentTimer = setTimeout(flushRightsidePercent, 120 - elapsed)
+      }
+    }
+
+    dragonfly.pageSignal.addEventListener('abort', () => { clearTimeout(percentTimer); percentTimer = 0 }, { once: true })
 
     const syncScrollUI = isInitial => {
       if (isShortDoc) return
@@ -93,8 +141,8 @@ document.addEventListener('DOMContentLoaded', () => {
       initTop = currentTop
       if (currentTop > 56) {
         if (flag === '') {
-          $header?.classList.add('nav-fixed')
-          $rightside?.classList.add('rightside-show')
+          setNavFixed(true)
+          setRightsideShown(true)
         }
 
         if (isInitial) {
@@ -114,23 +162,26 @@ document.addEventListener('DOMContentLoaded', () => {
         flag = ''
         // 兼容高分屏小数 scrollY（如 0.5px）以及在顶部 56px 内初次挂载或向下滚的情况，避免顶栏滞留漂浮。
         if (currentTop <= 2 || isInitial || delta > 0) {
-          $header?.classList.remove('nav-fixed')
+          setNavFixed(false)
           setNavVisible(false)
         }
-        $rightside?.classList.remove('rightside-show')
+        setRightsideShown(false)
       }
 
-      isShowPercent && rightsideScrollPercent(currentTop)
+      isShowPercent && scheduleRightsidePercent(isInitial)
     }
 
-    // 仅在文档尺寸变化时重测高度，避免滚动帧反复触发重排。
+    // 仅在文档尺寸变化时重测高度，避免滚动帧反复触发同步重排。
     const measureDocHeight = () => {
       const wasShort = isShortDoc
-      isShortDoc = document.body.scrollHeight <= window.innerHeight + 56
+      const winHeight = window.innerHeight
+      const docHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight)
+      docScrollable = Math.max(docHeight - winHeight, 1)
+      isShortDoc = document.body.scrollHeight <= winHeight + 56
       if (isShortDoc) {
         flag = ''
-        $rightside?.classList.add('rightside-show')
-        $header?.classList.remove('nav-fixed')
+        setRightsideShown(true)
+        setNavFixed(false)
         setNavVisible(false)
       } else if (wasShort) {
         syncScrollUI(true)
@@ -196,7 +247,7 @@ document.addEventListener('DOMContentLoaded', () => {
       newEle.type = 'button'
       newEle.className = 'exit-readmode'
       newEle.setAttribute('aria-label', 'Exit read mode')
-      newEle.innerHTML = '<i class="fas fa-sign-out-alt"></i>'
+      newEle.innerHTML = renderIcon(ICON_SIGN_OUT, 'fas fa-sign-out-alt')
       newEle.addEventListener('click', exitReadMode)
       $body.appendChild(newEle)
       dragonfly.addGlobalFn('pageCleanup', exitReadMode, 'exitReadMode')

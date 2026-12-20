@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
+import { renderIcon } from './shared/icons.js'
+import { ICON_COMMENTS, ICON_CHEVRON_LEFT, ICON_CHEVRON_RIGHT, ICON_CIRCLE_EXCLAMATION } from './shared/ui-icons.js'
 
 (() => {
   const sortDataByDate = data => data.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -135,7 +137,7 @@ import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
         const tags = item.tags?.map(tag => `<span class="shuoshuo-tag">${escapeHtml(tag)}</span>`).join('') || ''
         const commentLabel = escapeHtml(config.commentLabel || 'Comment')
         const commentButton = item.key && config.commentsEnabled
-          ? `<button type="button" class="shuoshuo-comment-btn" aria-label="${commentLabel}"><i class="fa-solid fa-comments"></i></button>`
+          ? `<button type="button" class="shuoshuo-comment-btn" aria-label="${commentLabel}">${renderIcon(ICON_COMMENTS, 'fa-solid fa-comments')}</button>`
           : ''
         const commentContainer = item.key
           ? `<div class="shuoshuo-comment no-comment" data-key="${escapeHtml(item.key)}"></div>`
@@ -230,10 +232,10 @@ import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
         nav = document.createElement('div')
         nav.className = 'shuoshuo-navigation'
         nav.innerHTML = `
-          <button type="button" class="shuoshuo-prev-btn"><i class="fa-solid fa-chevron-left"></i></button>
+          <button type="button" class="shuoshuo-prev-btn">${renderIcon(ICON_CHEVRON_LEFT, 'fa-solid fa-chevron-left')}</button>
           <span class="shuoshuo-page-info"></span>
           <input type="number" class="shuoshuo-page-input" min="1">
-          <button type="button" class="shuoshuo-next-btn"><i class="fa-solid fa-chevron-right"></i></button>
+          <button type="button" class="shuoshuo-next-btn">${renderIcon(ICON_CHEVRON_RIGHT, 'fa-solid fa-chevron-right')}</button>
         `
         article.insertAdjacentElement('afterend', nav)
         setupNavEvents(nav)
@@ -290,7 +292,7 @@ import { escapeHtml, safeUrl, safeMediaUrl } from './shared/html.js'
       } catch (error) {
         if (pageSignal.aborted || !article.isConnected) return
         console.error(error)
-        article.innerHTML = '<div class="shuoshuo-error"><i class="fa-solid fa-circle-exclamation"></i></div>'
+        article.innerHTML = `<div class="shuoshuo-error">${renderIcon(ICON_CIRCLE_EXCLAMATION, 'fa-solid fa-circle-exclamation')}</div>`
       }
     }
 

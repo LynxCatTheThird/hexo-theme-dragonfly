@@ -55,7 +55,7 @@ medium_zoom:
 mermaid:
   name: mermaid
   file: dist/mermaid.min.js
-  version: 12.4.1
+  version: 13.0.0
 twikoo:
   name: twikoo
   file: dist/twikoo.all.min.js

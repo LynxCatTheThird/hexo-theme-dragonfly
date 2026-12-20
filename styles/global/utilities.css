@@ -7,6 +7,43 @@
   border: 2px dashed var(--hr-border);
 }
 
+.df-svg-icon {
+  display: inline-block;
+  font-style: normal;
+  line-height: 1;
+  text-align: center;
+  contain: layout style;
+
+  & > svg {
+    display: inline-block;
+    height: 1em;
+    width: auto;
+    max-width: 100%;
+    vertical-align: -0.125em;
+    fill: currentColor;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  &.fa-fw { width: 1.25em; }
+  &.fa-xs { font-size: 0.75em; }
+  &.fa-sm { font-size: 0.875em; }
+  &.fa-lg { font-size: 1.25em; }
+  &.fa-2x { font-size: 2em; }
+  &.fa-3x { font-size: 3em; }
+  &.fa-spin { animation: df-fa-spin 2s linear infinite; }
+  &.fa-pulse { animation: df-fa-spin 1s steps(8) infinite; }
+  &.fa-shake { animation: df-fa-shake 1s linear infinite; }
+  &.fa-beat { animation: df-fa-beat 1s ease-in-out infinite; }
+  &.fa-bounce { animation: df-fa-bounce 1s cubic-bezier(0.28, 0.84, 0.42, 1) infinite; }
+  &.fa-fade { animation: df-fa-fade 1s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  &.fa-rotate-90 { transform: rotate(90deg); }
+  &.fa-rotate-180 { transform: rotate(180deg); }
+  &.fa-rotate-270 { transform: rotate(270deg); }
+  &.fa-flip-horizontal { transform: scale(-1, 1); }
+  &.fa-flip-vertical { transform: scale(1, -1); }
+}
+
 .scroll-down-effects {
   animation: scroll-down-effect 1.5s infinite;
 }
@@ -121,4 +158,33 @@
   25% { transform: translateY(-3px) scale(1.1) rotateZ(-5deg); }
   50% { transform: translateY(0) scale(1.05) rotateZ(0); }
   75% { transform: translateY(-1px) scale(1.02) rotateZ(2deg); }
+}
+@keyframes df-fa-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes df-fa-shake {
+  0% { transform: rotate(-15deg); }
+  4% { transform: rotate(15deg); }
+  8%, 24% { transform: rotate(-18deg); }
+  12%, 28% { transform: rotate(18deg); }
+  16% { transform: rotate(-22deg); }
+  20% { transform: rotate(22deg); }
+  32% { transform: rotate(-12deg); }
+  36% { transform: rotate(12deg); }
+  40%, 100% { transform: rotate(0deg); }
+}
+@keyframes df-fa-beat {
+  0%, 90% { transform: scale(1); }
+  45% { transform: scale(1.25); }
+}
+@keyframes df-fa-bounce {
+  0%, 64%, 100% { transform: scale(1, 1) translateY(0); }
+  10% { transform: scale(1.1, 0.9) translateY(0); }
+  30% { transform: scale(0.9, 1.1) translateY(-0.5em); }
+  50% { transform: scale(1.05, 0.95) translateY(0); }
+  57% { transform: scale(1, 1) translateY(-0.125em); }
+}
+@keyframes df-fa-fade {
+  50% { opacity: 0.4; }
 }

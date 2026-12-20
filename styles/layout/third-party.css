@@ -14,8 +14,7 @@
 .katex-display {
   overflow: auto hidden;
   padding: 5px;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
+  contain: layout style;
 }
 mjx-container {
   overflow-x: auto;
@@ -26,8 +25,7 @@ mjx-container {
 mjx-container[display] {
   display: block !important;
   min-width: auto !important;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 64px;
+  contain: layout style;
 }
 mjx-container:not([display]) {
   display: inline !important;

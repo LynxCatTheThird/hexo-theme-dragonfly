@@ -47,11 +47,17 @@ link(rel="canonical" href=urlNoIndex(null,config.pretty_urls.trailing_index,conf
 //- 网站验证。
 !=partial('includes/head/site_verification', {}, {cache: true})
 
+//- 首屏横幅图片预加载（CSS 背景图与内联 style 无法被预加载扫描器提前发现，显式声明高优先级预加载）。
+- var preloadBannerImg = resolveTopImg(page, globalPageType, theme)
+if isBgImageUrl(preloadBannerImg)
+  link(data-swup-theme rel="preload" as="image" href=url_for(preloadBannerImg) fetchpriority="high")
+
 //- 主题样式。
 link(data-swup-theme rel='stylesheet', href=url_for(theme.asset.main_css))
-link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
-noscript(data-swup-theme)
-  link(rel='stylesheet' href=url_for(theme.asset.fontawesome))
+if theme.icons && theme.icons.mode === 'font'
+  link(data-swup-theme rel='stylesheet' href=url_for(theme.asset.fontawesome) media="print" onload="this.media='all'")
+  noscript(data-swup-theme)
+    link(rel='stylesheet' href=url_for(theme.asset.fontawesome))
 
 if [6, 7].includes(theme.home.layout) && ['home', 'category', 'tag'].includes(globalPageType)
   link(rel='preload' as='script' href=url_for(theme.asset.egjs_infinitegrid))

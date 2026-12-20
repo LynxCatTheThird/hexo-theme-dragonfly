@@ -4,8 +4,61 @@ const fs = require('node:fs')
 const path = require('node:path')
 const crypto = require('node:crypto')
 const esbuild = require('esbuild')
+const { resolveFaIcon } = require('../scripts/common/icons')
 const root = path.resolve(__dirname, '..')
 const digest = data => crypto.createHash('sha256').update(data).digest('hex')
+
+// 浏览器动态创建或切换的 UI 图标清单：按具名导出供 esbuild 按 chunk 自动 tree-shaking。
+const UI_ICON_SPECS = {
+  ICON_SIGN_OUT: 'fas fa-sign-out-alt',
+  ICON_SEARCH: 'fas fa-search',
+  ICON_COMMENTS: 'fa-solid fa-comments',
+  ICON_CHEVRON_LEFT: 'fa-solid fa-chevron-left',
+  ICON_CHEVRON_RIGHT: 'fa-solid fa-chevron-right',
+  ICON_CIRCLE_EXCLAMATION: 'fa-solid fa-circle-exclamation',
+  ICON_FOLDER_OPEN: 'fas fa-folder-open',
+  ICON_ANGLE_LEFT: 'fas fa-angle-left',
+  ICON_ANGLE_RIGHT: 'fas fa-angle-right',
+  ICON_LOCK: 'fas fa-lock',
+  ICON_UNLOCK: 'fas fa-unlock',
+  ICON_FOLDER: 'fas fa-folder',
+  ICON_TIMES: 'fas fa-times',
+  ICON_HISTORY: 'fas fa-history',
+  ICON_ARROW_DOWN: 'fa-solid fa-arrow-down',
+  ICON_EYE: 'fas fa-eye',
+  ICON_EYE_SLASH: 'fas fa-eye-slash',
+  ICON_ANGLE_DOWN: 'fas fa-angle-down',
+  ICON_PASTE: 'fas fa-paste',
+  ICON_EXPAND: 'fa-solid fa-up-right-and-down-left-from-center',
+  ICON_COMPRESS: 'fa-solid fa-down-left-and-up-right-to-center',
+  ICON_ANGLE_DOUBLE_DOWN: 'fas fa-angle-double-down'
+}
+
+function buildUiIconsModuleSource () {
+  const lines = [
+    '// SPDX-License-Identifier: Apache-2.0',
+    '// 由 tools/build.cjs 自动从 @fortawesome/fontawesome-free 同步生成；请勿手动修改。'
+  ]
+  for (const [exportName, className] of Object.entries(UI_ICON_SPECS)) {
+    const icon = resolveFaIcon(className)
+    if (!icon) throw new Error(`Missing Font Awesome UI icon for ${exportName} (${className})`)
+    lines.push(`export const ${exportName} = ${JSON.stringify([icon.viewBox, icon.d])}`)
+  }
+  return lines.join('\n') + '\n'
+}
+
+function syncUiIconsModule () {
+  const filePath = path.join(root, 'browser/shared/ui-icons.js')
+  const expected = buildUiIconsModuleSource()
+  let current = null
+  try {
+    current = fs.readFileSync(filePath, 'utf8')
+  } catch {}
+  if (current !== expected) {
+    fs.writeFileSync(filePath, expected)
+  }
+  return expected
+}
 const entries = {
   main: 'main.js',
   utils: 'utils.js',
@@ -26,6 +79,7 @@ function build ({ development = false } = {}) {
   const mode = development ? 'development' : 'production'
   const target = path.join(root, 'dist/source/js/build', mode)
   const manifestPath = path.join(root, 'dist', `manifest-${mode}.json`)
+  syncUiIconsModule()
   const sources = fs.readdirSync(path.join(root, 'browser'), { recursive: true })
     .map(file => file.split(path.sep).join('/'))
     .filter(file => file.endsWith('.js'))

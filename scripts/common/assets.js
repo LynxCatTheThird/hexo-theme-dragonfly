@@ -84,13 +84,22 @@ const preconnect = (html, urls, siteURL) => {
   } catch {
     base = new URL('https://theme.invalid')
   }
-  const origins = new Set()
+  // origin -> boolean（true 表示需带 crossorigin，false 表示仅无凭据图片预加载）。
+  const origins = new Map()
   const existing = new Set()
-  const add = (url, target = origins) => {
+  const addExisting = url => {
     if (typeof url !== 'string' || !/^(?:https?:)?\/\//i.test(url)) return
     try {
       const { origin } = new URL(url, base)
-      if (origin !== base.origin) target.add(origin)
+      if (origin !== base.origin) existing.add(origin)
+    } catch { /* 无效地址不生成连接提示。 */ }
+  }
+  const addOrigin = (url, needsCors = true) => {
+    if (typeof url !== 'string' || !/^(?:https?:)?\/\//i.test(url)) return
+    try {
+      const { origin } = new URL(url, base)
+      if (origin === base.origin) return
+      if (!origins.has(origin) || needsCors) origins.set(origin, Boolean(origins.get(origin) || needsCors))
     } catch { /* 无效地址不生成连接提示。 */ }
   }
   // 延迟加载的组件把地址写入脚本或 data 属性；普通正文和外链不参与预连接。
@@ -99,11 +108,15 @@ const preconnect = (html, urls, siteURL) => {
   new Parser({
     onopentag (tag, attrs) {
       script = tag === 'script'
-      if (script) add(attrs.src)
+      if (script) addOrigin(attrs.src, true)
       if (tag === 'link') {
         const rel = (attrs.rel || '').toLowerCase().split(/\s+/)
-        if (rel.includes('preconnect')) add(attrs.href, existing)
-        if (rel.some(value => ['stylesheet', 'preload', 'modulepreload'].includes(value))) add(attrs.href)
+        if (rel.includes('preconnect')) addExisting(attrs.href)
+        if (rel.some(value => ['stylesheet', 'preload', 'modulepreload'].includes(value))) {
+          const isNoCorsImagePreload = rel.includes('preload') && !rel.includes('stylesheet') && !rel.includes('modulepreload') &&
+            (attrs.as || '').toLowerCase() === 'image' && !('crossorigin' in attrs)
+          addOrigin(attrs.href, !isNoCorsImagePreload)
+        }
       }
       for (const [key, value] of Object.entries(attrs)) {
         if (key.startsWith('data-')) configText.push(value)
@@ -113,8 +126,13 @@ const preconnect = (html, urls, siteURL) => {
     onclosetag (tag) { if (tag === 'script') script = false }
   }).end(html)
   const references = configText.join('\n')
-  for (const url of urls) if (url && references.includes(url)) add(url)
+  for (const url of urls) if (url && references.includes(url)) addOrigin(url, true)
   for (const origin of existing) origins.delete(origin)
-  return [...origins].map(origin => `<link rel="preconnect" href="${escapeHTML(origin).replace(/&#x2F;/g, '/')}" crossorigin>`).join('')
+  return [...origins.entries()].map(([origin, needsCors]) => {
+    const safeOrigin = escapeHTML(origin).replace(/&#x2F;/g, '/')
+    return needsCors
+      ? `<link rel="preconnect" href="${safeOrigin}" crossorigin>`
+      : `<link rel="preconnect" href="${safeOrigin}">`
+  }).join('')
 }
 module.exports = { internalAssets, providers, resolveAssets, preconnect }

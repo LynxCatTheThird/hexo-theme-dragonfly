@@ -2,6 +2,8 @@
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 // 共用原生搜索弹层与统一搜索控制器，各引擎仅负责索引加载与检索排序。
 import { escapeHtml, safeUrl } from '../shared/html.js'
+import { renderIcon } from '../shared/icons.js'
+import { ICON_FOLDER_OPEN, ICON_ANGLE_LEFT, ICON_ANGLE_RIGHT, ICON_LOCK, ICON_FOLDER, ICON_TIMES, ICON_HISTORY } from '../shared/ui-icons.js'
 import { highlightInlineText, highlightSearchWords } from './highlight.js'
 
 export { escapeHtml }
@@ -54,7 +56,7 @@ export const renderSearchMeta = (categories = [], tags = [], highlightTerms = []
       if (matched) anyCatMatched = true
       return `<button type="button" data-search-category="${escapeHtml(cat)}" class="search-meta-cat">${html}</button>`
     }).join('<span class="search-meta-sep" aria-hidden="true">/</span>')
-    parts.push(`<span class="search-meta-categories${anyCatMatched ? ' is-matched' : ''}"><i class="fas fa-folder-open" aria-hidden="true"></i><span>${catHtml}</span></span>`)
+    parts.push(`<span class="search-meta-categories${anyCatMatched ? ' is-matched' : ''}">${renderIcon(ICON_FOLDER_OPEN, 'fas fa-folder-open', 'aria-hidden="true"')}<span>${catHtml}</span></span>`)
   }
 
   if (tagList.length) {
@@ -118,12 +120,14 @@ export const renderSearchPagination = ($pagination, $paginationList, page, nbPag
   }
 
   // 生成上一页和下一页入口。
+  const prevIcon = renderIcon(ICON_ANGLE_LEFT, 'fas fa-angle-left')
+  const nextIcon = renderIcon(ICON_ANGLE_RIGHT, 'fas fa-angle-right')
   const prevLink = isFirstPage
-    ? '<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Previous Page"><i class="fas fa-angle-left"></i></span>'
-    : `<a class="ais-Pagination-link" aria-label="Previous Page" href="#" data-page="${page - 1}"><i class="fas fa-angle-left"></i></a>`
+    ? `<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Previous Page">${prevIcon}</span>`
+    : `<a class="ais-Pagination-link" aria-label="Previous Page" href="#" data-page="${page - 1}">${prevIcon}</a>`
   const nextLink = isLastPage
-    ? '<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Next Page"><i class="fas fa-angle-right"></i></span>'
-    : `<a class="ais-Pagination-link" aria-label="Next Page" href="#" data-page="${page + 1}"><i class="fas fa-angle-right"></i></a>`
+    ? `<span class="ais-Pagination-link ais-Pagination-link--disabled" aria-label="Next Page">${nextIcon}</span>`
+    : `<a class="ais-Pagination-link" aria-label="Next Page" href="#" data-page="${page + 1}">${nextIcon}</a>`
 
   $paginationList.innerHTML = `<li class="ais-Pagination-item ais-Pagination-item--previousPage ${isFirstPage ? 'ais-Pagination-item--disabled' : ''}">${prevLink}</li>${parts.join('')}<li class="ais-Pagination-item ais-Pagination-item--nextPage ${isLastPage ? 'ais-Pagination-item--disabled' : ''}">${nextLink}</li>`
   $pagination.style.display = visible ? '' : 'none'
@@ -235,7 +239,7 @@ export const bindSearchTriggers = (open, onPrefetch) => {
 const renderItemHtml = (item, itemNumber) => {
   const safeHref = safeSearchUrl(item.href)
   if (!safeHref) return ''
-  const lockIcon = item.encrypted ? '<i class="fas fa-lock search-result-lock" aria-hidden="true"></i> ' : ''
+  const lockIcon = item.encrypted ? `${renderIcon(ICON_LOCK, 'fas fa-lock search-result-lock', 'aria-hidden="true"')} ` : ''
   const metaHtml = renderSearchMeta(item.categories, item.tags, item.highlightTerms)
   const subs = Array.isArray(item.subResults) ? item.subResults.filter(s => s && safeSearchUrl(s.href)) : []
 
@@ -329,11 +333,11 @@ export const mountSearchController = ({
 
     for (const cat of cats) {
       const active = activeCategory === cat
-      parts.push(`<button type="button" class="search-filter-chip${active ? ' is-active' : ''}" data-filter-category="${escapeHtml(cat)}" aria-pressed="${active}"><i class="fas fa-folder" aria-hidden="true"></i><span>${escapeHtml(cat)}</span></button>`)
+      parts.push(`<button type="button" class="search-filter-chip${active ? ' is-active' : ''}" data-filter-category="${escapeHtml(cat)}" aria-pressed="${active}">${renderIcon(ICON_FOLDER, 'fas fa-folder', 'aria-hidden="true"')}<span>${escapeHtml(cat)}</span></button>`)
     }
 
     if (activeTag) {
-      parts.push(`<button type="button" class="search-filter-chip is-active is-tag-filter" data-clear-tag aria-pressed="true"><span>#${escapeHtml(activeTag)}</span><i class="fas fa-times" aria-hidden="true"></i></button>`)
+      parts.push(`<button type="button" class="search-filter-chip is-active is-tag-filter" data-clear-tag aria-pressed="true"><span>#${escapeHtml(activeTag)}</span>${renderIcon(ICON_TIMES, 'fas fa-times', 'aria-hidden="true"')}</button>`)
     }
 
     $filters.innerHTML = parts.join('')
@@ -360,7 +364,7 @@ export const mountSearchController = ({
       const clearLabel = escapeHtml(languages.clear_history || 'Clear')
       const titleLabel = escapeHtml(languages.recent_searches || 'Recent searches')
       const itemsHtml = history.map(term => (
-        `<li class="search-history-row"><button type="button" class="search-history-item" data-history-query="${escapeHtml(term)}"><i class="fas fa-history" aria-hidden="true"></i><span>${escapeHtml(term)}</span></button><button type="button" class="search-history-remove" data-history-remove="${escapeHtml(term)}" aria-label="${clearLabel} ${escapeHtml(term)}"><i class="fas fa-times" aria-hidden="true"></i></button></li>`
+        `<li class="search-history-row"><button type="button" class="search-history-item" data-history-query="${escapeHtml(term)}">${renderIcon(ICON_HISTORY, 'fas fa-history', 'aria-hidden="true"')}<span>${escapeHtml(term)}</span></button><button type="button" class="search-history-remove" data-history-remove="${escapeHtml(term)}" aria-label="${clearLabel} ${escapeHtml(term)}">${renderIcon(ICON_TIMES, 'fas fa-times', 'aria-hidden="true"')}</button></li>`
       )).join('')
       blocks.push(`<section class="search-zero-section"><div class="search-zero-head"><span class="search-zero-title">${titleLabel}</span><button type="button" class="search-history-clear" data-history-clear>${clearLabel}</button></div><ul class="search-history-list">${itemsHtml}</ul></section>`)
     }

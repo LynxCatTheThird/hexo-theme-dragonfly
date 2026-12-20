@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+import { renderIcon } from './shared/icons.js'
+import { ICON_SEARCH } from './shared/ui-icons.js'
+
 (() => {
   let mermaidRenderSeq = 0
   const parseViewBox = viewBox => {
@@ -31,6 +34,14 @@
   }
 
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v))
+
+  const getMermaidSvgs = wrap => Array.from(wrap.querySelectorAll(':scope > svg, :scope > .mermaid-svg > svg'))
+
+  const getActiveMermaidSvg = wrap => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark'
+    const themed = wrap.querySelector(isDark ? ':scope > .mermaid-svg-dark > svg' : ':scope > .mermaid-svg-light > svg')
+    return themed || wrap.querySelector(':scope > .mermaid-svg > svg, :scope > svg')
+  }
 
   const openSvgInNewTab = ({ source, initViewBox }) => {
     let clone = null
@@ -73,7 +84,7 @@
   }
 
   const attachMermaidViewerButton = wrap => {
-    let btn = wrap.querySelector('.mermaid-open-btn')
+    let btn = wrap.querySelector(':scope > .mermaid-open-btn')
     if (!btn) {
       btn = document.createElement('button')
       btn.type = 'button'
@@ -81,13 +92,19 @@
       wrap.appendChild(btn)
     }
 
-    btn.innerHTML = '<i class="fas fa-search fa-fw" aria-hidden="true"></i>'
+    btn.innerHTML = renderIcon(ICON_SEARCH, 'fas fa-search fa-fw', 'aria-hidden="true"')
 
     if (!btn.__mermaidViewerBound) {
       btn.addEventListener('click', e => {
         e.preventDefault()
         e.stopPropagation()
-        const svg = wrap.__mermaidOriginalSvg || wrap.querySelector('svg')
+        if (wrap.dataset.mermaidSsr === '1') {
+          const activeSvg = getActiveMermaidSvg(wrap)
+          if (!activeSvg) return
+          openSvgInNewTab({ source: activeSvg, initViewBox: activeSvg.__mermaidInitViewBox || getSvgViewBox(activeSvg) })
+          return
+        }
+        const svg = wrap.__mermaidOriginalSvg || getActiveMermaidSvg(wrap)
         if (!svg) return
         openSvgInNewTab({ source: svg, initViewBox: wrap.__mermaidInitViewBox })
       })
@@ -103,24 +120,12 @@
     return [nx, ny, w, h]
   }
 
-  const initMermaidGestures = (wrap, pageSignal) => {
-    if (wrap.__mermaidAbortController) {
-      wrap.__mermaidAbortController.abort()
-      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
-    }
-    const ac = new AbortController()
-    pageSignal.addEventListener('abort', () => {
-      ac.abort()
-      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
-    }, { once: true })
-    wrap.__mermaidAbortController = ac
-
-    const svg = wrap.querySelector('svg')
-    if (!svg) return
-
-    const initVb = getSvgViewBox(svg)
+  const bindSvgGestures = (wrap, svg, ac) => {
+    const initVb = svg.__mermaidInitViewBox || getSvgViewBox(svg)
+    svg.__mermaidInitViewBox = initVb
+    let curVb = initVb.slice()
     wrap.__mermaidInitViewBox = initVb
-    wrap.__mermaidCurViewBox = initVb.slice()
+    wrap.__mermaidCurViewBox = curVb
     setSvgViewBox(svg, initVb)
     svg.style.touchAction = 'none'
 
@@ -150,10 +155,18 @@
 
     let pendingVb = null
     let rafId = null
+    ac.signal.addEventListener('abort', () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+    }, { once: true })
+
     const applyVb = () => {
       if (pendingVb) {
-        wrap.__mermaidCurViewBox = pendingVb
-        setSvgViewBox(svg, pendingVb)
+        curVb = pendingVb
+        wrap.__mermaidCurViewBox = curVb
+        setSvgViewBox(svg, curVb)
         pendingVb = null
       }
       rafId = null
@@ -178,7 +191,6 @@
     const onPointerDown = e => {
       if (e.pointerType === 'mouse' && e.button !== 0) return
       svg.setPointerCapture(e.pointerId)
-      const curVb = wrap.__mermaidCurViewBox
       state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
       if (state.pointers.size === 1) {
         state.startVb = curVb.slice()
@@ -194,7 +206,6 @@
     const onPointerMove = e => {
       if (!state.pointers.has(e.pointerId)) return
       state.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
-      const curVb = wrap.__mermaidCurViewBox
       const rect = getRect()
       if (!rect.width || !rect.height) return
       if (state.pointers.size === 1 && state.startVb) {
@@ -242,7 +253,6 @@
       else if (e.deltaMode === 2) delta *= 400
 
       const zoomFactor = Math.pow(1.001, delta)
-      const curVb = wrap.__mermaidCurViewBox
       const rect = getRect()
       if (!rect.width || !rect.height) return
       const px = curVb[0] + (e.clientX - rect.left) * (curVb[2] / rect.width)
@@ -251,8 +261,7 @@
     }
 
     const onDblClick = () => {
-      const init = wrap.__mermaidInitViewBox
-      if (init) setCurVb(init)
+      setCurVb(initVb)
     }
 
     svg.addEventListener('pointerdown', onPointerDown, { signal: ac.signal })
@@ -261,6 +270,36 @@
     svg.addEventListener('pointercancel', onPointerUpOrCancel, { signal: ac.signal })
     svg.addEventListener('wheel', onWheel, { passive: false, signal: ac.signal })
     svg.addEventListener('dblclick', onDblClick, { signal: ac.signal })
+  }
+
+  const initMermaidGestures = (wrap, pageSignal) => {
+    if (wrap.__mermaidAbortController) {
+      wrap.__mermaidAbortController.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }
+    const ac = new AbortController()
+    pageSignal.addEventListener('abort', () => {
+      ac.abort()
+      if (wrap.__mermaidRafId) cancelAnimationFrame(wrap.__mermaidRafId)
+    }, { once: true })
+    wrap.__mermaidAbortController = ac
+
+    const svgs = getMermaidSvgs(wrap)
+    if (!svgs.length) return
+    svgs.forEach(svg => bindSvgGestures(wrap, svg, ac))
+  }
+
+  const enhanceSsrMermaid = (items, config, pageSignal) => {
+    items.forEach(item => {
+      if (pageSignal.aborted || !item.isConnected) return
+      const alreadyBound = item.__mermaidSsrBound &&
+        (!config.zoom_pan || (item.__mermaidAbortController && !item.__mermaidAbortController.signal.aborted))
+      if (!alreadyBound) {
+        if (config.zoom_pan) initMermaidGestures(item, pageSignal)
+        item.__mermaidSsrBound = true
+      }
+      if (config.open_in_new_tab) attachMermaidViewerButton(item)
+    })
   }
 
   const codeToMermaid = $article => {
@@ -288,9 +327,10 @@
 
   const renderSingleMermaid = async (item, index, theme, config, pageSignal) => {
     if (pageSignal.aborted || !item.isConnected) return
-    const mermaidSrc = item.firstElementChild
+    const mermaidSrc = item.querySelector(':scope > .mermaid-src')
+    if (!mermaidSrc) return
     const renderKey = JSON.stringify([theme, mermaidSrc.dataset.config, mermaidSrc.textContent])
-    if (item.__mermaidRenderKey === renderKey && (item.querySelector('svg') || item.__mermaidPending)) return
+    if (item.__mermaidRenderKey === renderKey && (getActiveMermaidSvg(item) || item.__mermaidPending)) return
     item.__mermaidRenderKey = renderKey
     item.__mermaidPending = true
     const renderId = item.__mermaidRenderId = (item.__mermaidRenderId || 0) + 1
@@ -298,8 +338,8 @@
     if (item.__mermaidAbortController) {
       item.__mermaidAbortController.abort()
     }
-    item.querySelector('svg')?.remove()
-    item.querySelector('.mermaid-error')?.remove()
+    item.querySelector(':scope > svg')?.remove()
+    item.querySelector(':scope > .mermaid-error')?.remove()
 
     let blockConfig = {}
     try {
@@ -310,7 +350,7 @@
     }
     if (!blockConfig.theme) blockConfig.theme = theme
 
-    const mermaidDefinition = `%%{init: ${JSON.stringify(blockConfig)}}%%\n${mermaidSrc.textContent}`
+    const rawSource = mermaidSrc.textContent
     const mermaidID = `mermaid-${++mermaidRenderSeq}`
 
     const renderMermaid = svg => {
@@ -333,7 +373,11 @@
     }
 
     try {
-      const renderFn = window.mermaid.render(mermaidID, mermaidDefinition)
+      // Mermaid v13 通过第三参数 { config } 传递单块配置；若自定义 CDN 回退到 v11/v12 则回退至 %%{init}%% 指令。
+      const useV13Options = typeof window.mermaid?.createMermaid === 'function' || window.mermaid?.mermaidAPI == null
+      const renderFn = useV13Options
+        ? window.mermaid.render(mermaidID, rawSource, { config: blockConfig })
+        : window.mermaid.render(mermaidID, `%%{init: ${JSON.stringify(blockConfig)}}%%\n${rawSource}`)
       if (typeof renderFn === 'string') {
         renderMermaid(renderFn)
       } else {
@@ -409,10 +453,16 @@
     const pageSignal = dragonfly.pageSignal
 
     if (config.code_write) codeToMermaid($article)
-    const $mermaid = $article.querySelectorAll('.mermaid-wrap')
-    if (!$mermaid.length) return
+    const allItems = Array.from($article.querySelectorAll('.mermaid-wrap'))
+    if (!allItems.length) return
 
-    const runMermaidFn = () => { if (!pageSignal.aborted) runMermaid($mermaid, config, pageSignal, options) }
+    const ssrItems = allItems.filter(item => item.dataset.mermaidSsr === '1')
+    const clientItems = allItems.filter(item => item.dataset.mermaidSsr !== '1' && item.querySelector(':scope > .mermaid-src'))
+
+    if (ssrItems.length) enhanceSsrMermaid(ssrItems, config, pageSignal)
+    if (!clientItems.length) return
+
+    const runMermaidFn = () => { if (!pageSignal.aborted) runMermaid(clientItems, config, pageSignal, options) }
     if (typeof window.mermaid?.render === 'function') {
       runMermaidFn()
     } else {

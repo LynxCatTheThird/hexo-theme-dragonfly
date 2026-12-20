@@ -93,6 +93,7 @@
 script(data-swup-theme).
   const GLOBAL_CONFIG = {
     root: !{safeJSON(config.root || '/')},
+    iconMode: !{safeJSON(theme.icons && theme.icons.mode === 'font' ? 'font' : 'svg')},
     minisearch: !{safeJSON(minisearch)},
     fuse: !{safeJSON(fuse)},
     pagefind: !{safeJSON(pagefind)},

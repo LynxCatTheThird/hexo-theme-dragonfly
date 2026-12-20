@@ -110,6 +110,15 @@ test('预连接跟随注入资源和导航配置，保留手动提示并跳过�
     '<link rel="preconnect" href="https://custom.test" crossorigin><link rel="preconnect" href="https://nav.test" crossorigin>')
 })
 
+test('纯图片预加载生成不带 crossorigin 的 preconnect，同源含 CORS 资源时自动升级去重', () => {
+  const imgOnly = '<link rel="preload" as="image" href="https://img.test/hero.webp" fetchpriority="high">'
+  assert.equal(preconnect(imgOnly, [], 'https://blog.test'), '<link rel="preconnect" href="https://img.test">')
+  const corsImg = '<link rel="preload" as="image" href="https://img.test/hero.webp" crossorigin>'
+  assert.equal(preconnect(corsImg, [], 'https://blog.test'), '<link rel="preconnect" href="https://img.test" crossorigin>')
+  const mixed = '<link rel="preload" as="image" href="https://cdn.test/hero.webp"><link rel="stylesheet" href="https://cdn.test/a.css">'
+  assert.equal(preconnect(mixed, [], 'https://blog.test'), '<link rel="preconnect" href="https://cdn.test" crossorigin>')
+})
+
 test('plugins.yml 与 package.json 的重叠依赖版本完全同步且不含已移除的旧依赖', () => {
   const fs = require('node:fs')
   const path = require('node:path')

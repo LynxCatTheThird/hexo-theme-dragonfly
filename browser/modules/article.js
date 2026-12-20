@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 import { escapeHtml } from '../shared/html.js'
+import { renderIcon, updateIcon } from '../shared/icons.js'
+import { ICON_ANGLE_DOWN, ICON_PASTE, ICON_EXPAND, ICON_COMPRESS, ICON_ANGLE_DOUBLE_DOWN } from '../shared/ui-icons.js'
 
 const addHighlightTool = $article => {
   const highLight = GLOBAL_CONFIG.highlight
@@ -18,14 +20,14 @@ const addHighlightTool = $article => {
 
   const highlightShrinkClass = codeShrink === true ? 'closed' : ''
   const highlightShrinkEle = codeShrink !== undefined
-    ? `<i class="fas fa-angle-down expand" role="button" tabindex="0" aria-label="Toggle code block" aria-expanded="${codeShrink === true ? 'false' : 'true'}"></i>`
+    ? renderIcon(ICON_ANGLE_DOWN, 'fas fa-angle-down expand', `role="button" tabindex="0" aria-label="Toggle code block" aria-expanded="${codeShrink === true ? 'false' : 'true'}"`)
     : ''
   const highlightCopyEle = enableCopy
-    ? '<i class="fas fa-paste copy-button" role="button" tabindex="0" aria-label="Copy code"></i>'
+    ? renderIcon(ICON_PASTE, 'fas fa-paste copy-button', 'role="button" tabindex="0" aria-label="Copy code"')
     : ''
   const highlightMacStyleEle = '<div class="mac-style" aria-hidden="true"><div class="mac-close"></div><div class="mac-minimize"></div><div class="mac-maximize"></div></div>'
   const highlightFullpageEle = enableFullpage
-    ? '<i class="fa-solid fa-up-right-and-down-left-from-center fullpage-button" role="button" tabindex="0" aria-label="Toggle fullscreen code block" aria-pressed="false"></i>'
+    ? renderIcon(ICON_EXPAND, 'fa-solid fa-up-right-and-down-left-from-center fullpage-button', 'role="button" tabindex="0" aria-label="Toggle fullscreen code block" aria-pressed="false"')
     : ''
 
   const alertInfo = (ele, text) => {
@@ -116,8 +118,11 @@ const addHighlightTool = $article => {
 
     document.body.style.overflow = isFullpage ? 'hidden' : ''
     if (isFullpage) dragonfly.addGlobalFn('pageCleanup', () => { document.body.style.overflow = '' }, 'codeFullpage')
-    clickEle.classList.toggle('fa-down-left-and-up-right-to-center', isFullpage)
-    clickEle.classList.toggle('fa-up-right-and-down-left-from-center', !isFullpage)
+    updateIcon(
+      clickEle,
+      isFullpage ? ICON_COMPRESS : ICON_EXPAND,
+      `fa-solid ${isFullpage ? 'fa-down-left-and-up-right-to-center' : 'fa-up-right-and-down-left-from-center'} fullpage-button`
+    )
     clickEle.setAttribute('aria-pressed', isFullpage ? 'true' : 'false')
   }
 
@@ -205,7 +210,7 @@ const addHighlightTool = $article => {
       ele.setAttribute('tabindex', '0')
       ele.setAttribute('aria-label', 'Expand code block')
       ele.setAttribute('aria-expanded', 'false')
-      ele.innerHTML = '<i class="fas fa-angle-double-down"></i>'
+      ele.innerHTML = renderIcon(ICON_ANGLE_DOUBLE_DOWN, 'fas fa-angle-double-down')
       dragonfly.addPageEventListener(ele, 'click', expandCode)
       dragonfly.addPageEventListener(ele, 'keydown', expandCodeKey)
       fragment.appendChild(ele)
@@ -214,7 +219,6 @@ const addHighlightTool = $article => {
     isWrappedHighlight ? item.insertBefore(fragment, item.firstChild) : item.parentNode.insertBefore(fragment, item)
   }
 
-  const mountedFigures = []
   $figureHighlight.forEach(item => {
     if (item.dataset.dfCodeMounted === '1') return
     item.dataset.dfCodeMounted = '1'
@@ -222,8 +226,6 @@ const addHighlightTool = $article => {
     if (!isWrappedHighlight) {
       dragonfly.wrap(item, 'figure', { class: 'highlight default' })
     }
-    const figureEl = isWrappedHighlight ? item : item.parentElement
-    if (figureEl) mountedFigures.push(figureEl)
 
     if (!enableLang) {
       createEle('', item)
@@ -241,18 +243,6 @@ const addHighlightTool = $article => {
     }
     createEle(`<div class="code-lang">${escapeHtml(langName)}</div>`, item)
   })
-
-  // 批量读取初始渲染高度后开启 content-visibility: auto，跳过屏外 Shiki/Highlight 代码块的样式重算与绘制。
-  if (mountedFigures.length >= 2) {
-    const heights = mountedFigures.map(el => el.offsetHeight)
-    mountedFigures.forEach((el, idx) => {
-      const h = heights[idx]
-      if (h > 0) {
-        el.style.containIntrinsicSize = `auto ${h}px`
-        el.classList.add('df-cv')
-      }
-    })
-  }
 }
 
 const safeDecodeURI = value => {
@@ -341,6 +331,14 @@ const scrollFnToDo = ($article, mountSignal) => {
   let activeHeadingId = null
   let activeTocItem = null
   let activeParentItems = []
+  let tocScrollFrame = 0
+  const scheduleAutoScrollToc = target => {
+    if (tocScrollFrame) cancelAnimationFrame(tocScrollFrame)
+    tocScrollFrame = requestAnimationFrame(() => {
+      tocScrollFrame = 0
+      if (!mountSignal.aborted && target?.isConnected) autoScrollToc(target)
+    })
+  }
 
   const updateTocUI = currentId => {
     const normalizedId = currentId || ''
@@ -366,7 +364,7 @@ const scrollFnToDo = ($article, mountSignal) => {
 
     targetLink.classList.add('active')
     activeTocItem = targetLink
-    setTimeout(() => { if (!mountSignal.aborted && targetLink.isConnected) autoScrollToc(targetLink) }, 0)
+    scheduleAutoScrollToc(targetLink)
 
     if (!isExpand) {
       let parent = targetLink.parentNode
@@ -380,49 +378,99 @@ const scrollFnToDo = ($article, mountSignal) => {
     }
   }
 
+  let winHeight = window.innerHeight
   let bottomThreshold = document.documentElement.scrollHeight - 10
-  const updateBottomThreshold = () => { bottomThreshold = document.documentElement.scrollHeight - 10 }
+  let articleTop = 0
+  let articleScrollable = 1
+  let headerTops = []
+  let lastTocPercent = -1
+
+  // 仅在尺寸或内容高度变化时集中测量正文与全部标题位置，滚动帧内零强制同步重排。
+  const updateLayoutMetrics = () => {
+    const scrollTop = window.scrollY || document.documentElement.scrollTop
+    winHeight = window.innerHeight
+    bottomThreshold = document.documentElement.scrollHeight - 10
+    articleTop = $article.getBoundingClientRect().top + scrollTop
+    articleScrollable = Math.max($article.clientHeight - winHeight, 1)
+    headerTops = headers.map(el => el.getBoundingClientRect().top + scrollTop)
+  }
+
   let articleResizeObserver = null
   if (typeof ResizeObserver === 'function') {
-    articleResizeObserver = new ResizeObserver(updateBottomThreshold)
+    articleResizeObserver = new ResizeObserver(updateLayoutMetrics)
     articleResizeObserver.observe(document.body)
   }
-  dragonfly.addPageEventListener(window, 'resize', updateBottomThreshold, { passive: true, signal: mountSignal })
+  dragonfly.addPageEventListener(window, 'resize', updateLayoutMetrics, { passive: true, signal: mountSignal })
+  updateLayoutMetrics()
 
   const syncActiveHeading = () => {
     const currentTop = window.scrollY || document.documentElement.scrollTop
 
     if (isToc && GLOBAL_CONFIG.percent.toc && $tocPercentage) {
-      $tocPercentage.textContent = dragonfly.getScrollPercent(currentTop, $article, false)
+      const percent = Math.max(0, Math.min(100, Math.round(((currentTop - articleTop) / articleScrollable) * 100)))
+      if (percent !== lastTocPercent) {
+        lastTocPercent = percent
+        $tocPercentage.textContent = percent
+      }
     }
 
     if (currentTop <= 0) {
       updateTocUI('')
       return
     }
-    if (currentTop + window.innerHeight >= bottomThreshold) {
+    if (currentTop + winHeight >= bottomThreshold) {
       updateTocUI(headers[headers.length - 1].id)
       return
     }
 
-    // 避开 60px 顶栏并留出缓冲，取最后一个到达视口激活线上方的标题，兼顾快滚与向上回滚。
-    const activationOffset = 100
-    let activeId = ''
-    for (let i = 0; i < headers.length; i++) {
-      if (headers[i].getBoundingClientRect().top <= activationOffset) {
-        activeId = headers[i].id
+    // 避开 60px 顶栏并留出缓冲，在缓存标题坐标上二分查找最后一个已过激活线的标题，零 DOM 几何读取。
+    const targetPos = currentTop + 100
+    let lo = 0
+    let hi = headerTops.length - 1
+    let idx = -1
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1
+      if (headerTops[mid] <= targetPos) {
+        idx = mid
+        lo = mid + 1
       } else {
-        break
+        hi = mid - 1
       }
     }
-    updateTocUI(activeId)
+    updateTocUI(idx >= 0 ? headers[idx].id : '')
   }
 
-  const scrollHandler = dragonfly.rafThrottle(syncActiveHeading)
+  // 目录高亮与阅读百分比按 ~120ms 节流并附尾帧兜底，让平滑滚动尽可能留在 GPU 合成线程运行。
+  let tocThrottleTimer = 0
+  let lastTocTick = 0
+  const flushTocSync = () => {
+    tocThrottleTimer = 0
+    lastTocTick = performance.now()
+    if (!mountSignal.aborted) syncActiveHeading()
+  }
+  const scrollHandler = () => {
+    const elapsed = performance.now() - lastTocTick
+    if (elapsed >= 120) {
+      clearTimeout(tocThrottleTimer)
+      flushTocSync()
+    } else if (!tocThrottleTimer) {
+      tocThrottleTimer = setTimeout(flushTocSync, 120 - elapsed)
+    }
+  }
   dragonfly.addPageEventListener(window, 'scroll', scrollHandler, { passive: true, signal: mountSignal })
+  dragonfly.addPageEventListener(window, 'scrollend', () => {
+    clearTimeout(tocThrottleTimer)
+    flushTocSync()
+  }, { passive: true, signal: mountSignal })
   syncActiveHeading()
 
   const disconnectObserver = () => {
+    clearTimeout(tocThrottleTimer)
+    tocThrottleTimer = 0
+    if (tocScrollFrame) {
+      cancelAnimationFrame(tocScrollFrame)
+      tocScrollFrame = 0
+    }
     articleResizeObserver?.disconnect()
   }
   mountSignal.addEventListener('abort', disconnectObserver, { once: true })

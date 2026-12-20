@@ -81,6 +81,15 @@ const server = http.createServer((req, res) => {
         }
       }
       assert.ok(!requests.some(url => /\/(mathjax|katex)\/.*\.js/.test(url)), 'SSR must not download a math runtime')
+      if (engine === 'katex') {
+        const ssrMermaid = staticPage.locator('.mermaid-wrap[data-mermaid-ssr="1"]')
+        assert.equal(await ssrMermaid.count(), 1, 'Mermaid SSR diagram must be pre-rendered in HTML')
+        const lightSvg = ssrMermaid.locator('.mermaid-svg-light > svg')
+        assert.ok(await lightSvg.isVisible(), 'Mermaid SSR light SVG must be visible without JavaScript')
+        const mmdBox = await lightSvg.boundingBox()
+        assert.ok(mmdBox && mmdBox.width > 40 && mmdBox.height > 20, 'Mermaid SSR SVG must have real dimensions without JavaScript')
+        assert.equal(await ssrMermaid.locator('.mermaid-svg-dark').evaluate(el => getComputedStyle(el).display), 'none')
+      }
       await staticPage.close()
     }
     await nojs.close()
@@ -99,7 +108,7 @@ const server = http.createServer((req, res) => {
     }
     const page = await context.newPage()
     const errors = [], forbiddenRequests = []
-    let chartRequests = 0
+    let chartRequests = 0, mermaidCdnRequests = 0
     const moduleRequests = new Map()
     page.on('pageerror', e => errors.push(e.message))
     page.on('console', msg => {
@@ -109,6 +118,7 @@ const server = http.createServer((req, res) => {
     page.on('request', r => {
       if (forbidden.test(r.url())) forbiddenRequests.push(r.url())
       if (/\/echarts(?:\/|@)/.test(r.url())) chartRequests++
+      if (/mermaid(?:\.min)?\.js(?:\?|$)/.test(r.url())) mermaidCdnRequests++
       if (/\/js\/build\/.*\.js(?:\?|$)/.test(r.url())) moduleRequests.set(r.url(), (moduleRequests.get(r.url()) || 0) + 1)
     })
     await page.route('**/*', r => r.request().resourceType() === 'image' ? r.abort() : r.fallback())
@@ -314,6 +324,21 @@ const server = http.createServer((req, res) => {
     await ready()
     assert.ok(await page.evaluate(() => [...document.querySelectorAll('.echarts-container')].every((el, i) => echarts.getInstanceByDom(el) === window.__oldCharts[i])), 'Repeated init after decryption must reuse instances')
     assert.ok(await page.evaluate(() => Chart.getChart(document.querySelector('.chartjs-wrap canvas')) === __otherComponents.chart && document.querySelector('.mermaid-wrap svg') === __otherComponents.mermaid), 'Repeated decryption must reuse Chart.js and Mermaid output')
+    assert.equal(mermaidCdnRequests, 0, 'Mermaid SSR mode must not fetch mermaid.min.js from CDN')
+    assert.ok(await page.evaluate(() => {
+      const wrap = document.querySelector('.mermaid-wrap[data-mermaid-ssr="1"]')
+      if (!wrap) return false
+      const light = wrap.querySelector('.mermaid-svg-light')
+      const dark = wrap.querySelector('.mermaid-svg-dark')
+      const prevTheme = document.documentElement.getAttribute('data-theme')
+      document.documentElement.setAttribute('data-theme', 'light')
+      const lightModeOk = getComputedStyle(light).display !== 'none' && getComputedStyle(dark).display === 'none'
+      document.documentElement.setAttribute('data-theme', 'dark')
+      const darkModeOk = getComputedStyle(light).display === 'none' && getComputedStyle(dark).display !== 'none'
+      if (prevTheme) document.documentElement.setAttribute('data-theme', prevTheme)
+      else document.documentElement.removeAttribute('data-theme')
+      return lightModeOk && darkModeOk && Boolean(wrap.__mermaidAbortController)
+    }), 'Mermaid SSR must switch light/dark SVGs purely via CSS and attach gesture controller')
     assert.deepEqual(errors, [])
     assert.deepEqual(forbiddenRequests, [])
     console.log('PASS: first navigation, metadata, dark mode, disposal, repeated navigation, direct load, decryption init, removed integrations')
