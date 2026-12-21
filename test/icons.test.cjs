@@ -111,6 +111,8 @@ test('compileStyles 在 svg 模式下不输出 Font Awesome 字体族并生成 S
   assert.ok(!svgCss.includes('Font Awesome 7 Free'), 'svg mode should not reference FA webfont')
   assert.ok(svgCss.includes('data:image/svg+xml'), 'svg mode should emit SVG mask data URIs')
   assert.ok(svgCss.includes('.df-svg-icon'), 'svg mode should include .df-svg-icon base rules')
+  assert.ok(!svgCss.includes('.note:not(.no-icon):before{'), 'untyped notes must not render unmasked solid square')
+  assert.ok(svgCss.includes('.note.default:not(.no-icon):not(.icon-padding):before'), 'typed notes keep SVG mask icon and skip custom icon-padding')
 
   const customGlyphCss = compileStyles({
     themeConfig: {

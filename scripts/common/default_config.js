@@ -453,8 +453,9 @@ module.exports = {
       },
       theme: {
         light: null,
-        dark: 'dark'
+        dark: 'dragonfly-dark'
       },
+      legend_position: 'bottom',
       option: {
         animation: false
       }
@@ -468,7 +469,7 @@ module.exports = {
       },
       border_color: {
         light: 'rgba(0, 0, 0, 0.1)',
-        dark: 'rgba(255, 255, 255, 0.2)'
+        dark: 'rgba(255, 255, 255, 0.1)'
       },
       scale_ticks_backdrop_color: {
         light: 'transparent',

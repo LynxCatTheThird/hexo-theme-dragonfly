@@ -570,7 +570,10 @@ charts:
       renderer: canvas
     theme:
       light: null
-      dark: dark
+      # 内置 dragonfly-dark 透明中性灰暗色主题，也可设为 ECharts 原生 dark。
+      dark: dragonfly-dark
+    # 未显式指定位置时的默认图例位置：bottom 底部，top 顶部。
+    legend_position: bottom
     option:
       animation: false
   chartjs:
@@ -581,7 +584,7 @@ charts:
       dark: rgba(255, 255, 255, 0.8)
     border_color:
       light: rgba(0, 0, 0, 0.1)
-      dark: rgba(255, 255, 255, 0.2)
+      dark: rgba(255, 255, 255, 0.1)
     scale_ticks_backdrop_color:
       light: transparent
       dark: transparent

@@ -2,10 +2,25 @@
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 (() => {
   const applyThemeDefaultsConfig = (theme, config) => {
-    const mode = theme === 'dark-mode' ? 'dark' : 'light'
+    const isDark = theme === 'dark-mode'
+    const mode = isDark ? 'dark' : 'light'
+    const bodyFont = getComputedStyle(document.body).fontFamily
+    if (bodyFont && window.Chart.defaults.font) {
+      window.Chart.defaults.font.family = bodyFont
+    }
     window.Chart.defaults.color = config.font_color[mode]
     window.Chart.defaults.borderColor = config.border_color[mode]
     window.Chart.defaults.scale.ticks.backdropColor = config.scale_ticks_backdrop_color[mode]
+    const tooltip = window.Chart.defaults.plugins?.tooltip
+    if (tooltip) {
+      tooltip.backgroundColor = isDark ? 'rgba(30, 30, 32, 0.94)' : 'rgba(255, 255, 255, 0.96)'
+      tooltip.titleColor = isDark ? 'rgba(255, 255, 255, 0.92)' : 'rgba(31, 35, 40, 0.92)'
+      tooltip.bodyColor = isDark ? 'rgba(255, 255, 255, 0.82)' : 'rgba(31, 35, 40, 0.8)'
+      tooltip.borderColor = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.1)'
+      tooltip.borderWidth = 1
+      tooltip.cornerRadius = 6
+      tooltip.padding = 10
+    }
   }
 
   // 递归应用当前配色模式的图表参数。

@@ -167,3 +167,102 @@ test('built-in subtitle typewriter types safely, respects cleanup and avoids dup
   assert.equal(remoteTarget.textContent, '<img src=x onerror=alert(1)>')
   remoteSub.cleanup()
 })
+
+test('ECharts 支持 setTheme 原地切换与 JSON 内 light-mode / dark-mode 自动取值', async () => {
+  const code = fs.readFileSync(path.resolve(__dirname, '../browser/echarts.js'), 'utf8')
+  const registeredThemes = {}
+  const pageFns = {}
+  const appListeners = new Map()
+  const events = []
+  let disposed = false
+  let initCalls = 0
+  let lastOption = null
+  const mockChart = {
+    isDisposed: () => disposed,
+    setOption: opt => { lastOption = opt; events.push(['setOption', opt]) },
+    setTheme: name => { events.push(['setTheme', name]) },
+    resize: () => { events.push(['resize']) },
+    dispose: () => { disposed = true; events.push(['dispose']) }
+  }
+  const container = {
+    id: 'echarts-demo-0',
+    isConnected: true,
+    querySelector: () => null,
+    appendChild: () => {}
+  }
+  const optionEl = {
+    textContent: JSON.stringify({
+      color: [{ 'light-mode': '#111111', 'dark-mode': '#eeeeee' }],
+      legend: { data: ['A'] },
+      grid: { bottom: 36 },
+      xAxis: { type: 'category', data: ['08:00', '12:00'] },
+      series: [{ type: 'line', itemStyle: { color: { 'light-mode': '#222222', 'dark-mode': '#6aa9ff' } }, data: [1, 2] }]
+    })
+  }
+  const docEl = { dataset: { theme: 'light' } }
+  const scriptEl = {
+    dataset: {
+      echartsSrc: '/echarts.min.js',
+      echartsConfig: JSON.stringify({ init_options: { renderer: 'canvas' }, theme: { light: null, dark: 'dragonfly-dark' }, legend_position: 'bottom', retryText: 'Retry' })
+    }
+  }
+  const echartsMock = {
+    registerTheme: (name, def) => { registeredThemes[name] = def },
+    init: (_el, theme) => { initCalls++; disposed = false; events.push(['init', theme]); return mockChart }
+  }
+  const context = {
+    echarts: echartsMock,
+    ResizeObserver: class { observe () {} disconnect () {} },
+    getComputedStyle: () => ({ fontFamily: 'Inter, sans-serif' }),
+    document: {
+      readyState: 'complete',
+      documentElement: docEl,
+      body: {},
+      querySelector: sel => sel.includes('data-echarts-src') ? scriptEl : null,
+      querySelectorAll: () => [container],
+      getElementById: id => id === 'echarts-demo-0-option' ? optionEl : null
+    },
+    dragonfly: {
+      pageSignal: new AbortController().signal,
+      getScript: async () => {},
+      addPageFn: (group, fn, key) => { (pageFns[group] ||= {})[key] = fn },
+      addAppEventListener: (_t, type, fn) => { appListeners.set(type, fn) }
+    },
+    console
+  }
+  context.window = context
+
+  vm.runInNewContext(code, context)
+  await new Promise(resolve => setImmediate(resolve))
+
+  assert.equal(initCalls, 1)
+  assert.equal(registeredThemes['dragonfly-dark'].backgroundColor, 'transparent')
+  assert.equal(registeredThemes['dragonfly-dark'].darkMode, true)
+  assert.equal(lastOption.color[0], '#111111')
+  assert.equal(lastOption.series[0].itemStyle.color, '#222222')
+  assert.equal(lastOption.textStyle.fontFamily, 'Inter, sans-serif')
+  assert.equal(lastOption.legend.bottom, 8)
+  assert.equal(lastOption.grid.bottom, 64)
+
+  // 切到暗色：原地 setTheme，不 dispose、不二次 init，且同步更新 dark-mode 色值。
+  docEl.dataset.theme = 'dark'
+  await pageFns.themeChange.echarts()
+  assert.equal(initCalls, 1)
+  assert.equal(disposed, false)
+  assert.deepEqual(events.filter(e => e[0] === 'setTheme'), [['setTheme', 'dragonfly-dark']])
+  assert.equal(lastOption.color[0], '#eeeeee')
+  assert.equal(lastOption.series[0].itemStyle.color, '#6aa9ff')
+
+  // 切回浅色：调用 setTheme('default') 恢复默认浅色并切回 light-mode 色值。
+  docEl.dataset.theme = 'light'
+  await pageFns.themeChange.echarts()
+  assert.equal(initCalls, 1)
+  assert.equal(disposed, false)
+  assert.deepEqual(events.filter(e => e[0] === 'setTheme'), [['setTheme', 'dragonfly-dark'], ['setTheme', 'default']])
+  assert.equal(lastOption.color[0], '#111111')
+  assert.equal(lastOption.series[0].itemStyle.color, '#222222')
+
+  // 离开页面时正确释放实例。
+  appListeners.get('theme:page-leave')()
+  assert.equal(disposed, true)
+})

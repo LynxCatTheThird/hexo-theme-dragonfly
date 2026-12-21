@@ -541,21 +541,25 @@ ${scope} hr { position: relative; margin: 40px auto; border: 2px dashed var(--hr
       ['success', '\\f058'], ['warning', '\\f06a'], ['danger', '\\f056']
     ]
     if (svgIcons) {
+      const typedSelector = noteIcons.map(([t]) => `.note.${t}:not(.no-icon):not(.icon-padding)`).join(', ')
+      const typedBefore = noteIcons.map(([t]) => `.note.${t}:not(.no-icon):not(.icon-padding)::before`).join(', ')
       const iconRules = noteIcons.map(([t, code]) => {
         const uri = toMaskDataUri(resolveFaUnicode(code))
-        return `.note.${t}:not(.no-icon)::before { -webkit-mask-image: ${uri}; mask-image: ${uri}; } .note.${t}:not(.no-icon):not(.modern)::before { color: var(--note-${t}-text); }`
+        return `.note.${t}:not(.no-icon):not(.icon-padding)::before { -webkit-mask-image: ${uri}; mask-image: ${uri}; } .note.${t}:not(.no-icon):not(.icon-padding):not(.modern)::before { color: var(--note-${t}-text); }`
       }).join('\n')
       rules.push(`.note :is(h2, h3, h4, h5, h6) { margin-top: 3px; }
-.note:not(.no-icon) { padding-left: 3em; }
-.note:not(.no-icon)::before { position: absolute; top: 50%; left: .8em; width: 1em; height: 1em; transform: translateY(-50%); font-size: larger; display: inline-block; content: ''; background-color: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
+${typedSelector} { padding-left: 3em; }
+${typedBefore} { position: absolute; top: 50%; left: .8em; width: 1em; height: 1em; transform: translateY(-50%); font-size: larger; display: inline-block; content: ''; background-color: currentColor; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; -webkit-mask-size: contain; mask-size: contain; }
 ${iconRules}`)
     } else {
+      const typedSelector = noteIcons.map(([t]) => `.note.${t}:not(.no-icon):not(.icon-padding)`).join(', ')
+      const typedBefore = noteIcons.map(([t]) => `.note.${t}:not(.no-icon):not(.icon-padding)::before`).join(', ')
       const iconRules = noteIcons.map(([t, code]) =>
-        `.note.${t}:not(.no-icon)::before { content: '${code}'; } .note.${t}:not(.no-icon):not(.modern)::before { color: var(--note-${t}-text); }`
+        `.note.${t}:not(.no-icon):not(.icon-padding)::before { content: '${code}'; } .note.${t}:not(.no-icon):not(.icon-padding):not(.modern)::before { color: var(--note-${t}-text); }`
       ).join('\n')
       rules.push(`.note :is(h2, h3, h4, h5, h6) { margin-top: 3px; }
-.note:not(.no-icon) { padding-left: 3em; }
-.note:not(.no-icon)::before { position: absolute; top: calc(50% - .95em); left: .8em; font-size: larger; display: inline-block; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; }
+${typedSelector} { padding-left: 3em; }
+${typedBefore} { position: absolute; top: calc(50% - .95em); left: .8em; font-size: larger; display: inline-block; font-weight: 600; font-family: 'Font Awesome 7 Free', 'Font Awesome 6 Free'; text-rendering: auto; -webkit-font-smoothing: antialiased; }
 ${iconRules}`)
     }
   } else {

@@ -88,7 +88,7 @@ $$
 ```
 ````
 
-内容必须是 JSON 对象。全局 `charts.echarts.option` 与单图配置按顶层键合并；例如单图的 `series` 会替换同名默认值。解析失败会保留原代码块并输出构建警告。高度来自 `charts.echarts.height`，渲染器由 `charts.echarts.init_options.renderer` 选择。
+内容必须是 JSON 对象。全局 `charts.echarts.option` 与单图配置按顶层键合并；例如单图的 `series` 会替换同名默认值。解析失败会保留原代码块并输出构建警告。高度来自 `charts.echarts.height`，渲染器由 `charts.echarts.init_options.renderer` 选择；暗色模式默认使用内置透明底色主题 `dragonfly-dark`（融合卡片底色并适配暗色 Tooltip 与中性灰坐标轴），也可在 `charts.echarts.theme.dark` 中改回 ECharts 原生 `dark`；未显式写 `legend.top` / `legend.bottom` 时可通过 `charts.echarts.legend_position` 选择 `bottom`（默认，紧凑底边距自动避让横轴）或 `top`。切深浅色时通过 ECharts 6 `setTheme` 原地热切换以保留交互状态，且 JSON 任意配置项均支持 `{"light-mode": "...", "dark-mode": "..."}` 按主题自动取值。
 
 ### Mermaid
 
