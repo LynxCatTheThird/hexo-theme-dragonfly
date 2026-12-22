@@ -238,7 +238,9 @@ const collectSearchDocs = (locals, field = 'post', hexo = {}) => {
       categories,
       tags,
       encrypted,
-      html
+      html,
+      source: doc.source || '',
+      lang: doc.lang || doc.language || null
     })
   }
 

@@ -1,14 +1,16 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+- const navUrl = typeof locale_url === 'function' ? locale_url : url_for
+- const langItems = theme.i18n && theme.i18n.enable && theme.i18n.switcher && typeof switcher_locales === 'function' ? switcher_locales(page) : []
 nav#nav
   span#blog-info
-    a.nav-site-title(href=url_for('/'))
+    a.nav-site-title(href=navUrl('/'))
       if theme.nav.logo
         img.site-icon(src=url_for(theme.nav.logo) alt='Logo')
       if theme.nav.display_title
         span.site-name=config.title
     if globalPageType === 'post' && theme.nav.display_post_title
-      a.nav-page-title(href=url_for('/'))
+      a.nav-page-title(href=navUrl('/'))
         span.site-name=(page.title || config.title)
         span.site-name
           i.fa-solid.fa-circle-arrow-left
@@ -22,7 +24,24 @@ nav#nav
           span= ' ' + _p('search.title')
     if theme.menu
       != partial('includes/header/menu_item', {}, {cache: true})
-
+    if langItems.length > 1
+      .menus_items.i18n-switcher
+        .menus_item
+          span.site-page.group(role="button" tabindex="0" aria-label=_p('nav.language') aria-haspopup="true")
+            i.fas.fa-globe.fa-fw
+            span= ' ' + current_locale_label(page)
+            i.fas.fa-chevron-down
+          ul.menus_item_child
+            each item in langItems
+              li(class=item.active ? 'active' : '')
+                if item.active
+                  span.site-page.child.i18n-active(aria-current="page")
+                    span= item.label
+                    i.fas.fa-check.fa-fw
+                else
+                  a.site-page.child(href=item.url hreflang=item.hreflang lang=item.lang data-no-swup)
+                    span= item.label
+    if theme.menu || langItems.length > 1
       #toggle-menu
         button.site-page(type="button" aria-label="Menu" aria-expanded="false" aria-controls="sidebar-menus")
           i.fas.fa-bars.fa-fw

@@ -141,7 +141,7 @@ html[data-vt-mode='ripple']::view-transition-new(root) { z-index: 9999; }
   }
 
   & #post-comment .comment-switch #switch-btn,
-  & :is(.hide-button, .toggle-button, .error-img, .container iframe, .gist, .tag-cloud-list > a) {
+  & :is(.hide-button, .toggle-button, .error-img, .container iframe, .gist, .tag-cloud-list.tag-style-classic > a) {
     filter: brightness(0.8);
   }
   & img:not(.cover) { filter: brightness(0.88) contrast(0.95); }

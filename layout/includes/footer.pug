@@ -1,6 +1,7 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 - const { nav, owner, copyright, custom_text } = theme.footer
+- const navUrl = typeof locale_url === 'function' ? locale_url : url_for
 
 if nav
   .footer-flex
@@ -14,7 +15,7 @@ if nav
                 if subitem.html
                   div!= subitem.html
                 else if subitem.url
-                  a(href=url_for(subitem.url), target='_blank' title=subitem.title)= subitem.title
+                  a(href=navUrl(subitem.url), target='_blank' title=subitem.title)= subitem.title
                 else if subitem.title
                   div!= subitem.title
 .footer-other

@@ -1,20 +1,41 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-if theme.menu
+- const navUrl = typeof locale_url === 'function' ? locale_url : url_for
+- const langItems = theme.i18n && theme.i18n.enable && theme.i18n.switcher && typeof switcher_locales === 'function' ? switcher_locales(page) : []
+if theme.menu || langItems.length > 1
   #sidebar
     #menu-mask(aria-hidden="true")
     #sidebar-menus(role="navigation" aria-label="Mobile menu" aria-hidden="true")
       .avatar-img.text-center
         img(src=url_for(theme.avatar.img) width="110" height="110" loading="lazy" decoding="async" onerror=`this.onerror=null;this.src='${url_for(theme.media.error_img.flink)}'` alt="avatar")
       .site-data.text-center
-        a(href=`${url_for(config.archive_dir)}/`)
+        a(href=navUrl(`${config.archive_dir}/`))
           .headline= _p('aside.articles')
           .length-num= site.posts.length
-        a(href=`${url_for(config.tag_dir)}/`)
+        a(href=navUrl(`${config.tag_dir}/`))
           .headline= _p('aside.tags')
           .length-num= visible_tags(site.tags).length
-        a(href=`${url_for(config.category_dir)}/`)
+        a(href=navUrl(`${config.category_dir}/`))
           .headline= _p('aside.categories')
           .length-num= site.categories.length
 
-      != partial('includes/header/menu_item', {}, { cache: true })
+      if theme.menu
+        != partial('includes/header/menu_item', {}, { cache: true })
+
+      if langItems.length > 1
+        .menus_items.i18n-switcher-mobile
+          .menus_item
+            span.site-page.group(role="button" tabindex="0" aria-expanded="true" aria-label=_p('nav.language'))
+              i.fas.fa-globe.fa-fw
+              span= ' ' + _p('nav.language')
+              i.fas.fa-chevron-down
+            ul.menus_item_child
+              each item in langItems
+                li(class=item.active ? 'active' : '')
+                  if item.active
+                    span.site-page.child.i18n-active(aria-current="page")
+                      span= item.label
+                      i.fas.fa-check.fa-fw
+                  else
+                    a.site-page.child(href=item.url hreflang=item.hreflang lang=item.lang data-no-swup)
+                      span= item.label

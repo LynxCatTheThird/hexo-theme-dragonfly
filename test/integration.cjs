@@ -33,7 +33,7 @@ const run = (args, site, env = {}) => {
   if (result.status !== 0 || /^ERROR\b/m.test((result.stdout || '') + (result.stderr || ''))) throw result.error || new Error(`Test failed in ${site}: ${result.status}`)
 }
 try {
-  for (const variant of ['default', 'components', 'shiki', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'fuse', 'pagefind', 'npmmirror', 'zstatic']) {
+  for (const variant of ['default', 'components', 'shiki', 'subpath', 'navigation-off', 'cdn-modules', 'development', 'fuse', 'pagefind', 'npmmirror', 'zstatic', 'i18n']) {
     if (process.env.TEST_VARIANT && process.env.TEST_VARIANT !== variant) continue
     const site = path.join(temp, variant)
     fs.mkdirSync(path.join(site, 'source/_posts'), { recursive: true })
@@ -42,7 +42,7 @@ try {
     fs.symlinkSync(path.join(theme, 'node_modules'), path.join(site, 'node_modules'), 'dir')
     fs.writeFileSync(path.join(site, 'package.json'), JSON.stringify(sitePackage))
     const config = structuredClone(base)
-    const basic = ['default', 'development', 'fuse', 'pagefind', 'shiki'].includes(variant)
+    const basic = ['default', 'development', 'fuse', 'pagefind', 'shiki', 'i18n'].includes(variant)
     if (!basic) Object.assign(config.theme_config, structuredClone(components))
     if (variant === 'subpath') {
       config.root = '/blog/'
@@ -89,7 +89,69 @@ try {
       config.url += '/blog'
       config.theme_config.cdn = { internal_provider: 'local', third_party_provider: variant }
     }
+    if (variant === 'i18n') {
+      config.language = 'zh-CN'
+      config.permalink = 'article/:title/'
+      config.theme_config.navigation = { enable: true, cache: true, preload: false }
+      config.theme_config.search = { use: 'minisearch' }
+      config.theme_config.menu = {
+        首页: '/ || fas fa-home',
+        归档: '/archives/ || fas fa-archive',
+        标签: '/tags/ || fas fa-tags',
+        分类: '/categories/ || fas fa-folder-open'
+      }
+      config.theme_config.i18n = {
+        enable: true,
+        default_lang: 'zh-CN',
+        prefix_default_locale: false,
+        missing_translation: 'home',
+        switcher: true,
+        locales: {
+          'zh-CN': {
+            label: '简体中文',
+            title: '中文站点',
+            subtitle: '中文副标题',
+            aside: { card_announcement: { content: '中文公告内容' } }
+          },
+          en: {
+            label: 'English',
+            prefix: 'en',
+            title: 'English Site',
+            subtitle: 'English Subtitle',
+            menu: {
+              Home: '/ || fas fa-home',
+              Archives: '/archives/ || fas fa-archive',
+              Tags: '/tags/ || fas fa-tags',
+              Categories: '/categories/ || fas fa-folder-open'
+            },
+            aside: { card_announcement: { content: 'English Notice Content' } },
+            ui: { aside: { articles: 'Entries' } }
+          },
+          ja: {
+            label: '日本語',
+            prefix: 'ja',
+            fallback_posts: true
+          }
+        }
+      }
+    }
     if (process.env.TEST_PROVIDER) config.theme_config.cdn.third_party_provider = process.env.TEST_PROVIDER
+    if (variant === 'i18n') {
+      fs.writeFileSync(path.join(site, '_config.yml'), JSON.stringify(config))
+      for (const [slug, type] of [['tags', 'tags'], ['categories', 'categories']]) {
+        fs.mkdirSync(path.join(site, 'source', slug), { recursive: true })
+        fs.writeFileSync(path.join(site, 'source', slug, 'index.md'), `---\ntitle: ${slug}\ntype: ${type}\n---\n`)
+      }
+      fs.mkdirSync(path.join(site, 'source/_posts/en'), { recursive: true })
+      fs.writeFileSync(path.join(site, 'source/_posts/shared.md'), `---\ntitle: 你好世界中文\nslug: shared01\ndate: 2026-01-10\ncategories:\n  - Tech\ntags:\n  - Hexo\n---\nSharedPostToken 中文测试内容。\n`)
+      fs.writeFileSync(path.join(site, 'source/_posts/only-zh.md'), `---\ntitle: 仅中文文章\nslug: onlyzh01\ndate: 2026-01-05\ncategories:\n  - Tech\ntags:\n  - Hexo\n---\nOnlyChineseSecretToken 中文独有内容。\n`)
+      fs.writeFileSync(path.join(site, 'source/_posts/en/shared.md'), `---\ntitle: Hello World English\nslug: shared01\ndate: 2026-01-10\ncategories:\n  - Tech\ntags:\n  - Hexo\n---\nSharedPostToken English test body.\n`)
+      fs.writeFileSync(path.join(site, 'source/_posts/second.en.md'), `---\ntitle: Second English Post\nslug: seconden01\ndate: 2026-01-08\ncategories:\n  - Tech\ntags:\n  - Hexo\n---\nEnglish companion post for pagination and related recommendations.\n`)
+      console.log('Testing:', variant)
+      run([require.resolve('hexo/bin/hexo'), 'generate'], site)
+      run([path.join(__dirname, 'i18n-browser.cjs'), path.join(site, 'public')], site)
+      continue
+    }
     fs.writeFileSync(path.join(site, '_config.yml'), JSON.stringify(config))
     for (const slug of ['tags', 'about', 'policy']) {
       fs.mkdirSync(path.join(site, 'source', slug), { recursive: true })

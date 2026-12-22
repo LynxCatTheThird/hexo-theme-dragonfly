@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+nav:
+  language: 語言
+
 footer:
   framework: 框架
   theme: 主題
@@ -58,6 +61,10 @@ post:
     aria_label: 文章時效提示
     title: 時效提示
     message: "此文章最後更新於 ${days} 天前，文章的內容可能已過時。"
+  translation_fallback:
+    title: 暫無譯文
+    message: 本文暫未提供目前語言版本，以下為原文內容。
+    original_link: 檢視原文
 
 search:
   close: 關閉搜尋

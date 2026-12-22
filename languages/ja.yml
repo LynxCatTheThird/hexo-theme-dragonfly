@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+nav:
+  language: 言語
+
 footer:
   framework: フレームワーク
   theme: テーマ
@@ -58,6 +61,10 @@ post:
     aria_label: 記事の鮮度に関するお知らせ
     title: 更新時期の注意
     message: "この記事の最終更新から ${days} 日が経過しており、内容が古くなっている可能性があります。"
+  translation_fallback:
+    title: 未翻訳
+    message: この記事は現在の言語には未対応です。原文を表示しています。
+    original_link: 原文を見る
 
 search:
   close: 検索を閉じる

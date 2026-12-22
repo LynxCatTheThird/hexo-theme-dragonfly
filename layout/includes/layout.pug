@@ -7,7 +7,7 @@
 - var pageType = globalPageType === 'post' ? 'post' : 'page'
 - pageType = page.type ? pageType + ' type-' + page.type : pageType
 
-- var htmlLang = Array.isArray(config.language) ? (config.language.find(item => item != null && String(item).trim()) || 'en') : config.language
+- var htmlLang = typeof current_lang === 'function' ? current_lang(page) : (Array.isArray(config.language) ? (config.language.find(item => item != null && String(item).trim()) || 'en') : config.language)
 
 doctype html
 html(lang=htmlLang data-theme=theme.darkmode.default class=htmlClassHideAside)
@@ -45,7 +45,7 @@ html(lang=htmlLang data-theme=theme.darkmode.default class=htmlClassHideAside)
             document.addEventListener('DOMContentLoaded', setRandomBg, { once: true, ...(signal ? { signal } : {}) })
           })()
 
-    !=partial('includes/sidebar', {}, {cache: true})
+    !=partial('includes/sidebar', {}, {cache: !(theme.i18n && theme.i18n.enable && theme.i18n.switcher)})
 
     #body-wrap(class=pageType)
       include ./header/index.pug

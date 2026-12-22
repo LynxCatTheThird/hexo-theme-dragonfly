@@ -1,5 +1,6 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+- const navUrl = typeof locale_url === 'function' ? locale_url : url_for
 if theme.aside.card_author.enable
   .card-widget.card-info.text-center
     .avatar-img
@@ -8,13 +9,13 @@ if theme.aside.card_author.enable
     .author-info-description!= theme.aside.card_author.description || config.description
 
     .site-data
-      a(href=url_for(config.archive_dir) + '/')
+      a(href=navUrl(`${config.archive_dir}/`))
         .headline= _p('aside.articles')
         .length-num= site.posts.length
-      a(href=url_for(config.tag_dir) + '/')
+      a(href=navUrl(`${config.tag_dir}/`))
         .headline= _p('aside.tags')
         .length-num= visible_tags(site.tags).length
-      a(href=url_for(config.category_dir) + '/')
+      a(href=navUrl(`${config.category_dir}/`))
         .headline= _p('aside.categories')
         .length-num= site.categories.length
 

@@ -1,6 +1,7 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 mixin indexPostUI()
+  - const navUrl = typeof locale_url === 'function' ? locale_url : url_for
   - const indexLayout = theme.home.layout
   - const masonryLayoutClass = [6, 7].includes(indexLayout) ? 'masonry' : ''
   #recent-posts.recent-posts.nc(class=masonryLayoutClass)
@@ -15,16 +16,18 @@ mixin indexPostUI()
 
           if postCover && theme.cover.index_enable
             .post_cover(class=leftOrRight)
-              a(href=url_for(link) title=title)
+              a(href=url_for(link) title=title data-no-swup=(article._i18n_fallback ? '' : false))
                 if article.cover_type === 'img'
                   img.post-bg(src=url_for(postCover) onerror=`this.onerror=null;this.src='${url_for(theme.media.error_img.post_page)}'` alt=title)
                 else
                   div.post-bg(style=`background: ${postCover}`)
           .recent-post-info(class=noCover)
-            a.article-title(href=url_for(link) title=title)
+            a.article-title(href=url_for(link) title=title data-no-swup=(article._i18n_fallback ? '' : false))
               if globalPageType === 'home' && (article.top || article.sticky > 0)
                 i.fas.fa-thumbtack.sticky
               = title
+              if article._i18n_fallback && article._i18n_source_lang
+                span.i18n-fallback-badge= article._i18n_source_lang
             .article-meta-wrap
               if theme.post_meta.page.date_type
                 span.post-meta-date
@@ -49,7 +52,7 @@ mixin indexPostUI()
                   span.article-meta-separator |
                   each item, index in article.categories.data
                     i.fas.fa-inbox
-                    a(href=url_for(item.path)).article-meta__categories #[=item.name]
+                    a(href=navUrl(item.path)).article-meta__categories #[=item.name]
                     if index < article.categories.data.length - 1
                       i.fas.fa-angle-right.article-meta-link
               if theme.post_meta.page.tags && article.tags.length > 0
@@ -59,7 +62,7 @@ mixin indexPostUI()
                     span.article-meta-separator |
                     each item, index in articleTags
                       i.fas.fa-tag
-                      a(href=url_for(item.path)).article-meta__tags #[=item.name]
+                      a(href=navUrl(item.path)).article-meta__tags #[=item.name]
                       if index < articleTags.length - 1
                         span.article-meta-link #[='•']
 

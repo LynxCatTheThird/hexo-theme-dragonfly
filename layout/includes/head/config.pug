@@ -14,7 +14,9 @@
   let minisearch
   if (theme.search.use === 'minisearch') {
     const { cdn, path, preload, top_n_per_article, sub_results, fuzzy_distance, pagination } = theme.search.minisearch || {}
-    const searchPath = String(path || 'search.json').replace(/^\/+/, '') || 'search.json'
+    const searchPath = typeof locale_search_path === 'function'
+      ? locale_search_path(path || 'search.json')
+      : (String(path || 'search.json').replace(/^\/+/, '') || 'search.json')
     minisearch = {
       path: cdn || url_for(searchPath),
       preload: Boolean(preload),
@@ -32,7 +34,9 @@
   let fuse
   if (theme.search.use === 'fuse') {
     const { cdn, path, preload, top_n_per_article, sub_results, threshold, min_match_char_length, use_extended_search, pagination } = theme.search.fuse || {}
-    const searchPath = String(path || 'search.json').replace(/^\/+/, '') || 'search.json'
+    const searchPath = typeof locale_search_path === 'function'
+      ? locale_search_path(path || 'search.json')
+      : (String(path || 'search.json').replace(/^\/+/, '') || 'search.json')
     fuse = {
       path: cdn || url_for(searchPath),
       preload: Boolean(preload),

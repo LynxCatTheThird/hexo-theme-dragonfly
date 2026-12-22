@@ -37,9 +37,22 @@ comments: true
 | `outdate`                  | `false` 关闭当前文章的时效过期提示（兼容旧字段 `noticeOutdate`）|
 | `indexing`                 | `false` 将当前文章或页面排除出内置搜索索引                    |
 | `series`                   | 当前文章所属系列名称，用于系列标签与侧栏卡片                  |
+| `lang`                     | 启用 `i18n` 时显式指定当前文章或页面语言（优先于目录与文件名后缀） |
+| `translation_key`          | 启用 `i18n` 时显式关联不同语言版本的同一篇文章或页面          |
 | `password`                 | 启用整篇文章内置加密；可同时覆写 `abstract`、`message`、`wrong_pass_message`、`cache_ttl`、`lock_button` |
 
 目录根据正文标题生成。归档、标签和分类详情页的侧栏由主题 `aside.display` 控制。
+
+## 多语言文章
+
+开启 `i18n.enable: true` 后（配置见[配置指南](configuration.md#多语言站点i18n)），文章与独立页面支持三种语言标注方式，按以下优先级生效：
+
+1. Front matter 中的 `lang`（或 `language`）字段，例如 `lang: en`。
+2. 源文件目录前缀，例如 `source/_posts/en/hello.md` 或 `source/en/about/index.md`。
+3. 文件名后缀，例如 `source/_posts/hello.en.md` 或 `source/about/index.en.md`。
+4. 以上均未命中时归入 `i18n.default_lang`。
+
+同篇文章的不同语言版本在去除语言目录或文件名后缀后的相对路径一致时会自动配对（例如 `_posts/hello.md` 与 `_posts/en/hello.md` 或 `_posts/hello.en.md`）；若文件名不同，可在各版本的 Front matter 中填写相同的 `translation_key` 手动关联。使用 `permalink: article/:abbrlink/` 时，不同语言版本可共用同一 `abbrlink`，构建时会自动区分路径前缀（如 `/article/a36a68fc/` 与 `/en/article/a36a68fc/`）。
 
 ## 代码块与扩展语法
 

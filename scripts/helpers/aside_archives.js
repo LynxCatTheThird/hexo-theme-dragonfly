@@ -54,12 +54,14 @@ hexo.extend.helper.register('aside_archives', function (options = {}) {
     delete item.date // 清理临时字段。
   })
 
+  const resolveUrl = typeof this.locale_url === 'function' ? p => this.locale_url(p) : p => urlFor(p)
+
   const createArchiveLink = item => {
     let url = `${archiveDir}/${item.year}/`
     if (type === 'monthly') {
       url += item.month < 10 ? `0${item.month}/` : `${item.month}/`
     }
-    return urlFor(url)
+    return resolveUrl(url)
   }
 
   const limitedData = limit > 0 ? data.slice(0, Math.min(data.length, limit)) : data
@@ -67,7 +69,7 @@ hexo.extend.helper.register('aside_archives', function (options = {}) {
   const archiveHeader = `
     <div class="item-headline"><i class="fas fa-archive"></i><span>${_p('aside.card_archives')}</span>${
       data.length > limitedData.length
-        ? `<a class="card-more-btn" href="${urlFor(archiveDir)}/"
+        ? `<a class="card-more-btn" href="${resolveUrl(`${archiveDir}/`)}"
             title="${_p('aside.more_button')}">
             <i class="fas fa-angle-right"></i>
           </a>`

@@ -313,6 +313,12 @@ const getRelatedPosts = (currentPost, sitePosts, themeConfig = {}, hexo = null) 
     posts = fallbackMeta.posts
   }
 
+  const curLang = themeConfig?.i18n?.enable && currentPost.lang ? String(currentPost.lang).toLowerCase() : null
+  if (curLang) {
+    posts = posts.filter(post => !post?.lang || String(post.lang).toLowerCase() === curLang)
+    sourceCollection = null
+  }
+
   const index = getCorpusIndex(sourceCollection, posts, { hideAi, hideEncrypted, useText })
   if (index.eligible.length === 0) return []
 
@@ -423,11 +429,13 @@ const resolvePostPagination = (page, sitePosts, themeConfig = {}) => {
     return mode === 2 ? { prev: pPrev, next: pNext } : { prev: pNext, next: pPrev }
   }
 
+  const curLang = themeConfig?.i18n?.enable && page.lang ? String(page.lang).toLowerCase() : null
   const eligible = []
   const seen = new Set()
   for (const post of rawPosts) {
     if (!post || !post.path || seen.has(post.path)) continue
     if (post.path !== page.path && !isEligiblePost(post, hideEncrypted)) continue
+    if (curLang && post.path !== page.path && post.lang && String(post.lang).toLowerCase() !== curLang) continue
     seen.add(post.path)
     eligible.push(post)
   }

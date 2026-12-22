@@ -3,9 +3,10 @@
 'use strict'
 
 const { truncateContent, postDesc } = require('../common/postDesc')
-const { prettyUrls, stripHTML, escapeHTML } = require('hexo-util')
+const { prettyUrls, escapeHTML } = require('hexo-util')
 const { formatDateInTimezone } = require('../common/date')
 const { renderInlineSvg, resolveFaIcon, transformIconsHtml } = require('../common/icons')
+const { getPageWordStats, formatWordCount, estimateReadingMinutes } = require('../common/wordcount')
 
 const absoluteUrlPattern = /^(?:[a-z][a-z\d+.-]*:)?\/\//i
 const relativeUrlPattern = /^(\.\/|\.\.\/|\/|[^/]+\/).*$/
@@ -51,66 +52,110 @@ hexo.extend.helper.register('postDesc', data => {
   return postDesc(data, hexo)
 })
 
+const hashString = value => {
+  const str = String(value ?? '')
+  let hash = 0x811c9dc5
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i)
+    hash = Math.imul(hash, 0x01000193)
+  }
+  return hash >>> 0
+}
+
+// 经典色块模式下的确定性协调色板（高可读度，无每次构建随机漂移）。
+const CURATED_TAG_COLORS = [
+  '#4a89dc', '#3b9c9c', '#5b8c5a', '#7c69ef', '#d97757',
+  '#3e7cb1', '#c96480', '#4f9d69', '#8c6bb1', '#b87d3b',
+  '#2f8f9d', '#6b7fd7', '#b56576', '#5a8f7b', '#8d6e63'
+]
+
 hexo.extend.helper.register('cloudTags', function (options = {}) {
   const env = this
-  let { source, minfontsize, maxfontsize, limit, unit = 'px', order_by, orderby, order = 1, page = 'tags', custom_colors } = options
+  let {
+    source,
+    minfontsize = 1.05,
+    maxfontsize = 1.55,
+    limit,
+    unit = 'px',
+    order_by,
+    orderby,
+    order = 1,
+    page = 'tags',
+    style,
+    show_count: showCount,
+    custom_colors
+  } = options
   orderby = order_by || orderby
 
   const list = typeof source?.toArray === 'function' ? source.toArray() : Array.from(source || [])
-
-  const shuffle = arr => {
-    for (let i = arr.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1))
-      const temp = arr[i]
-      arr[i] = arr[j]
-      arr[j] = temp
-    }
-    return arr
-  }
-
-  const getRandomColor = () => {
-    const r = Math.floor(Math.random() * 201)
-    const g = Math.floor(Math.random() * 201)
-    const b = Math.floor(Math.random() * 201)
-    return `rgb(${Math.max(r, 50)}, ${Math.max(g, 50)}, ${Math.max(b, 50)})`
-  }
+  if (!list.length) return ''
 
   const colors = typeof custom_colors === 'string' ? [custom_colors] : Array.isArray(custom_colors) ? custom_colors : []
   const userColors = colors.filter(color => color != null).map(color => String(color).trim()).filter(Boolean)
 
-  const generateStyle = (size, unit, page, color) => {
-    const colorStyle = page === 'tags' ? `background-color: ${color};` : `color: ${color};`
-    return `font-size: ${parseFloat(size.toFixed(2))}${unit}; ${colorStyle}`
-  }
-
   const isDesc = order === -1 || order === '-1' || (typeof order === 'string' && order.trim().toLowerCase() === 'desc')
   const dir = isDesc ? -1 : 1
   let sortedSource = orderby === 'random'
-    ? shuffle(list.slice())
+    ? list.slice().sort((a, b) => {
+      const ha = hashString(a?.name)
+      const hb = hashString(b?.name)
+      return ha !== hb ? ha - hb : String(a?.name ?? '').localeCompare(String(b?.name ?? ''))
+    })
     : list.slice().sort((a, b) => {
       const valA = orderby === 'length' ? a.length : String(a[orderby || 'name'] ?? '')
       const valB = orderby === 'length' ? b.length : String(b[orderby || 'name'] ?? '')
       if (valA < valB) return -dir
       if (valA > valB) return dir
-      return 0
+      return String(a?.name ?? '').localeCompare(String(b?.name ?? ''))
     })
 
   if (limit > 0) {
     sortedSource = sortedSource.slice(0, limit)
   }
 
+  const resolvedStyle = style === 'pill' || style === 'cloud' || style === 'classic'
+    ? style
+    : 'classic'
+
   const sizes = [...new Set(sortedSource.map(tag => tag.length).sort((a, b) => a - b))]
   const sizeMap = new Map(sizes.map((size, index) => [size, index]))
   const length = sizes.length - 1
 
+  if (resolvedStyle === 'pill') {
+    const withCount = showCount !== false
+    return sortedSource.map(tag => {
+      const countHtml = withCount ? `<span class="tag-pill-count">${tag.length}</span>` : ''
+      return `<a class="tag-pill" href="${env.url_for(tag.path)}"><span class="tag-pill-hash" aria-hidden="true">#</span><span class="tag-pill-name">${escapeHTML(tag.name)}</span>${countHtml}</a>`
+    }).join('')
+  }
+
+  if (resolvedStyle === 'cloud') {
+    const withCount = showCount !== false
+    return sortedSource.map(tag => {
+      const ratio = length ? sizeMap.get(tag.length) / length : 0.5
+      const size = minfontsize + ((maxfontsize - minfontsize) * ratio)
+      const weight = Number((0.68 + ratio * 0.32).toFixed(2))
+      const countHtml = withCount ? `<sup class="tag-word-count">${tag.length}</sup>` : ''
+      return `<a class="tag-word" href="${env.url_for(tag.path)}" style="font-size: ${parseFloat(size.toFixed(2))}${unit}; --tag-weight: ${weight}">${escapeHTML(tag.name)}${countHtml}</a>`
+    }).join('')
+  }
+
+  const generateStyle = (size, unitVal, pageVal, color) => {
+    const colorStyle = pageVal === 'tags' ? `background-color: ${color};` : `color: ${color};`
+    return `font-size: ${parseFloat(size.toFixed(2))}${unitVal}; ${colorStyle}`
+  }
+
   return sortedSource.map((tag, idx) => {
     const ratio = length ? sizeMap.get(tag.length) / length : 0
     const size = minfontsize + ((maxfontsize - minfontsize) * ratio)
-
-    const color = userColors.length ? userColors[idx % userColors.length] : getRandomColor()
-    const style = generateStyle(size, unit, page, color)
+    const palette = userColors.length ? userColors : CURATED_TAG_COLORS
+    const color = userColors.length
+      ? palette[idx % palette.length]
+      : palette[hashString(tag.name) % palette.length]
+    const itemStyle = generateStyle(size, unit, page, color)
     const className = userColors.length ? ' class="tag-cloud-item"' : ''
-    return `<a href="${env.url_for(tag.path)}"${className} style="${style}">${escapeHTML(tag.name)}</a>`
+    const countHtml = page === 'tags' && showCount === true ? `<span class="tag-classic-count">${tag.length}</span>` : ''
+    return `<a href="${env.url_for(tag.path)}"${className} style="${itemStyle}">${escapeHTML(tag.name)}${countHtml}</a>`
   }).join('')
 })
 
@@ -298,42 +343,19 @@ hexo.extend.helper.register('safeJSON', data => {
     .replace(/\u2029/g, '\\u2029')
 })
 
-const charBasedRange = /[\u4e00-\u9fff\u3400-\u4dbf\uf900-\ufaff\u3040-\u309f\u30a0-\u30ff\uac00-\ud7af\u1100-\u11ff]/g
-
-const countWords = text => {
-  if (!text) return 0
-  const charCount = (text.match(charBasedRange) || []).length
-  const remaining = text.replace(charBasedRange, ' ').trim()
-  const wordCount = remaining ? remaining.split(/\s+/).length : 0
-  return charCount + wordCount
-}
-
-const formatCount = num => {
-  if (num >= 100000) {
-    return Math.round(num / 1000) + 'k'
-  }
-  return num
-}
-
 hexo.extend.helper.register('wordcount', page => {
-  return formatCount(countWords(stripHTML(page.encrypt ? (page._encrypt_origin || page.origin || '') : page.content || '')))
+  return formatWordCount(getPageWordStats(page).total)
 })
 
 hexo.extend.helper.register('min2read', (page, options = {}) => {
-  const { cn = 300, en = 160 } = options
-  const text = stripHTML(page.encrypt ? (page._encrypt_origin || page.origin || '') : page.content || '')
-  const charCount = (text.match(charBasedRange) || []).length
-  const remaining = text.replace(charBasedRange, ' ').trim()
-  const wordCount = remaining ? remaining.split(/\s+/).length : 0
-  const minutes = Math.ceil(charCount / cn + wordCount / en)
-  return minutes < 1 ? 1 : minutes
+  return estimateReadingMinutes(getPageWordStats(page), options)
 })
 
 hexo.extend.helper.register('totalcount', site => {
   if (!site || !site.posts) return 0
   let total = 0
   site.posts.forEach(post => {
-    total += countWords(stripHTML(post.encrypt ? (post._encrypt_origin || post.origin || '') : post.content || ''))
+    total += getPageWordStats(post).total
   })
-  return formatCount(total)
+  return formatWordCount(total)
 })

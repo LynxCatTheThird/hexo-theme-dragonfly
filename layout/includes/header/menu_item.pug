@@ -1,12 +1,13 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+- const navUrl = typeof locale_url === 'function' ? locale_url : url_for
 if theme.menu
   .menus_items
     each value, label in theme.menu
       if typeof value !== 'object'
         .menus_item
           - const [link, icon] = value.split('||').map(part => trim(part))
-          a.site-page(href=url_for(link))
+          a.site-page(href=navUrl(link))
             if icon
               i.fa-fw(class=icon)
             span= ' ' + label
@@ -23,7 +24,7 @@ if theme.menu
             each val, lab in value
               - const [childLink, childIcon] = val.split('||').map(part => trim(part))
               li
-                a.site-page.child(href=url_for(childLink))
+                a.site-page.child(href=navUrl(childLink))
                   if childIcon
                     i.fa-fw(class=childIcon)
                   span= ' ' + lab

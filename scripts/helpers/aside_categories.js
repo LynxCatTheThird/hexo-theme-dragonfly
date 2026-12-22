@@ -15,9 +15,10 @@ hexo.extend.helper.register('aside_categories', function (categories, options = 
   const { config } = this
   const showCount = Object.prototype.hasOwnProperty.call(options, 'show_count') ? options.show_count : true
   const depth = options.depth ? parseInt(options.depth, 10) : 0
-  const orderby = options.orderby || 'name'
-  const order = options.order || 1
-  const categoryDir = this.url_for(config.category_dir)
+  const orderby = options.order_by || options.orderby || 'name'
+  const rawOrder = options.order
+  const order = (rawOrder === -1 || rawOrder === '-1' || (typeof rawOrder === 'string' && rawOrder.trim().toLowerCase() === 'desc')) ? -1 : 1
+  const categoryDir = this.locale_url ? this.locale_url(`${config.category_dir}/`) : `${this.url_for(config.category_dir)}/`
   const limit = options.limit === 0 ? categories.length : (options.limit || categories.length)
   const isExpand = options.expand !== 'none'
   const expandClass = isExpand && options.expand === true ? 'expand' : ''
@@ -90,7 +91,7 @@ hexo.extend.helper.register('aside_categories', function (categories, options = 
   const list = hierarchicalList(limit)
 
   const moreButton = categories.length > limit
-    ? `<a class="card-more-btn" href="${categoryDir}/" title="${buttonLabel}">
+    ? `<a class="card-more-btn" href="${categoryDir}" title="${buttonLabel}">
       <i class="fas fa-angle-right"></i></a>`
     : ''
 

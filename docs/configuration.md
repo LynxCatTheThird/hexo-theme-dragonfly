@@ -138,6 +138,8 @@ social:
 
 侧栏卡片通过各自的 `enable` 开关控制。`aside.card_categories.expand` 为 `none` 时显示完整层级，为 `true` 或 `false` 时提供默认展开或折叠的分组。`sort_order` 对应侧栏粘性容器内的 CSS flex `order` 整数，数值越小越靠前，留空则按模板默认顺序排列。
 
+标签总览页（`type: tags`）的外观由 `home.tags_page` 控制：`style` 支持 `pill`（默认，统一胶囊徽章 + 篇数角标）、`cloud`（透明背景排版文字云，通过字号与字重/透明度体现篇数权重）与 `classic`（经典色块词云，使用确定性色板）；`order_by`（`length` / `name` / `random`）、`order` 与 `show_count` 均可全局设置或在单页 Front matter 中覆盖，且 `random` 与色板均为确定性映射，不会在重复构建时引入随机伪变更。
+
 右下角工具栏 `rightside.item_order` 可通过逗号分隔的键名（`readmode, darkmode, hide_aside, toc, comment`）自定义折叠在齿轮内（`hide`）与常驻显示（`show`）的按钮顺序。`appearance.hr_icon` 控制水平分割线图标，其中 `icon` 为 Font Awesome Unicode（默认 `\f0c4`），`offset_top` 为图标垂直偏移（默认 `-10px`，更换图标后可用于微调居中）。
 
 页脚导航采用分组列表：
@@ -156,6 +158,51 @@ footer:
 ```
 
 `width` 是该组的伸展权重；条目可使用 `title` 与 `url`，也可通过 `html` 提供自定义内容。
+
+## 多语言站点（i18n）
+
+Hexo 默认只维护单一语言的首页、归档、分类、标签与搜索索引。Dragonfly 内置可选的 `i18n` 模块（默认 `i18n.enable: false`，关闭时不改变单语言站点的路由、模板缓存或构建行为），开启后按语言拆分路由与列表，并在各页输出 `<html lang>`、`<link rel="alternate" hreflang>` 与语言切换器：
+
+```yaml
+i18n:
+  enable: true
+  default_lang: zh-CN
+  prefix_default_locale: false # true 时默认语言也带前缀，例如 /zh-cn/
+  missing_translation: home # home / hide / fallback_notice
+  switcher: true
+  locales:
+    zh-CN:
+      label: 简体中文
+      title: 我的博客
+      subtitle: 记录与分享
+    en:
+      label: English
+      prefix: en
+      title: My Blog
+      subtitle: Notes and Essays
+      fallback_posts: false # true 时首页附带尚未翻译的默认语言文章
+      menu:
+        Home: / || fas fa-home
+        Archives: /archives/ || fas fa-archive
+        Tags: /tags/ || fas fa-tags
+        Categories: /categories/ || fas fa-folder-open
+      aside:
+        card_announcement:
+          content: Welcome to my blog.
+      # 仅在需要微调内置界面文案时填写 ui，其余键沿用主题 languages/*.yml
+      ui:
+        aside:
+          articles: Posts
+```
+
+开启后各语言的行为说明：
+
+- **部分覆写**：`i18n.locales.<lang>` 下只需填写与默认配置不同的字段（如 `title`、`subtitle`、`menu`、`aside`、`footer`、`notice`、`search.placeholder` 等），其余字段自动继承站点与主题配置；界面内置翻译默认沿用 `languages/*.yml`，仅在需要调整个别词条时写入 `ui`。
+- **列表与统计隔离**：首页、归档、分类、标签、侧栏文章数/最新文章/系列文章、上下篇与相关推荐均按当前语言隔离；MiniSearch 与 Fuse.js 会为带前缀的语言额外生成 `search.<prefix>.json`，Pagefind 会按各文档自身的 `<html lang>` 自动分片索引。
+- **缺译处理**：`missing_translation` 支持三种策略：`home`（默认，切换至无译文语言时跳转该语言首页）、`hide`（在当前文章的语言切换器中隐藏无译文的语言）和 `fallback_notice`（为未翻译文章生成带原文提示横幅与 `canonical` 指向原文的回退页面）。
+- **跨语言切换**：语言切换器链接附带 `data-no-swup`，切换语言时执行完整页面加载，以便同步更新 `<html lang>`、搜索索引地址与界面语言配置。
+
+文章语言识别与多语言配对规则见[文章写作](writing.md#多语言文章)。
 
 ## 封面、正文图片与灯箱
 

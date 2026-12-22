@@ -21,6 +21,14 @@ module.exports = {
     subtitle: 'Page Not Found',
     background: '/img/error-page.png'
   },
+  i18n: {
+    enable: false,
+    default_lang: null,
+    prefix_default_locale: false,
+    missing_translation: 'home',
+    switcher: true,
+    locales: {}
+  },
 
   // 2. 外观与布局
   darkmode: {
@@ -114,7 +122,13 @@ module.exports = {
       sub: null
     },
     category_ui: null,
-    tag_ui: null
+    tag_ui: null,
+    tags_page: {
+      style: 'pill',
+      order_by: 'length',
+      order: -1,
+      show_count: true
+    }
   },
   aside: {
     enable: true,
@@ -158,6 +172,8 @@ module.exports = {
       enable: true,
       limit: 8,
       expand: 'none',
+      order_by: 'name',
+      order: 1,
       sort_order: null
     },
     card_tags: {

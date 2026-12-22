@@ -7,7 +7,14 @@ block content
     if top_img === false
       include includes/header/post-info.pug
 
-    article#article-container.container.post-content(data-pagefind-ignore=(page.encrypt === true || page._hidden === true || page.hidden === true) ? '' : false)
+    article#article-container.container.post-content(data-pagefind-ignore=(page.encrypt === true || page._hidden === true || page.hidden === true || page._i18n_fallback === true) ? '' : false)
+      if page._i18n_fallback === true
+        .post-notice.i18n-fallback-notice.post-notice-style-flat(role="note" aria-label=_p('post.translation_fallback.title'))
+          .post-notice-head
+            span.post-notice-badge= _p('post.translation_fallback.title')
+            if page._i18n_canonical_path
+              a.post-notice-link(href=url_for(page._i18n_canonical_path) data-no-swup)= _p('post.translation_fallback.original_link')
+          p.post-notice-desc= _p('post.translation_fallback.message')
       if theme.notice.ai && theme.notice.ai.enable && page.ai !== false
         include includes/post/ai-notice.pug
       if theme.notice.outdate.enable && page.outdate !== false && page.noticeOutdate !== false && theme.notice.outdate.position === 'top'
@@ -17,11 +24,12 @@ block content
         include includes/post/outdate-notice.pug
     include includes/post/post-copyright.pug
     .tag_share
+      - const navUrl = typeof locale_url === 'function' ? locale_url : url_for
       - const postTags = ordered_tags(page)
       if (postTags.length > 0 && theme.post_meta.post.tags)
         .post-meta__tag-list
           each item, index in postTags
-            a(href=url_for(item.path)).post-meta__tags #[=item.name]
+            a(href=navUrl(item.path)).post-meta__tags #[=item.name]
 
     if theme.post.reward.enable && theme.post.reward.qr_code
       !=partial('includes/post/reward', {}, {cache: true})

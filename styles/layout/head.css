@@ -310,12 +310,21 @@
         & li {
           list-style: none;
           &:hover { background: var(--text-bg-hover); }
-          & a {
-            display: inline-block;
+          & a,
+          & .i18n-active {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             padding: 8px 16px;
             width: 100%;
             color: var(--font-color) !important;
             text-shadow: none !important;
+          }
+          & .i18n-active {
+            cursor: default;
+            font-weight: 600;
+            color: var(--theme-color) !important;
           }
         }
       }

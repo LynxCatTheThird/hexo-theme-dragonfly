@@ -93,5 +93,32 @@
       opacity: 1;
       transform: scaleY(1);
     }
+
+    & .i18n-switcher-mobile .i18n-active {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: default;
+      font-weight: 600;
+      color: var(--theme-color);
+      &:hover {
+        background: transparent;
+        box-shadow: none;
+        color: var(--theme-color);
+        transform: none;
+      }
+    }
   }
+}
+
+.i18n-fallback-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: calc(4px * var(--radius-scale));
+  background: var(--text-bg-hover);
+  color: var(--font-color);
+  font-size: 0.62em;
+  font-weight: 500;
+  vertical-align: middle;
 }

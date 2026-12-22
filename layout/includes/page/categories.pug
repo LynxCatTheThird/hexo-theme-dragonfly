@@ -1,3 +1,6 @@
 //- SPDX-License-Identifier: Apache-2.0
 //- Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
-.category-lists!= list_categories()
+- const catOrderBy = page.order_by || page.orderby || (theme.aside && theme.aside.card_categories && theme.aside.card_categories.order_by) || 'name'
+- const rawCatOrder = page.order !== undefined ? page.order : (theme.aside && theme.aside.card_categories && theme.aside.card_categories.order)
+- const catOrder = (rawCatOrder === -1 || rawCatOrder === '-1' || (typeof rawCatOrder === 'string' && rawCatOrder.trim().toLowerCase() === 'desc')) ? -1 : 1
+.category-lists!= list_categories({ orderby: catOrderBy, order: catOrder })

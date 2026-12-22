@@ -1,5 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
+nav:
+  language: Language
+
 footer:
   framework: Framework
   theme: Theme
@@ -58,6 +61,10 @@ post:
     aria_label: Outdated Content Notice
     title: Outdated Notice
     message: "It has been ${days} days since the last update, and the content of the article may be outdated."
+  translation_fallback:
+    title: Untranslated
+    message: This article is not yet available in the current language. Showing the original version.
+    original_link: View original
 
 search:
   close: Close search

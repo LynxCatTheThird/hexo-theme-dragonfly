@@ -41,6 +41,39 @@ error_404:
   subtitle: Page Not Found
   background: /img/error-page.png
 
+# 多语言站点支持，默认关闭；关闭时不改变单语言站点的路由与构建行为。
+i18n:
+  enable: false
+  # 默认语言代码，留空时继承站点 _config.yml 的 language 首项。
+  default_lang: null
+  # 是否为默认语言也添加路径前缀，例如 /zh-cn/。
+  prefix_default_locale: false
+  # 文章缺少目标语言译文时的切换策略：home 跳目标语言首页 / hide 隐藏无译文项 / fallback_notice 生成原文回退页并提示。
+  missing_translation: home
+  # 在顶部导航栏与移动端侧栏显示语言切换器。
+  switcher: true
+  # 各语言条目配置，仅需填写与默认配置不同的字段；ui 下可按需覆写内置界面文案。
+  locales: {}
+    # zh-CN:
+    #   label: 简体中文
+    #   title: 我的博客
+    #   subtitle: 记录与分享
+    # en:
+    #   label: English
+    #   prefix: en
+    #   title: My Blog
+    #   subtitle: Notes and Essays
+    #   fallback_posts: false
+    #   menu:
+    #     Home: / || fas fa-home
+    #     Archives: /archives/ || fas fa-archive
+    #   aside:
+    #     card_announcement:
+    #       content: Welcome to my blog.
+    #   ui:
+    #     aside:
+    #       articles: Posts
+
 # 2. 外观与布局
 # ────────────────────────────────
 
@@ -171,6 +204,16 @@ home:
   # 分类与标签详情页样式：index 复刻首页卡片，留空使用时间线。
   category_ui: null
   tag_ui: null
+  # 标签总览页外观，单页 Front matter 可覆盖同名字段。
+  tags_page:
+    # 外观样式：pill 胶囊计数 / cloud 排版文字云 / classic 经典色块。
+    style: pill
+    # 排序字段：length 按文章数 / name 按名称 / random 确定性洗牌。
+    order_by: length
+    # 排序方向：-1 降序 / 1 升序。
+    order: -1
+    # 是否显示各标签文章数量。
+    show_count: true
 
 # 侧边栏与卡片。
 aside:
@@ -217,6 +260,10 @@ aside:
     limit: 8
     # 子分类展开状态：true 默认展开，false 默认折叠，none 禁用折叠按钮。
     expand: none
+    # 排序字段：name 按名称 / length 按文章数。
+    order_by: name
+    # 1 升序，-1 降序。
+    order: 1
     sort_order: null
   card_tags:
     enable: true
