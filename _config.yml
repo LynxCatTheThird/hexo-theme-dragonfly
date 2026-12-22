@@ -88,7 +88,7 @@ font:
   title_link: null
   title_family: null
 
-# 图标渲染模式：svg 构建期按需内联 Font Awesome 图标且零字体下载；font 回退为传统 CDN 字体表。
+# 图标渲染模式：svg 构建期按需内联 Font Awesome 图标，无需下载字体；font 回退为传统 CDN 字体表。
 icons:
   mode: svg
 
@@ -733,7 +733,7 @@ navigation:
   exclude:
     # - /policy/
 
-# 构建期输出压缩，复用内置 esbuild 与原生 JSON 序列化，零额外依赖。
+# 构建期输出压缩，复用内置 esbuild 与原生 JSON 序列化。
 minify:
   enable: false
   # 在 hexo server 本地预览模式下跳过压缩。

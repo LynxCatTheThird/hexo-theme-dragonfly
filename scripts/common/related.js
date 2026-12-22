@@ -94,7 +94,7 @@ const tokenizeInto = (text, map, weight = 1) => {
     }
   }
 
-  // 对连续中文片段执行零依赖分词（Node 22 原生 Intl.Segmenter）
+  // 使用 Node 22 原生 Intl.Segmenter 对连续中文片段分词
   const cjkSpans = input.match(/[\u4e00-\u9fff]{2,}/g)
   if (!cjkSpans) return
   for (const span of cjkSpans) {

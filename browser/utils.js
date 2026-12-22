@@ -202,7 +202,7 @@
           }
         })
 
-        // 仅在首次悬停或点击图片时按需加载 PhotoSwipe 运行时与样式，未交互文章零网络开销。
+        // 仅在首次悬停或点击图片时按需加载 PhotoSwipe 运行时与样式，未交互文章不额外拉取灯箱资源。
         if (window.__dfPswpBoundSignal === signal) return
         window.__dfPswpBoundSignal = signal
         let pswpInitPromise = null

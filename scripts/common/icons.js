@@ -251,7 +251,7 @@ function injectClassIntoOpenTag (openTag, extraClass) {
 /**
  * 将 HTML 中空的 Font Awesome 图标标签（<i class="fas fa-..."></i>）原地补入内联 SVG 与 df-svg-icon 类。
  * 保留原始 <i> 标签与全部属性/事件委托目标，跳过 <script>/<style>/<pre>/<code>/<textarea>/<template>/<svg>，
- * 且对已包含 df-svg-icon 或非空内容的标签完全幂等。
+ * 且对已包含 df-svg-icon 或非空内容的标签保持幂等。
  */
 function transformIconsHtml (html) {
   if (typeof html !== 'string' || !html) return html

@@ -5,7 +5,7 @@
 const { renderMermaidHtml } = require('../common/mermaid')
 
 // 优先级 80：在数学公式（20）之后、图标内联（90）与加密过滤器（100）之前执行，
-// 使加密文章在构建期就将双主题 Mermaid SVG 编入密文，解密后零脚本下载即可展示。
+// 使加密文章在构建期就将双主题 Mermaid SVG 编入密文，解密后无需额外下载运行时即可展示。
 hexo.extend.filter.register('after_post_render', async data => {
   const mermaidConfig = hexo.theme?.config?.charts?.mermaid
   if (!mermaidConfig?.enable || mermaidConfig.render === 'client' || !data) return data

@@ -26,7 +26,7 @@ Dragonfly 的目的不是推翻 Butterfly 的视觉与阅读习惯，而是**在
 | --- | --- | --- |
 | **样式与脚本构建** | `hexo-renderer-stylus` + `normalize.css` + 传统全局脚本 | 标准现代 CSS + 内置 `esbuild` 编译；浏览器端采用原生 ESM 按需分包 |
 | **无刷新导航与生命周期** | Pjax + 分散事件回调 | Swup 4 + 显式 `pageLoad` / `pageCleanup` / `AbortSignal` 页面作用域 |
-| **核心能力集成度** | 多项能力依赖站点自行安装第三方 Hexo 插件 | 内置 Markdown 扩展、Shiki / Highlight.js、KaTeX / MathJax SSR、三套本地搜索、Web Crypto 加密、零依赖输出压缩、外链 `nofollow` 与 AI 参与标识 |
+| **核心能力集成度** | 多项能力依赖站点自行安装第三方 Hexo 插件 | 内置 Markdown 扩展、Shiki / Highlight.js、KaTeX / MathJax SSR、三套本地搜索、Web Crypto 加密、输出压缩、外链 `nofollow` 与 AI 参与标识 |
 | **配置体系** | 偏平铺历史配置，注重向旧版本兼容 | 收拢为 7 大类、统一小写 `snake_case`，不再保留旧平铺键与 `window.btf` 兼容（升级需按迁移说明调整） |
 | **第三方生态与许可** | 内置更丰富的评论、分析、广告、特效集成与 Fancybox 等，覆盖面更广 | 精简为 Artalk / Twikoo / Waline 三套评论，排除 GPLv3/商业许可组件（如 Fancybox），提供 `npmmirror` / `zstatic` 等国内友好 CDN 预设 |
 | **工程验证** | 依托庞大用户群的长期实际使用与社区反馈 | 随库维护单元测试、Chromium Playwright 浏览器集成测试与独立消费包构建测试 |
@@ -53,18 +53,18 @@ Dragonfly 直接依托现代浏览器基线（Baseline）原生能力来替代�
 
 ## 4. 为什么移除了或替换了这些组件与功能？
 
-Dragonfly 对上游 Butterfly 历史集成的调整主要分为三类：**用浏览器/Node 原生能力或零依赖自研模块替代旧库**、**替换为更合适且许可清晰的现代库**、以及**主动精简不再内置的边缘集成**。对照完整迭代记录整理如下。值得注意的是，下表中的“主要原因”是基于本主题定位做出的判断，并不代表这些项目本身存在问题，其中很多仍是各自领域中优秀、被广泛使用的方案。
+Dragonfly 对上游 Butterfly 历史集成的调整主要分为三类：**用浏览器/Node 原生能力或内置轻量模块替代旧库**、**替换为更合适且许可清晰的现代库**、以及**主动精简不再内置的边缘集成**。对照完整迭代记录整理如下。值得注意的是，下表中的“主要原因”是基于本主题定位做出的判断，并不代表这些项目本身存在问题，其中很多仍是各自领域中优秀、被广泛使用的方案。
 
 | 原组件 / 功能 | 处理方式 | 现方案 | 主要原因 |
 | --- | --- | --- | --- |
 | `hexo-renderer-stylus`、`normalize.css`、`Stylus nib`、`css_prefix` | 内置自研 / 原生替代 | 标准现代 CSS + 内置 `esbuild` + 精简现代 Reset | 现代 CSS 已原生支持变量、嵌套与 `color-mix()`，可以省去预处理器；配合 `esbuild` 编译更快、依赖更少 |
 | `hexo-blog-encrypt` | 内置自研 / 原生替代 | 内置 Web Crypto 加密引擎（`PBKDF2-SHA256` + `AES-256-GCM`） | 原生支持局部 `{% encrypt %}` 块、加密目录、可控缓存、隐身直链与全链路防索引泄露（RSS/Atom/Sitemap/搜索/OG/JSON-LD） |
-| `hexo-yam` / `hexo-all-minifier` | 内置自研 / 原生替代 | 内置零依赖输出压缩管线（复用 `esbuild` + 原生 JSON） | 减少约百个间接依赖，本站实测构建更快，Brotli 传输体积基本持平（见[附录一](#附录一输出压缩引擎实测对比)） |
+| `hexo-yam` / `hexo-all-minifier` | 内置自研 / 原生替代 | 内置输出压缩管线（复用 `esbuild` + 原生 JSON） | 减少约百个间接依赖，本站实测构建更快，Brotli 传输体积基本持平（见[附录一](#附录一输出压缩引擎实测对比)） |
 | `hexo-generator-searchdb` + 旧 `local_search` | 内置自研 / 原生替代 | 内置 `MiniSearch` / `Fuse.js` / `Pagefind` + 原生 `<dialog>` 面板 | 在原有子串匹配基础上，增加中文词典回溯模糊、小节 `#` 锚点直达、分类标签快筛与可选 WASM 分片检索 |
 | `moment-timezone` | 内置自研 / 原生替代 | 浏览器原生 `Intl.DateTimeFormat` | 省去时区数据包与日期库依赖 |
-| `typed.js` | 内置自研 / 原生替代 | 内置零依赖副标题打字机 | 几十行原生代码即可满足副标题轮播需求，无外链依赖 |
+| `typed.js` | 内置自研 / 原生替代 | 内置副标题打字机 | 几十行原生代码即可满足副标题轮播需求，无外链依赖 |
 | `vanilla-lazyload` | 内置自研 / 原生替代 | 原生 `<img loading="lazy" decoding="async">` + 构建期本地图片宽高探测 | 现代浏览器已原生支持懒加载，保留真实 `src`/`srcset`，并自动补全本地静态图 `width`/`height` 降低 CLS 抖动 |
-| `pace-js` & 全屏预加载遮罩 | 内置自研 / 原生替代 | 内置零依赖顶部细进度条 | 避免全屏遮罩阻塞首屏可见内容 |
+| `pace-js` & 全屏预加载遮罩 | 内置自研 / 原生替代 | 内置顶部细进度条 | 避免全屏遮罩阻塞首屏可见内容 |
 | `hexo-filter-nofollow` | 内置自研 / 原生替代 | 内置 `htmlparser2` 外链 `nofollow` 滤波器 | 减少一个插件依赖，构建期一次性完成外链安全属性注入 |
 | `hexo-pangu` | 内置自研 / 原生替代 | 原生 CSS `text-autospace: normal` | 无需在构建期或浏览器端改写 DOM 文本节点，由浏览器排版引擎原生处理中英文混排间距 |
 | `katex/contrib/copy-tex` | 内置自研 / 原生替代 | 内置 `browser/modules/copy.js` 公式复制模块 | 与文章复制版权链路统一托管，减少第三方脚本请求 |
@@ -74,7 +74,7 @@ Dragonfly 对上游 Butterfly 历史集成的调整主要分为三类：**用浏
 | `Pjax` | 替换为现代库 | `Swup 4`（Head / Preload / Scripts / A11y 插件） | 所用 Pjax 库近年更新较少；Swup 4 模块化清晰，便于配合显式页面生命周期 |
 | `Fancybox`（`@fancyapps/ui`） | 替换为现代库 | `PhotoSwipe v5`（按需加载） | Fancybox 自 v4 起采用 GPLv3 / 商业双许可，与本主题的 Apache-2.0 分发方式不便兼容；PhotoSwipe v5 为 MIT 许可 |
 | `Prism.js` | 替换为现代库 | `Shiki`（与 `Highlight.js` 并列可选） | Prism.js 主要在浏览器运行时高亮；Shiki 可在构建期基于 TextMate 语法输出亮/暗双主题 HTML，无浏览器运行时开销 |
-| `Algolia` / `DocSearch` | 主动精简移除 | 内置三套本地搜索引擎 | Algolia 是成熟的托管搜索服务，但需要账号、爬虫同步与额度管理，跨境访问也可能有延迟；对个人博客而言，零外部服务的本地搜索部署更简单 |
+| `Algolia` / `DocSearch` | 主动精简移除 | 内置三套本地搜索引擎 | Algolia 是成熟的托管搜索服务，但需要账号、爬虫同步与额度管理，跨境访问也可能有延迟；对个人博客而言，不依赖外部服务的本地搜索部署更简单 |
 | 其他评论系统（Disqus、Disqusjs、Giscus、Utterances、Gitalk、Valine、Livere、Facebook Comments、Remark42） | 主动精简移除 | 收拢为 **Artalk / Twikoo / Waline** | 部分服务在大陆访问不稳定或维护节奏放缓；为控制维护面，收拢为三套支持自托管且仍在活跃维护的方案。需要其他评论系统的站点可通过 `inject` 自行接入 |
 | 第三方分析与广告位（Google/Baidu/Cloudflare/Clarity/CNZZ/Umami、Google AdSense、侧栏广告卡） | 主动精简移除 | 按需通过 `inject` 自行注入 | 平台脚本变动较频繁，且不属于主题核心职责 |
 | 分享栏与在线客服（AddToAny、Share.js、Chatra、Crisp、Tidio、Knocket） | 主动精简移除 | 按需通过 `inject` 自行注入 | 会增加首屏脚本，使用场景相对有限 |
@@ -96,7 +96,7 @@ Dragonfly 选型时遵循一个原则：**“技术新”“基准强”与“�
 | 仅保留 `Pagefind` 或换用其他搜索库（如 `Orama`） | `MiniSearch` / `Fuse.js` / `Pagefind` 三选一 | 几十到几百篇的个人博客用 MiniSearch 单文件索引即可兼顾体积与中文模糊召回；保留三套引擎让不同体量站长按需选用，避免“一刀切”增加部署复杂度 |
 | 全能媒体工作台类复杂灯箱 | `PhotoSwipe v5` + `medium-zoom` | 阅读型博客绝大多数看图需求只是“点开放大、手势缩放、左右切图、关闭”；现有组合已能满足，且均为 MIT 许可 |
 | 主题层强制将所有图片转码为 `AVIF` | 保留原格式 + 原生懒加载 + 本地尺寸探测 | AVIF 在细小中文截图、无损压缩及部分社交平台 `og:image` 预览上仍不如 WebP / PNG 省心；图片编码属于内容资产策略，由站长按图类自选更合理 |
-| 基于外部向量 Embedding / LLM 的相关文章推荐 | 零依赖确定性多信号混合算法（系列/分类/标签 IDF/本地分词 TF-IDF） | 避免把静态构建绑定到外部 API 密钥、网络波动与额外费用上；本地算法可离线运行，结果可复现 |
+| 基于外部向量 Embedding / LLM 的相关文章推荐 | 内置确定性多信号混合算法（系列/分类/标签 IDF/本地分词 TF-IDF） | 避免把静态构建绑定到外部 API 密钥、网络波动与额外费用上；本地算法可离线运行，结果可复现 |
 
 ---
 
@@ -104,8 +104,8 @@ Dragonfly 选型时遵循一个原则：**“技术新”“基准强”与“�
 
 同样基于“适合”的务实原则，以下组件虽然年代较早或不是最新潮流，但目前仍有明确的实用价值：
 
-- **`Highlight.js`（作为与 Shiki 并列的可选项）**：构建期速度极快、零 WASM 初始化开销、与 Hexo 原生代码高亮机制兼容性好，适合文章数较多、更看重构建速度或已有成熟 Highlight.js 样式的站点，与 Shiki 形成互补。
-- **`medium-zoom`**：虽然发布已久、版本趋于稳定，但体积较小、零依赖、MIT 许可，点开原位放大、滚动即收回，体验简洁，目前在轻量单图放大场景中尚未找到更合适的替代。
+- **`Highlight.js`（作为与 Shiki 并列的可选项）**：构建期速度很快、无需 WASM 初始化、与 Hexo 原生代码高亮机制兼容性好，适合文章数较多、更看重构建速度或已有成熟 Highlight.js 样式的站点，与 Shiki 形成互补。
+- **`medium-zoom`**：虽然发布已久、版本趋于稳定，但体积较小、无额外依赖、MIT 许可，点开原位放大、滚动即收回，体验简洁，目前在轻量单图放大场景中尚未找到更合适的替代。
 - **`Pug` 模板引擎**：Pug 在构建期运行，不是浏览器端性能瓶颈；在 Hexo 生态下替换模板引擎意味着重写全部视图并割裂既有定制方式，投入产出比不高。
 - **`Font Awesome` 图标语法（已升级为构建期按需内联 SVG）**：大量 Hexo / Butterfly 用户习惯直接在配置与标签外挂里填写 `fas fa-*` / `fab fa-*` 类名和 `\f101` 等 Unicode 转义。Dragonfly 默认开启 `icons.mode: svg`，保留用户熟悉的 FA 书写方式，但在构建期直接从本地依赖按需提取对应图标的 SVG 路径并内联（CSS 伪元素转为 SVG `mask`），既不破坏配置习惯，又省去了全量 Font Awesome 字体与样式表的外部网络开销；有特殊字体需求时仍可通过 `icons.mode: font` 回退。
 - **`hexo-generator-feed` / `hexo-generator-sitemap` 等 Hexo 官方生态插件**：上游维护稳定、功能边界清晰，主题只需通过构建期滤波器衔接加固（例如自动净化加密文章的订阅源与 Sitemap），没有必要为了“全部内置”而重复造轮子。
@@ -145,7 +145,7 @@ Dragonfly 的加密引擎采用标准 **PBKDF2-SHA256**（默认 600,000 次迭�
 
 正如 [README](../README.md) 顶部提示的那样，Dragonfly 的开发确实深度借助了 AI 编程工具，但并非“生成即合并”：
 
-- 每次架构改动都会同步补充或更新自动化测试，目前主题仓库内置了覆盖配置校验、Markdown 与公式渲染、Shiki/Highlight.js、三套搜索引擎、加密与零泄露、输出压缩及深浅色过渡的单元测试，以及基于真实 Chromium 的 Playwright 端到端集成测试和独立消费包构建测试；
+- 每次架构改动都会同步补充或更新自动化测试，目前主题仓库内置了覆盖配置校验、Markdown 与公式渲染、Shiki/Highlight.js、三套搜索引擎、加密与防泄露、输出压缩及深浅色过渡的单元测试，以及基于真实 Chromium 的 Playwright 端到端集成测试和独立消费包构建测试；
 - 尽管如此，个人开发者与 AI 仍无法覆盖所有站点组合与边缘场景，因此在升级或迁移前，**强烈建议先完整备份并在本地/预览环境用自己的文章充分测试**，遇到问题欢迎随时提交 Issue。
 
 ---
@@ -159,13 +159,13 @@ Dragonfly 的加密引擎采用标准 **PBKDF2-SHA256**（默认 600,000 次迭�
 | 方案 | 原始体积 | 相对未压缩 | Gzip -9 | Brotli -6（真实传输） | 耗时 | 额外依赖 / 磁盘 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | 未压缩（Pug 默认单行） | 3673.9 KB | 0.00% | 1105.3 KB | 1036.1 KB | 0 ms | 0 |
-| 零依赖内置方案（复用 `esbuild` 压内联 JS/CSS + 去注释/标签换行） | 3443.7 KB | -6.26% | 1067.9 KB (-3.38%) | 1005.7 KB (-2.94%) | 105 ms | 0（复用已有 `esbuild`） |
+| 内置方案（复用 `esbuild` 压内联 JS/CSS + 去注释/标签换行） | 3443.7 KB | -6.26% | 1067.9 KB (-3.38%) | 1005.7 KB (-2.94%) | 105 ms | 0（复用已有 `esbuild`） |
 | `@minify-html/node@0.18.1`（default + js + css） | 3329.0 KB | -9.39% | 1069.5 KB (-3.24%) | 1008.6 KB (-2.66%) | 115 ms | 18 MB 原生二进制 |
 | `@minify-html/node@0.18.1`（safe，保标签/不压内联 JS） | 3485.4 KB | -5.13% | 1095.2 KB (-0.92%) | 1031.3 KB (-0.47%) | 89 ms | 18 MB 原生二进制 |
 | `hexo-yam` / `html-minifier-terser@7.2.0` | 3405.1 KB | -7.31% | 1058.0 KB (-4.29%) | 992.8 KB (-4.18%) | 1970 ms | 重依赖链（含 `clean-css`/`terser`/`svgo`） |
 | `html-minifier-next@9.1.4`（已更名回归 `html-minifier`） | 3400.3 KB | -7.45% | 1057.7 KB (-4.31%) | 992.5 KB (-4.21%) | 509 ms | 需拉 `lightningcss` + `svgo` + `terser` |
 
-- `@minify-html/node` 在默认模式下会省略可选的闭合标签（如 `</head>`、`</body>`、`</p>`、`</li>`）、去掉部分属性引号并重排属性，原始体积更小，但在本站数据上削弱了 Brotli/Gzip 可利用的重复模式——压缩后在 Brotli 下比 `hexo-yam` 大 16 KB，甚至比零依赖 `esbuild` 方案还大 2.9 KB、耗时多 10 ms；切换到保守模式后，Brotli 仅省 0.47%（每页平均约 77 字节）。
+- `@minify-html/node` 在默认模式下会省略可选的闭合标签（如 `</head>`、`</body>`、`</p>`、`</li>`）、去掉部分属性引号并重排属性，原始体积更小，但在本站数据上削弱了 Brotli/Gzip 可利用的重复模式——压缩后在 Brotli 下比 `hexo-yam` 大 16 KB，甚至比复用 `esbuild` 的内置方案还大 2.9 KB、耗时多 10 ms；切换到保守模式后，Brotli 仅省 0.47%（每页平均约 77 字节）。
 - `html-minifier-next@9.1.4` 在 npm 上已标记 deprecated（原作者拿回 `html-minifier` 包名继续维护），但其内部仍会引入 `lightningcss` + `svgo` + `terser` 整套重依赖。
 
 ### 二、CSS 压缩实测（`css/index.css`）

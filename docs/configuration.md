@@ -22,13 +22,13 @@
 
 ## 推荐生产配置（最佳实践）
 
-以下组合覆盖绝大多数现代个人博客的需求，无外部搜索/压缩服务依赖，客户端零多余运行时：
+以下组合覆盖多数现代个人博客的常见需求，不依赖外部搜索或压缩服务，浏览器端脚本负担较轻：
 
 站点 `_config.yml`：
 
 ```yaml
 theme: dragonfly
-syntax_highlighter: shiki # 构建期双主题高亮，零客户端 JS
+syntax_highlighter: shiki # 构建期双主题高亮，无需客户端 JS
 external_link:
   enable: true
   field: site
@@ -42,7 +42,7 @@ darkmode:
   auto_change: 1 # 跟随系统深浅色
 
 appearance:
-  preloader: true # 零依赖顶部细进度条
+  preloader: true # 内置顶部细进度条
 
 markdown:
   renderer: theme # 使用主题内置 Markdown 扩展与公式预处理
@@ -93,7 +93,7 @@ navigation:
   preload: true
 
 minify:
-  enable: true # 复用内置 esbuild 零额外依赖压缩 HTML/CSS/JS/JSON
+  enable: true # 复用内置 esbuild 压缩 HTML/CSS/JS/JSON
 
 cdn:
   internal_provider: local
@@ -132,9 +132,9 @@ social:
 
 `darkmode.default` 指定初始配色（`light` / `dark`）。`darkmode.auto_change: 1` 跟随系统，`2` 根据页面初始化时的浏览器本地时间判断日夜。`start`、`end` 表示日间起止小时，默认 6 与 18，`0` 表示午夜 0 点。手动选择的配色会优先使用。`darkmode.transition` 控制深浅色切换动效，可选 `fade`（默认，基于 View Transitions API 的 220ms 整屏柔和淡入淡出）、`ripple`（基于 View Transitions API 与 `clip-path` 的 380ms 按钮坐标圆形扩散）或 `none`（无过渡瞬间硬切）；不支持 View Transitions 或系统开启减少动态效果时自动回退为无过渡硬切。
 
-`layout.max_width` 控制页面主容器的最大宽度（默认 `1200px`，隐藏侧栏时仍保持 `1000px`）。`article_style.link.enable` 可选开启正文与版权区链接增强样式（双层底线左向右阻尼划过、极轻柔光底与亮暗色自适应，零抖动且不遮挡相邻文字），`article_style.link.external_icon` 仅为 `http://`/`https://` 外链渲染前置纯 CSS SVG 外链图标并在悬停时微推，同时自动排除图片、锚点、按钮、脚注、文章提示块、黑幕、相册与友链卡片。
+`layout.max_width` 控制页面主容器的最大宽度（默认 `1200px`，隐藏侧栏时仍保持 `1000px`）。`article_style.link.enable` 可选开启正文与版权区链接增强样式（双层底线左向右划过、柔和背景与亮暗色自适应，不引起行高抖动也不遮挡相邻文字），`article_style.link.external_icon` 仅为 `http://`/`https://` 外链渲染前置纯 CSS SVG 外链图标并在悬停时微推，同时自动排除图片、锚点、按钮、脚注、文章提示块、黑幕、相册与友链卡片。
 
-`appearance.preloader` 开启零外部依赖的内置顶部细进度条，自带防闪烁延迟阈值（极快切页或首屏不闪现），在 Swup 切页与慢速首屏时均自动生效。
+`appearance.preloader` 开启内置顶部细进度条，自带防闪烁延迟阈值（快速切页或首屏不闪现），在 Swup 切页与慢速首屏时均自动生效。
 
 侧栏卡片通过各自的 `enable` 开关控制。`aside.card_categories.expand` 为 `none` 时显示完整层级，为 `true` 或 `false` 时提供默认展开或折叠的分组。`sort_order` 对应侧栏粘性容器内的 CSS flex `order` 整数，数值越小越靠前，留空则按模板默认顺序排列。
 
@@ -217,7 +217,7 @@ KaTeX 的 `options` 是构建参数。MathJax 的 `tex` 与 `tags` 用于 TeX �
 
 ### 代码高亮（Highlight.js 与 Shiki）
 
-主题支持 Hexo 内置的 `highlight.js` 与主题内置的 `shiki` 两种构建期高亮引擎，均零浏览器运行时依赖，可在站点 `_config.yml` 中按需自由切换：
+主题支持 Hexo 内置的 `highlight.js` 与主题内置的 `shiki` 两种构建期高亮引擎，均无需浏览器端高亮运行时，可在站点 `_config.yml` 中按需切换：
 
 ```yaml
 # 站点 _config.yml
@@ -225,7 +225,7 @@ syntax_highlighter: shiki # 可选：highlight.js / shiki
 ```
 
 - **`highlight.js`**：Hexo 默认高亮引擎，配色在主题配置 `code_blocks.highlight.theme`（`darker` / `pale night` / `light` / `ocean` / `false`）中调整，高亮选项位于站点 `_config.yml` 的 `highlight` 段。
-- **`shiki`**（推荐）：基于 VS Code TextMate 语法的构建期双主题高亮，使用 CSS 变量自动跟随站点亮/暗模式切换，零客户端 JS。在主题配置 `code_blocks.shiki` 下设置亮色/暗色主题与行号行为（站点 `_config.yml` 同名 `shiki` 段可覆盖）；`code_blocks` 顶层的 `mac_style`、`height_limit`、`word_wrap`、`copy`、`language`、`shrink`、`fullpage` 为两种引擎共用：
+- **`shiki`**（推荐）：基于 VS Code TextMate 语法的构建期双主题高亮，使用 CSS 变量自动跟随站点亮/暗模式切换，无需客户端高亮 JS。在主题配置 `code_blocks.shiki` 下设置亮色/暗色主题与行号行为（站点 `_config.yml` 同名 `shiki` 段可覆盖）；`code_blocks` 顶层的 `mac_style`、`height_limit`、`word_wrap`、`copy`、`language`、`shrink`、`fullpage` 为两种引擎共用：
 
 ```yaml
 # 站点 _config.dragonfly.yml
@@ -277,12 +277,12 @@ notice:
 
 ### 相关文章推荐与上下篇导航
 
-- **相关文章（`post.related`）**：默认启用 `algorithm: hybrid`（零依赖确定性多信号混合算法），综合同 `series`、多级 `categories` 公共前缀、可见 `tags` 的 IDF 加权以及标题与正文（基于 Node 原生 `Intl.Segmenter` 分词）的 TF-IDF 余弦相似度打分，并按「得分 → 发布时间 → 路径」确定性排序（零随机抖动），自动排除隐藏 AI 标签与默认 `noindex` 整篇加密文章；也可设为 `taxonomy` 仅按系列与分类标签打分。
+- **相关文章（`post.related`）**：默认启用 `algorithm: hybrid`（内置确定性多信号混合算法），综合同 `series`、多级 `categories` 公共前缀、可见 `tags` 的 IDF 加权以及标题与正文（基于 Node 原生 `Intl.Segmenter` 分词）的 TF-IDF 余弦相似度打分，并按「得分 → 发布时间 → 路径」确定性排序（结果稳定可复现），自动排除隐藏 AI 标签与默认 `noindex` 整篇加密文章；也可设为 `taxonomy` 仅按系列与分类标签打分。
 - **上下篇导航（`post.pagination` / `post.pagination_scope`）**：`pagination` 控制方向（`1` 较旧在左、`2` 较新在左、`false` 关闭），`pagination_scope` 可选 `all`（全站）或 `category`（同最深层分类）；带有 `series` 字段的系列文章始终优先按 `series` 配置顺序串联，且自动跳过隐身与默认 `noindex` 加密文章。
 
 ## 内置文章与局部内容加密
 
-主题内置零外部依赖的内容加密引擎（Node 原生 `node:crypto` 构建期加密 + 浏览器原生 `Web Crypto API` 按需解密），采用 **PBKDF2-SHA256**（默认 600,000 次迭代）与 **AES-256-GCM** 认证加密，支持整篇文章加密与文章内局部 `{% encrypt %}` 块加密；不再依赖或兼容 `hexo-blog-encrypt`。
+主题内置内容加密引擎（Node 原生 `node:crypto` 构建期加密 + 浏览器原生 `Web Crypto API` 按需解密），采用 **PBKDF2-SHA256**（默认 600,000 次迭代）与 **AES-256-GCM** 认证加密，支持整篇文章加密与文章内局部 `{% encrypt %}` 块加密；不再依赖或兼容 `hexo-blog-encrypt`。
 
 ```yaml
 encrypt:
@@ -301,12 +301,12 @@ encrypt:
 - **防止明文泄露与意外索引**：整篇加密时正文与目录（TOC）一并封装在 AES-256-GCM 密文中，同步清空 Hexo `excerpt`/`more`（防止 `<!-- more -->` 明文泄露）；默认开启 `noindex: true` 时自动输出 `<meta name="robots" content="noindex, nofollow">`、移除 Sitemap 与 RSS/Atom 条目、跳过 `BlogPosting` JSON-LD、剥离链接预览 `article:tag`、排除出站内搜索与相关文章推荐（单篇可按需以 `indexing: true` / `sitemap: true` / `feed: true` / `robots: false` 单独放行）；公开文章内的局部 `{% encrypt %}` 块会自动从搜索、摘要、链接预览与 RSS 中剥离，仅保留公开段落。
 - **隐身直链与口令体检**：任意文章（不限于加密文章）均可在 Front matter 中设置 `hidden: true`，使其从首页、归档、分类/标签列表与计数、侧栏最新文章、上下篇分页、订阅源、Sitemap 与搜索中隐藏，仅保留直链页面（自动附带 `noindex, nofollow`）；开启 `encrypt.unlisted: true` 可令所有整篇加密文章默认隐身（单篇可用 `hidden: false` 覆盖）。构建期若检测到纯数字、单一重复字符或不足 12 位的弱口令，会输出非阻塞 `WARN` 提醒（不会打印密码本身）；高敏文章可在 Front matter 或 `{% encrypt %}` 标签中单独覆盖 `kdf_iterations`（如 `1000000`）。
 - **可控缓存期限**：`cache_ttl` 设为 `session`（存入 `sessionStorage`）或正整数分钟数（存入 `localStorage` 并记录 `expires_at`）时，浏览器**仅**缓存该篇/该块对应的 32 字节派生密钥与盐值绑定，不会存储明文密码；到期、换盐改密码或点击「重新锁定」时自动失效。
-- **按需加载**：仅在页面存在加密块时动态加载 `encrypt_runtime`，未加密文章零运行开销；解锁后自动触发代码高亮工具栏、目录、公式、ECharts / Chart.js / Mermaid 图表与灯箱初始化。
+- **按需加载**：仅在页面存在加密块时动态加载 `encrypt_runtime`，未加密文章不加载解密脚本；解锁后自动触发代码高亮工具栏、目录、公式、ECharts / Chart.js / Mermaid 图表与灯箱初始化。
 - 整篇与局部块写作语法见[文章写作](writing.md#局部内容加密)。
 
 ## 搜索与导航
 
-主题内置三套零外部服务的本地搜索引擎，无需注册 Algolia 账号、维护爬虫或安装 `hexo-generator-searchdb`，在本地 `hexo server` 与静态托管环境下均开箱即用，且不受外部 API 额度、审核或跨境延迟影响。三套引擎共用同一套命令面板交互：支持 `Ctrl/Cmd+K` 或 `/` 唤起、分类/标签快筛、最近搜索历史、小节 `#` 标题锚点直达、键盘 `↑`/`↓`/`Enter` 导览与结果页关键词高亮。
+主题内置三套本地搜索引擎，无需注册 Algolia 账号、维护爬虫或安装 `hexo-generator-searchdb`，在本地 `hexo server` 与静态托管环境下均可直接使用，不受外部 API 额度、审核或跨境延迟影响。三套引擎共用同一套命令面板交互：支持 `Ctrl/Cmd+K` 或 `/` 唤起、分类/标签快筛、最近搜索历史、小节 `#` 标题锚点直达、键盘 `↑`/`↓`/`Enter` 导览与结果页关键词高亮。
 
 ### 三套本地搜索引擎选型与取舍
 
@@ -317,16 +317,16 @@ encrypt:
 | 底层机制 | 倒排索引 + BM25+ 加权 + 浏览器原生 `Intl.Segmenter` 词典回溯级联 | Bitap 字符级模糊匹配 + 220 字滑动分块 | Rust 构建的分片 WASM 倒排索引 |
 | 适用规模 | 1–300 篇文章（`search.json` 约 < 1 MB） | 1–150 篇文章（短文/笔记、高容错检索） | 300+ 篇文章或百万字大型长文库 |
 | 索引与网络 | 单次拉取 `search.json`，命中后全本地毫秒级响应 | 与 `minisearch` 共享 `search.json`，仅引擎脚本按需加载 | 按查询词按需拉取几十 KB 分片，总流量随文章数增长较慢 |
-| 中文模糊与容错 | **均衡精准**：6 级级联（精确词 → 前缀联想 → 跨词连续子串 → 语义词编辑距离 → 单字跳错/多词丢词），可搜中错字（如「搜素引擎」「编缉器」）同时保持高相关度 | **极宽容模糊**：字符级编辑距离与打散字符召回能力最强，适合记忆模糊或大量非规范缩写；噪音相对略高 | **精确高效**：词项切分与多语言分片速度极佳，但对中文错别字与跨词子串的容错弱于前两者 |
+| 中文模糊与容错 | **均衡精准**：6 级级联（精确词 → 前缀联想 → 跨词连续子串 → 语义词编辑距离 → 单字跳错/多词丢词），可搜中错字（如「搜素引擎」「编缉器」）同时保持较好相关度 | **宽松模糊**：字符级编辑距离与打散字符召回能力较强，适合记忆模糊或大量非规范缩写；噪音相对略高 | **精确高效**：词项切分与多语言分片速度较好，但对中文错别字与跨词子串的容错弱于前两者 |
 | 高级查询语法 | 多词空格组合（自动去停用词与丢词降级） | 支持扩展语法：`'精确词`、`!排除词`、`^开头`、`a \| b` | 多词短语与双引号精确短语 |
 | 小节锚点子结果 | 支持（匹配文章内带 `id` 的标题，直达 `#anchor`） | 支持（匹配文章内带 `id` 的标题，直达 `#anchor`） | 支持（每个命中锚点附带独立正文摘录） |
-| 运维与构建成本 | 低，纯 JSON 生成，零原生二进制依赖 | 低，与 `minisearch` 相同的纯 JSON | 低，通过 Node API 内存构建（内置 `minify` 已默认排除 `**/pagefind/**`） |
+| 运维与构建成本 | 低，纯 JSON 生成，无原生二进制依赖 | 低，与 `minisearch` 相同的纯 JSON | 低，通过 Node API 内存构建（内置 `minify` 已默认排除 `**/pagefind/**`） |
 
 **快速决策建议：**
 
 * **绝大多数个人博客（几十到两三百篇）优先选 `minisearch`**：中文错字、前缀、跨词子串和标题/标签权重排序表现最均衡，单次请求即可获得较快的本地检索体验。
 * **偏好宽容模糊或布尔筛选语法选 `fuse`**：当你经常使用 `'精确短语`、`!排除词`、`A | B` 或希望即使拼写偏差较大也能尽量召回候选文章时，可切换到 `fuse` 并按需微调 `threshold`（`0` 最严格、`1` 最宽松，建议 `0.3`–`0.4`）。
-* **文章数量超过 300 篇或单篇体量极大时切到 `pagefind`**：`minisearch` 与 `fuse` 为了在开启 `cdn.internal_provider: custom` 跨域托管脚本时仍零配置可用，默认在主线程解析 `search.json`（不依赖受同源策略限制的 Web Worker）。当站点 `search.json` 原始体积逼近或超过 1 MB、首次搜索出现明显传输或解析耗时时，直接改用 `pagefind` 走分片 WASM 按需加载是更合适的扩展路径。
+* **文章数量超过 300 篇或单篇体量较大时切到 `pagefind`**：`minisearch` 与 `fuse` 为了在开启 `cdn.internal_provider: custom` 跨域托管脚本时仍可直接运行，默认在主线程解析 `search.json`（不依赖受同源策略限制的 Web Worker）。当站点 `search.json` 原始体积逼近或超过 1 MB、首次搜索出现明显传输或解析耗时时，改用 `pagefind` 走分片 WASM 按需加载是更合适的扩展路径。
 
 ### 搜索配置示例
 
@@ -385,7 +385,7 @@ navigation:
 
 ### 内置输出压缩
 
-开启 `minify.enable: true` 可直接复用主题内置的 `esbuild` 与原生 `JSON.stringify` 压缩构建产物，零新增依赖、零原生平台二进制：
+开启 `minify.enable: true` 可复用主题内置的 `esbuild` 与原生 `JSON.stringify` 压缩构建产物，不额外引入新的压缩依赖：
 
 ```yaml
 minify:
@@ -493,7 +493,7 @@ cdn:
 
 ## 部署缓存与响应头建议
 
-Dragonfly 构建输出的 `/js/build/*` 均带有内容哈希，可直接长期不可变缓存（`immutable`）；`/css/*`、`/img/*` 与 `/pagefind/*` 适合使用 `stale-while-revalidate` 兼顾二次访问零等待与版本更新。由于不同托管平台的配置文件属于站点基础设施、易与自定义路由冲突，主题不自动生成平台文件，可按所用平台将下列片段放入站点 `source/`：
+Dragonfly 构建输出的 `/js/build/*` 均带有内容哈希，可直接长期不可变缓存（`immutable`）；`/css/*`、`/img/*` 与 `/pagefind/*` 适合使用 `stale-while-revalidate` 兼顾二次访问速度与版本更新。由于不同托管平台的配置文件属于站点基础设施、易与自定义路由冲突，主题不自动生成平台文件，可按所用平台将下列片段放入站点 `source/`：
 
 ### Vercel（`source/vercel.json`）
 

@@ -127,7 +127,7 @@ function processEncryptedPost (data, hexo) {
   const cacheTtl = normalizeCacheTtl(data.cache_ttl !== undefined ? data.cache_ttl : cfg.cache_ttl)
   const lockButton = data.lock_button !== undefined ? Boolean(data.lock_button) : (cfg.lock_button !== false)
 
-  // 仅在构建期内存保留原始 HTML 供字数统计使用，绝不输出到页面 HTML、摘要、Feed 或搜索索引。
+  // 仅在构建期内存保留原始 HTML 供字数统计使用，不输出到页面 HTML、摘要、Feed 或搜索索引。
   data._encrypt_origin = originHtml
   data.encrypt = true
   data.excerpt = ''

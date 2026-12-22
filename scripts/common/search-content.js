@@ -225,7 +225,7 @@ const collectSearchDocs = (locals, field = 'post', hexo = {}) => {
     if (!title) continue
 
     const encrypted = isEncryptedPost(doc)
-    // 默认开启 encrypt.noindex 时，整篇加密文章彻底不入搜索索引（除非单篇显式设置 indexing: true）。
+    // 默认开启 encrypt.noindex 时，整篇加密文章不写入搜索索引（除非单篇显式设置 indexing: true）。
     if (encrypted && themeConfig?.encrypt?.noindex !== false && doc.indexing !== true) continue
     const url = normalizeSearchUrl(doc.path, root)
     const categories = extractNames(doc.categories, themeConfig, false, doc, hexo)

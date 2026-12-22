@@ -385,7 +385,7 @@ const scrollFnToDo = ($article, mountSignal) => {
   let headerTops = []
   let lastTocPercent = -1
 
-  // 仅在尺寸或内容高度变化时集中测量正文与全部标题位置，滚动帧内零强制同步重排。
+  // 仅在尺寸或内容高度变化时集中测量正文与全部标题位置，避免滚动帧内触发强制同步重排。
   const updateLayoutMetrics = () => {
     const scrollTop = window.scrollY || document.documentElement.scrollTop
     winHeight = window.innerHeight
@@ -423,7 +423,7 @@ const scrollFnToDo = ($article, mountSignal) => {
       return
     }
 
-    // 避开 60px 顶栏并留出缓冲，在缓存标题坐标上二分查找最后一个已过激活线的标题，零 DOM 几何读取。
+    // 避开 60px 顶栏并留出缓冲，在缓存标题坐标上二分查找最后一个已过激活线的标题，避免在滚动帧内读取 DOM 几何属性。
     const targetPos = currentTop + 100
     let lo = 0
     let hi = headerTops.length - 1

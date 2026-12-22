@@ -103,7 +103,7 @@ function formatColor ({ r, g, b, a }) {
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`
 }
 
-// 复现 Stylus 百分比相对调亮/调暗语义，确保自定义配色与历史默认值零色差。
+// 复现 Stylus 百分比相对调亮/调暗语义，使自定义配色与历史默认值保持一致。
 function adjustColor (raw, { spin = 0, lightenPct = 0, lightenAbs = 0, darkenPct = 0, desaturatePct = 0, alpha } = {}) {
   const parsed = parseColor(raw)
   if (!parsed) {
