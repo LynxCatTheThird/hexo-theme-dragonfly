@@ -42,7 +42,7 @@ const parsePackFilename = output => {
 const packArchive = (cwd, destination, { env = process.env } = {}) => {
   const pm = detectPackageManager()
   const args = pm === 'pnpm'
-    ? ['pack', '--json', '--skip-manifest-obfuscation', '--pack-destination', destination]
+    ? ['pack', '--json', '--pack-destination', destination]
     : ['pack', '--ignore-scripts', '--json', '--pack-destination', destination]
   const stdout = execFileSync(pm, args, {
     cwd,

@@ -2,7 +2,7 @@
 // Dragonfly 项目文件；来源与署名见 NOTICE。
 'use strict'
 
-const { transformIconsHtml } = require('../common/icons')
+const { deduplicateBodyWrapSvgs, transformIconsHtml } = require('../common/icons')
 
 const isSvgIconMode = hexo => hexo?.theme?.config?.icons?.mode !== 'font'
 
@@ -21,8 +21,8 @@ hexo.extend.filter.register('after_post_render', data => {
   return data
 }, 90)
 
-// 优先级 5：转换整页模板中的 Font Awesome 图标标签（已转换标签带 df-svg-icon，自动跳过保持幂等）。
+// 优先级 5：转换整页模板中的 Font Awesome 图标标签，并将 #body-wrap 内重复图标折叠为 <symbol>/<use> 精灵图。
 hexo.extend.filter.register('after_render:html', html => {
   if (!isSvgIconMode(hexo)) return html
-  return transformIconsHtml(html)
+  return deduplicateBodyWrapSvgs(transformIconsHtml(html))
 }, 5)

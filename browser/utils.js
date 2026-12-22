@@ -132,18 +132,16 @@
     loadLightbox: async ele => {
       const signal = dragonfly.pageSignal
       const service = GLOBAL_CONFIG.lightbox
-      if (!ele.length || !['medium_zoom', 'photoswipe'].includes(service)) return
-      try {
-        const loaders = [dragonfly.getScript(GLOBAL_CONFIG.lightboxSrc)]
-        if (service === 'photoswipe' && GLOBAL_CONFIG.lightboxCssSrc) loaders.push(dragonfly.getCSS(GLOBAL_CONFIG.lightboxCssSrc))
-        await Promise.all(loaders)
-      } catch (error) { console.error('[lightbox]', error); return }
-      if (signal.aborted) return
       ele = [...ele].filter(element => element.isConnected)
-      if (!ele.length) return
+      if (!ele.length || !['medium_zoom', 'photoswipe'].includes(service)) return
 
       if (service === 'medium_zoom') {
-        if (typeof window.mediumZoom !== 'function') return
+        try {
+          await dragonfly.getScript(GLOBAL_CONFIG.lightboxSrc)
+        } catch (error) { console.error('[lightbox]', error); return }
+        if (signal.aborted) return
+        ele = ele.filter(element => element.isConnected)
+        if (!ele.length || typeof window.mediumZoom !== 'function') return
         const zoom = window.mediumZoomInstance || (window.mediumZoomInstance = mediumZoom({ background: 'var(--zoom-bg)', ...GLOBAL_CONFIG.lightboxOptions }))
         zoom.attach(ele)
 
@@ -154,7 +152,6 @@
       }
 
       if (service === 'photoswipe') {
-        if (typeof window.PhotoSwipeLightbox !== 'function') return
         const safeLightboxHref = raw => {
           const trimmed = String(raw ?? '').trim()
           if (!trimmed) return ''
@@ -205,74 +202,112 @@
           }
         })
 
-        if (!window.photoswipeLightbox) {
-          const lightbox = new window.PhotoSwipeLightbox({
-            gallery: document.body,
-            children: 'a[data-pswp-lightbox]',
-            bgOpacity: 0.85,
-            wheelToZoom: true,
-            padding: { top: 24, bottom: 48, left: 20, right: 20 },
-            pswpModule: async () => {
-              await dragonfly.getScript(GLOBAL_CONFIG.lightboxCoreSrc)
-              return window.PhotoSwipe
-            },
-            ...GLOBAL_CONFIG.lightboxOptions
-          })
-          lightbox.addFilter('domItemData', (itemData, element) => {
-            const img = element.querySelector('img')
-            if (img && (!itemData.width || !itemData.height)) {
-              itemData.w = itemData.width = img.naturalWidth || parseInt(img.getAttribute('width'), 10) || img.clientWidth || 1200
-              itemData.h = itemData.height = img.naturalHeight || parseInt(img.getAttribute('height'), 10) || img.clientHeight || 800
-            }
-            return itemData
-          })
-          lightbox.on('uiRegister', () => {
-            lightbox.pswp.ui.registerElement({
-              name: 'custom-caption',
-              order: 9,
-              isButton: false,
-              appendTo: 'root',
-              html: '',
-              onInit: (el, pswp) => {
-                pswp.on('change', () => {
-                  const curr = pswp.currSlide?.data?.element
-                  const caption = curr?.dataset?.pswpCaption || ''
-                  el.textContent = caption
-                  el.hidden = !caption
-                })
-              }
-            })
-          })
-          lightbox.on('afterInit', () => {
-            const pswp = lightbox.pswp
-            pswp.on('loadComplete', ({ content, slide }) => {
-              const el = content.data?.element
-              const loaded = content.element
-              if (!el || !loaded?.naturalWidth || !loaded?.naturalHeight) return
-              if (Number(el.dataset.pswpWidth) === loaded.naturalWidth && Number(el.dataset.pswpHeight) === loaded.naturalHeight) return
-              el.dataset.pswpWidth = String(loaded.naturalWidth)
-              el.dataset.pswpHeight = String(loaded.naturalHeight)
-              content.data.width = content.width = loaded.naturalWidth
-              content.data.height = content.height = loaded.naturalHeight
-              slide?.updateContentSize(true)
-            })
-          })
-          lightbox.init()
-          window.photoswipeLightbox = lightbox
+        // 仅在首次悬停或点击图片时按需加载 PhotoSwipe 运行时与样式，未交互文章零网络开销。
+        if (window.__dfPswpBoundSignal === signal) return
+        window.__dfPswpBoundSignal = signal
+        let pswpInitPromise = null
 
-          dragonfly.addGlobalFn('pageCleanup', () => {
-            if (window.photoswipeLightbox) {
-              const pswp = window.photoswipeLightbox.pswp || window.pswp
-              if (pswp && !pswp.opener?.isOpen) {
-                pswp.animations?.stopAll()
-                pswp.isDestroying = true
-                pswp.destroy()
+        const ensurePhotoSwipe = () => {
+          if (window.photoswipeLightbox) return Promise.resolve(window.photoswipeLightbox)
+          if (pswpInitPromise) return pswpInitPromise
+          pswpInitPromise = (async () => {
+            const loaders = [dragonfly.getScript(GLOBAL_CONFIG.lightboxSrc)]
+            if (GLOBAL_CONFIG.lightboxCssSrc) loaders.push(dragonfly.getCSS(GLOBAL_CONFIG.lightboxCssSrc))
+            await Promise.all(loaders)
+            if (signal.aborted || typeof window.PhotoSwipeLightbox !== 'function') return null
+            if (window.photoswipeLightbox) return window.photoswipeLightbox
+            const lightbox = new window.PhotoSwipeLightbox({
+              gallery: document.body,
+              children: 'a[data-pswp-lightbox]',
+              bgOpacity: 0.85,
+              wheelToZoom: true,
+              padding: { top: 24, bottom: 48, left: 20, right: 20 },
+              pswpModule: async () => {
+                await dragonfly.getScript(GLOBAL_CONFIG.lightboxCoreSrc)
+                return window.PhotoSwipe
+              },
+              ...GLOBAL_CONFIG.lightboxOptions
+            })
+            lightbox.addFilter('domItemData', (itemData, element) => {
+              const img = element.querySelector('img')
+              if (img && (!itemData.width || !itemData.height)) {
+                itemData.w = itemData.width = img.naturalWidth || parseInt(img.getAttribute('width'), 10) || img.clientWidth || 1200
+                itemData.h = itemData.height = img.naturalHeight || parseInt(img.getAttribute('height'), 10) || img.clientHeight || 800
               }
-              window.photoswipeLightbox.destroy()
-              window.photoswipeLightbox = null
-            }
-          }, 'photoswipe')
+              return itemData
+            })
+            lightbox.on('uiRegister', () => {
+              lightbox.pswp.ui.registerElement({
+                name: 'custom-caption',
+                order: 9,
+                isButton: false,
+                appendTo: 'root',
+                html: '',
+                onInit: (el, pswp) => {
+                  pswp.on('change', () => {
+                    const curr = pswp.currSlide?.data?.element
+                    const caption = curr?.dataset?.pswpCaption || ''
+                    el.textContent = caption
+                    el.hidden = !caption
+                  })
+                }
+              })
+            })
+            lightbox.on('afterInit', () => {
+              const pswp = lightbox.pswp
+              pswp.on('loadComplete', ({ content, slide }) => {
+                const el = content.data?.element
+                const loaded = content.element
+                if (!el || !loaded?.naturalWidth || !loaded?.naturalHeight) return
+                if (Number(el.dataset.pswpWidth) === loaded.naturalWidth && Number(el.dataset.pswpHeight) === loaded.naturalHeight) return
+                el.dataset.pswpWidth = String(loaded.naturalWidth)
+                el.dataset.pswpHeight = String(loaded.naturalHeight)
+                content.data.width = content.width = loaded.naturalWidth
+                content.data.height = content.height = loaded.naturalHeight
+                slide?.updateContentSize(true)
+              })
+            })
+            lightbox.init()
+            window.photoswipeLightbox = lightbox
+
+            dragonfly.addGlobalFn('pageCleanup', () => {
+              pswpInitPromise = null
+              if (window.photoswipeLightbox) {
+                const pswp = window.photoswipeLightbox.pswp || window.pswp
+                if (pswp && !pswp.opener?.isOpen) {
+                  pswp.animations?.stopAll()
+                  pswp.isDestroying = true
+                  pswp.destroy()
+                }
+                window.photoswipeLightbox.destroy()
+                window.photoswipeLightbox = null
+              }
+            }, 'photoswipe')
+            return lightbox
+          })().catch(error => {
+            pswpInitPromise = null
+            if (!signal.aborted) console.error('[lightbox]', error)
+            return null
+          })
+          return pswpInitPromise
         }
+
+        dragonfly.addPageEventListener(document, 'pointerenter', e => {
+          if (window.photoswipeLightbox || pswpInitPromise) return
+          if (e.target?.closest?.('a[data-pswp-lightbox]')) ensurePhotoSwipe()
+        }, { capture: true, passive: true })
+
+        dragonfly.addPageEventListener(document, 'click', async e => {
+          if (window.photoswipeLightbox) return
+          const anchor = e.target?.closest?.('a[data-pswp-lightbox]')
+          if (!anchor) return
+          e.preventDefault()
+          const lightbox = await ensurePhotoSwipe()
+          if (!lightbox || signal.aborted || !anchor.isConnected) return
+          const anchors = [...document.querySelectorAll('a[data-pswp-lightbox]')]
+          const idx = anchors.indexOf(anchor)
+          if (idx >= 0) lightbox.loadAndOpen(idx)
+        })
       }
     },
 

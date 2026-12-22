@@ -29,11 +29,11 @@ jobs:
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: pnpm install --ignore-scripts --config.lockfile=false
+      - run: pnpm install --ignore-scripts --config.lockfile=false --config.minimum-release-age=0
       - run: pnpm list --depth Infinity --json > "$RUNNER_TEMP/dragonfly-dependencies.json"
       - run: pnpm test
       - run: pnpm exec playwright install --with-deps chromium

@@ -5,7 +5,7 @@ if theme.menu
     #menu-mask(aria-hidden="true")
     #sidebar-menus(role="navigation" aria-label="Mobile menu" aria-hidden="true")
       .avatar-img.text-center
-        img(src=url_for(theme.avatar.img) onerror=`this.onerror=null;this.src='${url_for(theme.media.error_img.flink)}'` alt="avatar")
+        img(src=url_for(theme.avatar.img) width="110" height="110" loading="lazy" decoding="async" onerror=`this.onerror=null;this.src='${url_for(theme.media.error_img.flink)}'` alt="avatar")
       .site-data.text-center
         a(href=`${url_for(config.archive_dir)}/`)
           .headline= _p('aside.articles')

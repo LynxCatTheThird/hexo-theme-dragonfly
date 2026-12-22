@@ -1,6 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 // Dragonfly 项目修改；来源、原作者署名与第三方许可见 NOTICE。
 (() => {
+  let lazyObserver = null
+  const observedElements = new Set()
+
+  const clearLazyObserver = () => {
+    if (lazyObserver) {
+      lazyObserver.disconnect()
+      lazyObserver = null
+    }
+    observedElements.clear()
+  }
+
+  const isNearViewport = el => {
+    if (typeof IntersectionObserver !== 'function' || typeof el.getBoundingClientRect !== 'function') return true
+    const rect = el.getBoundingClientRect()
+    const vh = window.innerHeight || 900
+    return rect.bottom >= -500 && rect.top <= vh + 500
+  }
+
   const applyThemeDefaultsConfig = (theme, config) => {
     const isDark = theme === 'dark-mode'
     const mode = isDark ? 'dark' : 'light'
@@ -87,34 +105,83 @@
     })
   }
 
-  const init = () => {
+  const getRuntimeConfig = () => {
     const scriptEl = document.querySelector('script[data-dragonfly-module="chartjs_runtime"]')
-    if (!scriptEl) return
-    const src = scriptEl.dataset.chartjsSrc
-    const config = JSON.parse(scriptEl.dataset.chartjsConfig || '{}')
+    if (!scriptEl) return null
+    return {
+      src: scriptEl.dataset.chartjsSrc,
+      config: JSON.parse(scriptEl.dataset.chartjsConfig || '{}')
+    }
+  }
+
+  const mountElements = (elements, runtime) => {
     const pageSignal = dragonfly.pageSignal
-    if (pageSignal.aborted) return
-
-    const chartJSEle = document.querySelectorAll('#article-container .chartjs-container')
-    if (!chartJSEle.length) return
-
-    const run = () => { if (!pageSignal.aborted) runChartJS(chartJSEle, config, pageSignal) }
+    if (pageSignal.aborted || !elements.length) return
+    const run = () => { if (!pageSignal.aborted) runChartJS(elements, runtime.config, pageSignal) }
     if (typeof window.Chart === 'function') {
       run()
     } else {
-      dragonfly.getScript(src).then(run).catch(err => {
+      dragonfly.getScript(runtime.src).then(run).catch(err => {
         if (!pageSignal.aborted) console.error('[chartjs] Failed to load runtime:', err)
       })
     }
   }
 
+  const init = () => {
+    const runtime = getRuntimeConfig()
+    if (!runtime) return
+    const pageSignal = dragonfly.pageSignal
+    if (pageSignal.aborted) return
+
+    const chartJSEle = [...document.querySelectorAll('#article-container .chartjs-container')]
+    if (!chartJSEle.length) return
+
+    const immediate = []
+    const deferred = []
+    for (const el of chartJSEle) {
+      if (el.querySelector('.chartjs-wrap canvas') || isNearViewport(el)) immediate.push(el)
+      else if (!observedElements.has(el)) deferred.push(el)
+    }
+
+    if (deferred.length) {
+      if (!lazyObserver) {
+        lazyObserver = new IntersectionObserver(entries => {
+          const hit = []
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            const el = entry.target
+            lazyObserver?.unobserve(el)
+            observedElements.delete(el)
+            hit.push(el)
+          }
+          if (!observedElements.size) clearLazyObserver()
+          if (hit.length) mountElements(hit, runtime)
+        }, { rootMargin: '500px 0px' })
+      }
+      deferred.forEach(el => {
+        observedElements.add(el)
+        lazyObserver.observe(el)
+      })
+    }
+
+    if (immediate.length) mountElements(immediate, runtime)
+  }
+
+  const onThemeChange = () => {
+    const runtime = getRuntimeConfig()
+    if (!runtime) return
+    const mounted = [...document.querySelectorAll('#article-container .chartjs-container')].filter(el => el.querySelector('.chartjs-wrap canvas'))
+    if (mounted.length) mountElements(mounted, runtime)
+  }
+
   const refresh = () => {
-    dragonfly.addPageFn('themeChange', init, 'chartjs')
+    dragonfly.addPageFn('themeChange', onThemeChange, 'chartjs')
     dragonfly.addPageFn('encrypt', init, 'chartjs')
     init()
   }
 
   const cleanup = () => {
+    clearLazyObserver()
     document.querySelectorAll('.chartjs-wrap canvas').forEach(destroyChart)
   }
 

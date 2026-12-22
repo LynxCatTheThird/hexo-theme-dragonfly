@@ -406,7 +406,6 @@ document.addEventListener('DOMContentLoaded', () => {
     })
 
     clickFnOfSubMenu()
-    if (GLOBAL_CONFIG.copy.tex || GLOBAL_CONFIG.copyright) import('./modules/copy.js').then(({ addCopyHandler }) => addCopyHandler())
 
     // 防止 encrypt_runtime 尚未加载完成时用户提前回车触发原生表单刷新，加载后自动补发。
     dragonfly.addAppEventListener(document, 'submit', event => {
@@ -505,11 +504,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const mountedArticles = new WeakSet()
+  let copyMounted = false
   // 解密和页面挂载都可能进入这里：普通文章只挂载一次，说说翻页替换内容后强制重新挂载。
   const forPostFn = (eventOrForce = false) => {
     const force = eventOrForce === true
     const article = document.getElementById('article-container')
     if (!article || article.querySelector('.df-encrypt-box[data-encrypt-scope="post"]')) return
+    if (!copyMounted && (GLOBAL_CONFIG.copy.tex || GLOBAL_CONFIG.copyright)) {
+      copyMounted = true
+      import('./modules/copy.js').then(({ addCopyHandler }) => addCopyHandler()).catch(() => { copyMounted = false })
+    }
     const signal = dragonfly.pageSignal
     let ready
     if (force || !mountedArticles.has(article)) {

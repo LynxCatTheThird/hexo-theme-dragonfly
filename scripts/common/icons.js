@@ -337,7 +337,73 @@ function transformIconsHtml (html) {
   return out
 }
 
+const INLINE_ICON_SVG_RE = /<svg aria-hidden="true" viewBox="([^"]+)"><path fill="currentColor" d="([^"]+)"\s*\/?><\/svg>/g
+const BODY_WRAP_OPEN_RE = /<div\b[^>]*\bid=["']body-wrap["'][^>]*>/i
+
+/**
+ * 将 #body-wrap 内出现次数 >= 2 的内联图标 SVG 折叠为页内 <symbol>/<use> 精灵图。
+ * 仅作用于 Swup 整体替换的 #body-wrap 容器内部，持久化侧栏/右下角按钮保持独立 <path>，
+ * 避免切页后跨容器引用失效；同时对已含 df-icon-sprite 的 HTML 保持幂等。
+ */
+function deduplicateBodyWrapSvgs (html) {
+  if (typeof html !== 'string' || !html) return html
+  if (!html.includes('id="body-wrap"') && !html.includes("id='body-wrap'")) return html
+  if (html.includes('class="df-icon-sprite"')) return html
+
+  const openMatch = BODY_WRAP_OPEN_RE.exec(html)
+  if (!openMatch) return html
+  const contentStart = openMatch.index + openMatch[0].length
+
+  // 扫描平衡的 <div>...</div> 找到 #body-wrap 精确闭合边界。
+  const divTokenRe = /<(\/)?div\b[^>]*>/gi
+  divTokenRe.lastIndex = contentStart
+  let depth = 1
+  let contentEnd = -1
+  let tok
+  while ((tok = divTokenRe.exec(html)) !== null) {
+    if (tok[1]) {
+      depth--
+      if (depth === 0) {
+        contentEnd = tok.index
+        break
+      }
+    } else if (!tok[0].endsWith('/>')) {
+      depth++
+    }
+  }
+  if (contentEnd === -1) return html
+
+  const inner = html.slice(contentStart, contentEnd)
+  const counts = new Map()
+  let m
+  INLINE_ICON_SVG_RE.lastIndex = 0
+  while ((m = INLINE_ICON_SVG_RE.exec(inner)) !== null) {
+    const key = `${m[1]}\0${m[2]}`
+    counts.set(key, (counts.get(key) || 0) + 1)
+  }
+
+  const symbolIds = new Map()
+  const symbols = []
+  let seq = 0
+  for (const [key, count] of counts.entries()) {
+    if (count < 2) continue
+    const [viewBox, d] = key.split('\0')
+    const id = `df-is-${seq++}`
+    symbolIds.set(key, id)
+    symbols.push(`<symbol id="${id}" viewBox="${viewBox}"><path fill="currentColor" d="${d}"/></symbol>`)
+  }
+  if (!symbols.length) return html
+
+  const dedupedInner = inner.replace(INLINE_ICON_SVG_RE, (full, viewBox, d) => {
+    const id = symbolIds.get(`${viewBox}\0${d}`)
+    return id ? `<svg aria-hidden="true" viewBox="${viewBox}"><use href="#${id}"/></svg>` : full
+  })
+  const sprite = `<svg class="df-icon-sprite" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">${symbols.join('')}</svg>`
+  return html.slice(0, contentStart) + sprite + dedupedInner + html.slice(contentEnd)
+}
+
 module.exports = {
+  deduplicateBodyWrapSvgs,
   renderInlineSvg,
   resolveFaIcon,
   resolveFaUnicode,

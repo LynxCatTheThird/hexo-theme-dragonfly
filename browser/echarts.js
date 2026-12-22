@@ -5,6 +5,23 @@
   const config = JSON.parse(document.querySelector('script[data-echarts-src]').dataset.echartsConfig)
   const charts = new Map()
   let generation = 0
+  let lazyObserver = null
+  const observedElements = new Set()
+
+  const clearLazyObserver = () => {
+    if (lazyObserver) {
+      lazyObserver.disconnect()
+      lazyObserver = null
+    }
+    observedElements.clear()
+  }
+
+  const isNearViewport = el => {
+    if (typeof IntersectionObserver !== 'function' || typeof el.getBoundingClientRect !== 'function') return true
+    const rect = el.getBoundingClientRect()
+    const vh = window.innerHeight || 900
+    return rect.bottom >= -500 && rect.top <= vh + 500
+  }
 
   const DRAGONFLY_DARK_THEME = 'dragonfly-dark'
   const buildDragonflyDarkTheme = fontFamily => {
@@ -131,6 +148,7 @@
   // generation 同时使离页前尚未完成的异步初始化失效。
   const dispose = () => {
     generation++
+    clearLazyObserver()
     charts.forEach(({ chart, observer }) => {
       observer.disconnect()
       chart.dispose()
@@ -138,9 +156,9 @@
     charts.clear()
   }
 
-  const init = async () => {
-    const elements = [...document.querySelectorAll('#article-container .echarts-container')]
-    if (!elements.length) return
+  const mountElements = async elements => {
+    const active = elements.filter(el => el && el.isConnected)
+    if (!active.length) return
     const signal = dragonfly.pageSignal
     const current = generation
     try {
@@ -149,7 +167,7 @@
     } catch (error) {
       if (signal.aborted || current !== generation) return
       console.error('[echarts] Failed to load runtime:', error)
-      elements.filter(el => el.isConnected && !charts.has(el)).forEach(el => showRetry(el))
+      active.filter(el => el.isConnected && !charts.has(el)).forEach(el => showRetry(el))
       return
     }
     const bodyFont = getComputedStyle(document.body).fontFamily || ''
@@ -158,7 +176,7 @@
     const modeKey = isDark ? 'dark-mode' : 'light-mode'
     const theme = config.theme[isDark ? 'dark' : 'light']
 
-    elements.forEach(el => {
+    active.forEach(el => {
       if (!el.isConnected) return
       try {
         const existing = charts.get(el)
@@ -203,18 +221,56 @@
     })
   }
 
+  const init = () => {
+    const elements = [...document.querySelectorAll('#article-container .echarts-container')]
+    if (!elements.length) return
+    const immediate = []
+    const deferred = []
+    for (const el of elements) {
+      if (charts.has(el) || isNearViewport(el)) immediate.push(el)
+      else if (!observedElements.has(el)) deferred.push(el)
+    }
+    if (deferred.length) {
+      if (!lazyObserver) {
+        lazyObserver = new IntersectionObserver(entries => {
+          const hit = []
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue
+            const el = entry.target
+            lazyObserver?.unobserve(el)
+            observedElements.delete(el)
+            hit.push(el)
+          }
+          if (!observedElements.size) clearLazyObserver()
+          if (hit.length) mountElements(hit)
+        }, { rootMargin: '500px 0px' })
+      }
+      deferred.forEach(el => {
+        observedElements.add(el)
+        lazyObserver.observe(el)
+      })
+    }
+    if (immediate.length) return mountElements(immediate)
+  }
+
+  // 切深浅色时只更新已挂载图表，尚未滚动到视口的图表在挂载时自然采用新主题。
+  const onThemeChange = () => {
+    if (!charts.size) return
+    return mountElements([...charts.keys()])
+  }
+
   const showRetry = el => {
     if (el.querySelector('.echarts-error')) return
     const retry = document.createElement('button')
     retry.type = 'button'
     retry.className = 'echarts-error'
     retry.textContent = config.retryText
-    retry.addEventListener('click', init)
+    retry.addEventListener('click', () => mountElements([el]))
     el.appendChild(retry)
   }
 
   const refresh = () => {
-    dragonfly.addPageFn('themeChange', init, 'echarts')
+    dragonfly.addPageFn('themeChange', onThemeChange, 'echarts')
     dragonfly.addPageFn('encrypt', init, 'echarts')
     return init()
   }

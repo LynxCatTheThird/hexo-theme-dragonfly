@@ -51,7 +51,7 @@ const runJustifiedGallery = (container, data, config, signal) => {
     const alt = item.alt ? `alt="${escapeHtml(item.alt)}"` : ''
     const title = item.title ? `title="${escapeHtml(item.title)}"` : ''
     return `<div class="item">
-      <img src="${escapeHtml(safeUrl)}" data-grid-maintained-target="true" ${alt} ${title} />
+      <img src="${escapeHtml(safeUrl)}" decoding="async" data-grid-maintained-target="true" ${alt} ${title} />
     </div>`
   }
 
@@ -153,9 +153,15 @@ const clearGalleryError = element => {
   element.querySelector('.gallery-error')?.remove()
 }
 
-const addJustifiedGallery = async (elements, tabs = false) => {
-  if (!elements.length) return
-  const signal = dragonfly.pageSignal
+const isNearViewport = el => {
+  if (typeof IntersectionObserver !== 'function' || typeof el.getBoundingClientRect !== 'function') return true
+  const rect = el.getBoundingClientRect()
+  const vh = window.innerHeight || 900
+  return rect.bottom >= -500 && rect.top <= vh + 500
+}
+
+const mountJustifiedGalleries = async (elements, tabs, signal) => {
+  if (!elements.length || signal.aborted) return
 
   const initGallery = async () => {
     for (const element of elements) {
@@ -207,6 +213,47 @@ const addJustifiedGallery = async (elements, tabs = false) => {
       }
     }
   }
+}
+
+const addJustifiedGallery = async (elements, tabs = false) => {
+  const list = Array.from(elements)
+  if (!list.length) return
+  const signal = dragonfly.pageSignal
+
+  if (tabs || typeof IntersectionObserver !== 'function') {
+    return mountJustifiedGalleries(list, tabs, signal)
+  }
+
+  const immediate = []
+  const deferred = []
+  for (const el of list) {
+    if (el.classList.contains('loaded') || isNearViewport(el)) immediate.push(el)
+    else deferred.push(el)
+  }
+
+  if (deferred.length) {
+    const pending = new Set(deferred)
+    const observer = new IntersectionObserver(entries => {
+      if (signal.aborted) {
+        observer.disconnect()
+        return
+      }
+      const hit = []
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        const target = entry.target
+        observer.unobserve(target)
+        pending.delete(target)
+        hit.push(target)
+      }
+      if (!pending.size) observer.disconnect()
+      if (hit.length) mountJustifiedGalleries(hit, false, signal)
+    }, { rootMargin: '500px 0px' })
+    signal.addEventListener('abort', () => { pending.clear(); observer.disconnect() }, { once: true })
+    deferred.forEach(el => observer.observe(el))
+  }
+
+  if (immediate.length) return mountJustifiedGalleries(immediate, tabs, signal)
 }
 
 const justifiedIndexPostUI = () => {

@@ -126,7 +126,7 @@ social:
 
 `font` 设置字体名称和字号，`font.title_link` 与 `font.title_family` 可加载并指定站点标题专用字体。正文自定义字体可通过 `inject.head` 引入自己的 CSS，并在 `font.font_family` 中填写对应名称。
 
-`icons.mode` 控制 Font Awesome 图标渲染方式：默认 `svg` 在构建期按需从本地 `@fortawesome/fontawesome-free` 提取页面实际使用的免费图标并内联为 SVG（CSS 伪元素图标转为 SVG `mask`），彻底省去外部字体与样式表下载，同时完全兼容现有 `fas fa-*` / `fab fa-*` / `far fa-*` 类名与 `\f101` 等 Unicode 转义写法；若站点需使用自定义字体表或 Pro 字体，可设为 `font` 回退至传统 CDN 样式表。
+`icons.mode` 控制 Font Awesome 图标渲染方式：默认 `svg` 在构建期按需从本地 `@fortawesome/fontawesome-free` 提取页面实际使用的免费图标并内联为 SVG（CSS 伪元素图标转为 SVG `mask`），省去外部字体与样式表下载，同时兼容现有 `fas fa-*` / `fab fa-*` / `far fa-*` 类名与 `\f101` 等 Unicode 转义写法；若站点需使用自定义字体表或 Pro 字体，可设为 `font` 回退至传统 CDN 样式表。
 
 自定义配色的完整 `theme_color` 示例位于配置文件的“外观与布局”部分。需要时取消整个配置块的注释，设置 `enable: true`；十六进制颜色保留引号，并同时填写浅色和深色的浏览器栏颜色。
 
@@ -298,9 +298,9 @@ encrypt:
   unlisted: false           # 开启后整篇加密文章默认不出现在首页、归档、分类、标签与侧栏列表，仅可直链访问
 ```
 
-- **零明文泄露与防意外索引**：整篇加密时正文与目录（TOC）一并封装在 AES-256-GCM 密文中，同步清空 Hexo `excerpt`/`more`（防止 `<!-- more -->` 明文泄露）；默认开启 `noindex: true` 时自动输出 `<meta name="robots" content="noindex, nofollow">`、移除 Sitemap 与 RSS/Atom 条目、跳过 `BlogPosting` JSON-LD、剥离链接预览 `article:tag`、排除出站内搜索与相关文章推荐（单篇可按需以 `indexing: true` / `sitemap: true` / `feed: true` / `robots: false` 单独放行）；公开文章内的局部 `{% encrypt %}` 块会自动从搜索、摘要、链接预览与 RSS 中剥离，仅保留公开段落。
-- **隐身直链与口令体检**：任意文章（不限于加密文章）均可在 Front matter 中设置 `hidden: true`，使其从首页、归档、分类/标签列表与计数、侧栏最新文章、上下篇分页、订阅源、Sitemap 与搜索中彻底隐身，仅保留直链页面（自动附带 `noindex, nofollow`）；开启 `encrypt.unlisted: true` 可令所有整篇加密文章默认隐身（单篇可用 `hidden: false` 覆盖）。构建期若检测到纯数字、单一重复字符或不足 12 位的弱口令，会输出非阻塞 `WARN` 提醒（绝不打印密码本身）；高敏文章可在 Front matter 或 `{% encrypt %}` 标签中单独覆盖 `kdf_iterations`（如 `1000000`）。
-- **可控缓存期限**：`cache_ttl` 设为 `session`（存入 `sessionStorage`）或正整数分钟数（存入 `localStorage` 并记录 `expires_at`）时，浏览器**仅**缓存该篇/该块对应的 32 字节派生密钥与盐值绑定，绝不存储明文密码；到期、换盐改密码或点击「重新锁定」时自动失效。
+- **防止明文泄露与意外索引**：整篇加密时正文与目录（TOC）一并封装在 AES-256-GCM 密文中，同步清空 Hexo `excerpt`/`more`（防止 `<!-- more -->` 明文泄露）；默认开启 `noindex: true` 时自动输出 `<meta name="robots" content="noindex, nofollow">`、移除 Sitemap 与 RSS/Atom 条目、跳过 `BlogPosting` JSON-LD、剥离链接预览 `article:tag`、排除出站内搜索与相关文章推荐（单篇可按需以 `indexing: true` / `sitemap: true` / `feed: true` / `robots: false` 单独放行）；公开文章内的局部 `{% encrypt %}` 块会自动从搜索、摘要、链接预览与 RSS 中剥离，仅保留公开段落。
+- **隐身直链与口令体检**：任意文章（不限于加密文章）均可在 Front matter 中设置 `hidden: true`，使其从首页、归档、分类/标签列表与计数、侧栏最新文章、上下篇分页、订阅源、Sitemap 与搜索中隐藏，仅保留直链页面（自动附带 `noindex, nofollow`）；开启 `encrypt.unlisted: true` 可令所有整篇加密文章默认隐身（单篇可用 `hidden: false` 覆盖）。构建期若检测到纯数字、单一重复字符或不足 12 位的弱口令，会输出非阻塞 `WARN` 提醒（不会打印密码本身）；高敏文章可在 Front matter 或 `{% encrypt %}` 标签中单独覆盖 `kdf_iterations`（如 `1000000`）。
+- **可控缓存期限**：`cache_ttl` 设为 `session`（存入 `sessionStorage`）或正整数分钟数（存入 `localStorage` 并记录 `expires_at`）时，浏览器**仅**缓存该篇/该块对应的 32 字节派生密钥与盐值绑定，不会存储明文密码；到期、换盐改密码或点击「重新锁定」时自动失效。
 - **按需加载**：仅在页面存在加密块时动态加载 `encrypt_runtime`，未加密文章零运行开销；解锁后自动触发代码高亮工具栏、目录、公式、ECharts / Chart.js / Mermaid 图表与灯箱初始化。
 - 整篇与局部块写作语法见[文章写作](writing.md#局部内容加密)。
 
@@ -316,17 +316,17 @@ encrypt:
 | --- | --- | --- | --- |
 | 底层机制 | 倒排索引 + BM25+ 加权 + 浏览器原生 `Intl.Segmenter` 词典回溯级联 | Bitap 字符级模糊匹配 + 220 字滑动分块 | Rust 构建的分片 WASM 倒排索引 |
 | 适用规模 | 1–300 篇文章（`search.json` 约 < 1 MB） | 1–150 篇文章（短文/笔记、高容错检索） | 300+ 篇文章或百万字大型长文库 |
-| 索引与网络 | 单次拉取 `search.json`，命中后全本地毫秒级响应 | 与 `minisearch` 共享 `search.json`，仅引擎脚本按需加载 | 按查询词按需拉取几十 KB 分片，总流量随文章数增长极缓慢 |
+| 索引与网络 | 单次拉取 `search.json`，命中后全本地毫秒级响应 | 与 `minisearch` 共享 `search.json`，仅引擎脚本按需加载 | 按查询词按需拉取几十 KB 分片，总流量随文章数增长较慢 |
 | 中文模糊与容错 | **均衡精准**：6 级级联（精确词 → 前缀联想 → 跨词连续子串 → 语义词编辑距离 → 单字跳错/多词丢词），可搜中错字（如「搜素引擎」「编缉器」）同时保持高相关度 | **极宽容模糊**：字符级编辑距离与打散字符召回能力最强，适合记忆模糊或大量非规范缩写；噪音相对略高 | **精确高效**：词项切分与多语言分片速度极佳，但对中文错别字与跨词子串的容错弱于前两者 |
 | 高级查询语法 | 多词空格组合（自动去停用词与丢词降级） | 支持扩展语法：`'精确词`、`!排除词`、`^开头`、`a \| b` | 多词短语与双引号精确短语 |
 | 小节锚点子结果 | 支持（匹配文章内带 `id` 的标题，直达 `#anchor`） | 支持（匹配文章内带 `id` 的标题，直达 `#anchor`） | 支持（每个命中锚点附带独立正文摘录） |
-| 运维与构建成本 | 极低，纯 JSON 生成，零原生二进制依赖 | 极低，与 `minisearch` 完全相同的纯 JSON | 低，通过 Node API 内存构建（内置 `minify` 已默认排除 `**/pagefind/**`） |
+| 运维与构建成本 | 低，纯 JSON 生成，零原生二进制依赖 | 低，与 `minisearch` 相同的纯 JSON | 低，通过 Node API 内存构建（内置 `minify` 已默认排除 `**/pagefind/**`） |
 
 **快速决策建议：**
 
-* **绝大多数个人博客（几十到两三百篇）优先选 `minisearch`**：中文错字、前缀、跨词子串和标题/标签权重排序表现最均衡，单次请求即可获得接近桌面应用级的瞬时检索体验。
+* **绝大多数个人博客（几十到两三百篇）优先选 `minisearch`**：中文错字、前缀、跨词子串和标题/标签权重排序表现最均衡，单次请求即可获得较快的本地检索体验。
 * **偏好宽容模糊或布尔筛选语法选 `fuse`**：当你经常使用 `'精确短语`、`!排除词`、`A | B` 或希望即使拼写偏差较大也能尽量召回候选文章时，可切换到 `fuse` 并按需微调 `threshold`（`0` 最严格、`1` 最宽松，建议 `0.3`–`0.4`）。
-* **文章数量超过 300 篇或单篇体量极大时切到 `pagefind`**：`minisearch` 与 `fuse` 为了在开启 `cdn.internal_provider: custom` 跨域托管脚本时仍零配置可用，默认在主线程解析 `search.json`（不依赖受同源策略限制的 Web Worker）。当站点 `search.json` 原始体积逼近或超过 1 MB、首次搜索出现明显传输或解析耗时时，直接改用 `pagefind` 走分片 WASM 按需加载是最省心的扩展路径。
+* **文章数量超过 300 篇或单篇体量极大时切到 `pagefind`**：`minisearch` 与 `fuse` 为了在开启 `cdn.internal_provider: custom` 跨域托管脚本时仍零配置可用，默认在主线程解析 `search.json`（不依赖受同源策略限制的 Web Worker）。当站点 `search.json` 原始体积逼近或超过 1 MB、首次搜索出现明显传输或解析耗时时，直接改用 `pagefind` 走分片 WASM 按需加载是更合适的扩展路径。
 
 ### 搜索配置示例
 

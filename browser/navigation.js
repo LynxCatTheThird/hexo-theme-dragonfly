@@ -23,7 +23,7 @@ import { createPageScriptsPlugin } from './page-scripts.js'
       ]
       if (settings.preload && settings.cache) {
         pending.push(dragonfly.getScript(settings.assets.preload)
-          .then(() => { preloadPlugin = new SwupPreloadPlugin({ throttle: 2, preloadVisibleLinks: false }) })
+          .then(() => { preloadPlugin = new SwupPreloadPlugin({ throttle: 2, preloadVisibleLinks: false, preloadInitialPage: false }) })
           .catch(error => console.warn('[preload]', error)))
       }
       await Promise.all(pending)

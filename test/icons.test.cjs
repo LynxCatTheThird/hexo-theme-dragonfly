@@ -11,6 +11,7 @@ const { createRequire } = require('node:module')
 const pug = require('pug')
 
 const {
+  deduplicateBodyWrapSvgs,
   resolveFaIcon,
   resolveFaUnicode,
   toMaskDataUri,
@@ -98,6 +99,27 @@ test('transformIconsHtml 原地注入内联 SVG、保持幂等并跳过代码块
   assert.ok(once.includes('<textarea><i class="fas fa-home"></i></textarea>'))
   // 重复执行完全幂等。
   assert.equal(transformIconsHtml(once), once)
+})
+
+test('deduplicateBodyWrapSvgs 仅对 #body-wrap 内重复图标去重，保持侧栏独立且幂等', () => {
+  const page = [
+    '<div id="sidebar"><i class="fas fa-home"></i></div>',
+    '<div id="body-wrap"><div><i class="fas fa-home"></i><i class="fas fa-home"></i><i class="fas fa-star"></i></div></div>',
+    '<div id="rightside"><i class="fas fa-home"></i></div>'
+  ].join('')
+  const inlined = transformIconsHtml(page)
+  const deduped = deduplicateBodyWrapSvgs(inlined)
+
+  assert.ok(deduped.includes('class="df-icon-sprite"'))
+  assert.equal((deduped.match(/<symbol id="df-is-/g) || []).length, 1, 'only repeated icon inside #body-wrap becomes a symbol')
+  assert.equal((deduped.match(/<use href="#df-is-0"\/>/g) || []).length, 2)
+  // #sidebar 和 #rightside 保持独立 <path>，不依赖 #body-wrap 精灵图。
+  const sidebarPart = deduped.slice(0, deduped.indexOf('<div id="body-wrap">'))
+  const rightsidePart = deduped.slice(deduped.indexOf('<div id="rightside">'))
+  assert.ok(sidebarPart.includes('<path fill="currentColor"') && !sidebarPart.includes('<use '))
+  assert.ok(rightsidePart.includes('<path fill="currentColor"') && !rightsidePart.includes('<use '))
+  // 幂等性。
+  assert.equal(deduplicateBodyWrapSvgs(deduped), deduped)
 })
 
 test('compileStyles 在 svg 模式下不输出 Font Awesome 字体族并生成 SVG mask，font 模式完整回退', () => {
