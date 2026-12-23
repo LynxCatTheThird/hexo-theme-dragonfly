@@ -32,6 +32,10 @@ post:
   comments: 评论数
   copyright:
     author: 文章作者
+    co_authors: 共同作者
+    author_type:
+      human: 人类
+      ai: AI
     link: 文章链接
     copyright_notice: 版权声明
     copyright_content: '本博客所有文章除特别声明外，均采用

@@ -15,7 +15,9 @@ case globalPageType
 
 - var isSubtitle = config.subtitle ? ' - ' + config.subtitle : ''
 - var tabTitle = globalPageType === 'home' || !pageTitle ? config.title + isSubtitle : pageTitle + ' | ' + config.title
-- var pageAuthor = config.email ? config.author + ',' + config.email : config.author
+- var coAuthorsMeta = typeof resolve_co_authors === 'function' ? resolve_co_authors(page) : []
+- var baseAuthor = config.email ? config.author + ',' + config.email : config.author
+- var pageAuthor = coAuthorsMeta.length ? [baseAuthor, ...coAuthorsMeta.map(item => item.name)].join(', ') : baseAuthor
 - var pageCopyright = config.copyright || config.author
 - var themeColorLight = theme.theme_color && theme.theme_color.enable && theme.theme_color.meta_theme_color_light || '#ffffff'
 - var themeColorDark = theme.theme_color && theme.theme_color.enable && theme.theme_color.meta_theme_color_dark || '#0d0d0d'

@@ -32,6 +32,10 @@ post:
   comments: Comments
   copyright:
     author: Author
+    co_authors: Co-authors
+    author_type:
+      human: Human
+      ai: AI
     link: Link
     copyright_notice: Copyright Notice
     copyright_content: 'All articles on this blog are licensed under <a href="%s">%s</a> unless otherwise stated.'

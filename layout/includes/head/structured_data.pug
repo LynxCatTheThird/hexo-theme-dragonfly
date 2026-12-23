@@ -15,6 +15,21 @@ if theme.seo && theme.seo.structured_data && theme.seo.structured_data.enable
       const author = page.copyright_author || config.author
       const authorHrefVal = page.copyright_author_href || (theme.post && theme.post.copyright && theme.post.copyright.author_href) || config.url
       const authorHref = full_url_for(authorHrefVal)
+      const coAuthors = typeof resolve_co_authors === 'function' ? resolve_co_authors(page) : []
+      const authorList = [{
+        "@type": "Person",
+        "name": author,
+        "url": authorHref
+      }]
+      for (const coAuthor of coAuthors) {
+        const entry = {
+          "@type": coAuthor.type === 'ai' ? "SoftwareApplication" : "Person",
+          "name": coAuthor.name
+        }
+        if (coAuthor.url) entry.url = full_url_for(coAuthor.url)
+        if (coAuthor.email && coAuthor.type !== 'ai') entry.email = `mailto:${coAuthor.email}`
+        authorList.push(entry)
+      }
 
       const jsonLd = {
         "@context": "https://schema.org",
@@ -24,11 +39,7 @@ if theme.seo && theme.seo.structured_data && theme.seo.structured_data.enable
         "image": image,
         "datePublished": datePublished,
         "dateModified": dateModified,
-        "author": [{
-          "@type": "Person",
-          "name": author,
-          "url": authorHref
-        }]
+        "author": authorList
       }
 
       jsonLdScript = JSON.stringify(jsonLd, null, 2)

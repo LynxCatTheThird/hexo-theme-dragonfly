@@ -5,7 +5,7 @@
   color: var(--article-link-color);
 }
 #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a),
-#post .post-copyright .post-copyright-info a {
+#post .post-copyright .post-copyright-info a:not(.co-author-contact) {
   padding: 1px 3px 3px;
   margin: 0 1px;
   border-radius: 4px;
@@ -19,11 +19,11 @@
   transition: background-size 0.34s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, color 0.2s ease;
 }
 #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a):hover,
-#post .post-copyright .post-copyright-info a:hover {
+#post .post-copyright .post-copyright-info a:not(.co-author-contact):hover {
   text-decoration: none;
 }
 #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a):focus-visible,
-#post .post-copyright .post-copyright-info a:focus-visible {
+#post .post-copyright .post-copyright-info a:not(.co-author-contact):focus-visible {
   color: var(--article-link-hover-color);
   background-size: 100% 2px, 100% 1.5px;
   background-color: var(--article-link-hover-bg);
@@ -31,7 +31,7 @@
 }
 @media (hover: hover) {
   #article-container a:not(:has(img)):not([data-pswp-lightbox]):not(.headerlink):not(.header-anchor):not(.footnote-ref a):not(.footnote-anchor):not(.footnote-backref):not([class^="btn-"]):not(.post-notice-link):not(span.spoiler a):not(figure.gallery-group a):not(.flink-list-item > a):hover,
-  #post .post-copyright .post-copyright-info a:hover {
+  #post .post-copyright .post-copyright-info a:not(.co-author-contact):hover {
     color: var(--article-link-hover-color);
     background-size: 100% 2px, 100% 1.5px;
     background-color: var(--article-link-hover-bg);

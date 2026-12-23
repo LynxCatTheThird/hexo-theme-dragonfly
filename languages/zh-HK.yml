@@ -32,6 +32,10 @@ post:
   comments: 評論數
   copyright:
     author: 文章作者
+    co_authors: 共同作者
+    author_type:
+      human: 人類
+      ai: AI
     link: 文章連結
     copyright_notice: 版權聲明
     copyright_content: '除特別聲明外，本博客所有文章均採用<a href="%s">%s</a> 授權協議。轉載請註明出處：<a href="%s">%s</a>。'

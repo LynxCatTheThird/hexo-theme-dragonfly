@@ -3,6 +3,7 @@
 if theme.post.copyright.enable && page.copyright !== false
   - const author = page.copyright_author || config.author
   - const authorHref = page.copyright_author_href || theme.post.copyright.author_href || config.url
+  - const coAuthors = typeof resolve_co_authors === 'function' ? resolve_co_authors(page) : []
   - const url = page.copyright_url || page.permalink
   - const info = page.copyright_info || _p('post.copyright.copyright_content', theme.post.copyright.license_url, theme.post.copyright.license, config.url, config.title)
   .post-copyright
@@ -12,6 +13,24 @@ if theme.post.copyright.enable && page.copyright !== false
         = _p('post.copyright.author') + ": "
       span.post-copyright-info
         a(href=authorHref)= author
+    if coAuthors.length
+      .post-copyright__coauthors
+        span.post-copyright-meta
+          i.fas.fa-users.fa-fw
+          = _p('post.copyright.co_authors') + ": "
+        span.post-copyright-info.post-coauthors-list
+          each coAuthor in coAuthors
+            span.co-author-item
+              if coAuthor.url
+                a.co-author-name(href=coAuthor.url target=(coAuthor.external ? '_blank' : false) rel=(coAuthor.external ? 'noopener noreferrer' : false))= coAuthor.name
+              else if coAuthor.email
+                a.co-author-name(href=`mailto:${coAuthor.email}` title=coAuthor.email)= coAuthor.name
+              else
+                span.co-author-name= coAuthor.name
+              span.co-author-badge(class=`is-${coAuthor.type}`)= _p(`post.copyright.author_type.${coAuthor.type}`)
+              if coAuthor.url && coAuthor.email
+                a.co-author-contact(href=`mailto:${coAuthor.email}` title=coAuthor.email aria-label=`${coAuthor.name} (${coAuthor.email})`)
+                  i.fas.fa-envelope.fa-fw
     .post-copyright__type
       span.post-copyright-meta
         i.fas.fa-square-arrow-up-right.fa-fw

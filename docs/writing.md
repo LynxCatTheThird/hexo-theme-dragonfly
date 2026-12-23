@@ -25,6 +25,7 @@ comments: true
 | -------------------------- | ----------------------------------------------------------------- |
 | `tags`                     | 文章标签；主题按 Front matter 书写顺序渲染                        |
 | `ai`                       | AI 参与等级（`A0`–`A4`、对象 `{ level, note, producer }` 或 `false`）；未填时兼容回退 `A0`–`A4` 标签 |
+| `co_authors`               | 共同作者列表（兼容 `coauthors`），每项支持 `name`、`type`（`human` / `ai`）、`email` 与 `url`（或简写字符串） |
 | `cover`                    | 文章列表封面，也可作为文章顶部图片的回退值                        |
 | `top_img`                  | 当前页顶部图片；`false` 关闭顶部封面                          |
 | `description`              | 摘要来源之一，是否使用由 `home.excerpt.method` 决定           |

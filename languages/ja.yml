@@ -32,6 +32,10 @@ post:
   comments: コメント数
   copyright:
     author: 著者
+    co_authors: 共同著者
+    author_type:
+      human: 人間
+      ai: AI
     link: リンク
     copyright_notice: 著作権表示
     copyright_content: 'このブログのすべての記事は、<a href="%s">%s</a> ライセンスの下で提供されており、特に明記されていない限り、すべての権利を留保します。転載時には出典を明記してください: <a href="%s">%s</a>。'

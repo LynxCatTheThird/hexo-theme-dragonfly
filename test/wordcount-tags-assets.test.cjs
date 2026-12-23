@@ -19,6 +19,8 @@ const {
   resolveActiveBrowserEntries,
   selectBrowserManifestFiles
 } = require('../scripts/generators/browser-assets')
+const { resolveCoAuthors } = require('../scripts/common/co_authors')
+const pug = require('pug')
 
 function loadHelpers () {
   const helpers = {}
@@ -190,4 +192,84 @@ test('selectBrowserManifestFiles 按站点配置与页面内容仅输出可达�
   const activeBoth = resolveActiveBrowserEntries(themeCfg, localsWithBoth)
   assert.ok(activeBoth.has('encrypt_runtime'))
   assert.ok(activeBoth.has('shuoshuo_runtime'))
+})
+
+test('resolveCoAuthors 与版权/结构化数据模板支持人类与 AI 标识、邮箱与链接并拒绝危险协议', () => {
+  const parsed = resolveCoAuthors({
+    co_authors: [
+      'Alice',
+      { name: 'Bob', type: 'human', email: 'mailto:bob@example.test', url: 'https://bob.example.test' },
+      { name: 'Gemini', type: 'AI', url: 'https://deepmind.google/models/model-cards/gemini-4-neon/' },
+      { name: 'Eve', url: 'javascript:alert(1)', email: 'invalid-email' },
+      { name: '   ' }
+    ]
+  })
+  assert.equal(parsed.length, 4)
+  assert.deepEqual(parsed[0], { name: 'Alice', type: 'human', email: null, url: null, external: false })
+  assert.deepEqual(parsed[1], { name: 'Bob', type: 'human', email: 'bob@example.test', url: 'https://bob.example.test', external: true })
+  assert.deepEqual(parsed[2], { name: 'Gemini', type: 'ai', email: null, url: 'https://deepmind.google/models/model-cards/gemini-4-neon/', external: true })
+  assert.deepEqual(parsed[3], { name: 'Eve', type: 'human', email: null, url: null, external: false })
+
+  // 兼容 coauthors 别名
+  assert.equal(resolveCoAuthors({ coauthors: { name: 'GPT', ai: true } })[0].type, 'ai')
+
+  // 版权区模板渲染共同作者、人类/AI 徽标与邮箱图标
+  const defaults = require('../scripts/common/default_config')
+  const theme = structuredClone(defaults)
+  const labels = {
+    'post.copyright.author': '文章作者',
+    'post.copyright.co_authors': '共同作者',
+    'post.copyright.author_type.human': '人类',
+    'post.copyright.author_type.ai': 'AI',
+    'post.copyright.link': '文章链接',
+    'post.copyright.copyright_notice': '版权声明'
+  }
+  const copyrightHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/post/post-copyright.pug'), {
+    theme,
+    config: { author: 'Lynx', url: 'https://example.test', title: 'Blog' },
+    page: {
+      permalink: 'https://example.test/post/',
+      co_authors: [
+        { name: 'Bob', type: 'human', email: 'bob@example.test', url: 'https://bob.example.test' },
+        { name: 'Carol', type: 'human', email: 'carol@example.test' },
+        { name: 'Gemini', type: 'ai', url: 'https://deepmind.google/models/model-cards/gemini-4-neon/' }
+      ]
+    },
+    resolve_co_authors: resolveCoAuthors,
+    url_for: v => v,
+    _p: k => labels[k] || k
+  })
+  assert.ok(copyrightHtml.includes('class="post-copyright__coauthors"'))
+  assert.ok(copyrightHtml.includes('href="https://bob.example.test"'))
+  assert.ok(copyrightHtml.includes('href="mailto:bob@example.test"'))
+  assert.ok(copyrightHtml.includes('href="mailto:carol@example.test"'))
+  assert.ok(copyrightHtml.includes('class="co-author-badge is-human">人类<'))
+  assert.ok(copyrightHtml.includes('class="co-author-badge is-ai">AI<'))
+
+  // 结构化数据输出共同作者
+  theme.seo.structured_data.enable = true
+  const ldHtml = pug.renderFile(path.resolve(__dirname, '../layout/includes/head/structured_data.pug'), {
+    theme,
+    config: { author: 'Lynx', url: 'https://example.test', title: 'Blog' },
+    page: {
+      layout: 'post',
+      title: 'Demo',
+      permalink: 'https://example.test/post/',
+      date: new Date('2026-12-22T00:00:00Z'),
+      co_authors: [
+        { name: 'Bob', type: 'human', email: 'bob@example.test', url: 'https://bob.example.test' },
+        { name: 'Gemini', type: 'ai', url: 'https://deepmind.google/models/model-cards/gemini-4-neon/' }
+      ]
+    },
+    resolve_co_authors: resolveCoAuthors,
+    full_url_for: v => v,
+    url_for: v => v,
+    is_home: () => false
+  })
+  const ld = JSON.parse(ldHtml.match(/<script[^>]*>([\s\S]*)<\/script>/)[1])
+  assert.equal(ld.author.length, 3)
+  assert.equal(ld.author[1]['@type'], 'Person')
+  assert.equal(ld.author[1].email, 'mailto:bob@example.test')
+  assert.equal(ld.author[2]['@type'], 'SoftwareApplication')
+  assert.equal(ld.author[2].name, 'Gemini')
 })

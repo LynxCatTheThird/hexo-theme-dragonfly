@@ -7,6 +7,7 @@ const { prettyUrls, escapeHTML } = require('hexo-util')
 const { formatDateInTimezone } = require('../common/date')
 const { renderInlineSvg, resolveFaIcon, transformIconsHtml } = require('../common/icons')
 const { getPageWordStats, formatWordCount, estimateReadingMinutes } = require('../common/wordcount')
+const { resolveCoAuthors } = require('../common/co_authors')
 
 const absoluteUrlPattern = /^(?:[a-z][a-z\d+.-]*:)?\/\//i
 const relativeUrlPattern = /^(\.\/|\.\.\/|\/|[^/]+\/).*$/
@@ -341,6 +342,10 @@ hexo.extend.helper.register('safeJSON', data => {
     .replace(/>/g, '\\u003e')
     .replace(/\u2028/g, '\\u2028')
     .replace(/\u2029/g, '\\u2029')
+})
+
+hexo.extend.helper.register('resolve_co_authors', page => {
+  return resolveCoAuthors(page)
 })
 
 hexo.extend.helper.register('wordcount', page => {

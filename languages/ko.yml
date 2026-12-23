@@ -32,6 +32,10 @@ post:
   comments: 댓글
   copyright:
     author: 작성자
+    co_authors: 공동 저자
+    author_type:
+      human: 인간
+      ai: AI
     link: 링크
     copyright_notice: 저작권 고지
     copyright_content: '이 블로그의 모든 글은 <a href="%s">%s</a> 라이선스를 따르며, 별도로 명시되지 않는 한 모든 권리를 보유합니다. 재배포 시 출처를 명시해 주세요: <a href="%s">%s</a>.'

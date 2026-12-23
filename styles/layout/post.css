@@ -100,6 +100,46 @@
         &:hover { text-decoration: none; }
       }
     }
+    & .post-coauthors-list {
+      display: inline;
+    }
+    & .co-author-item {
+      display: inline;
+      white-space: nowrap;
+      &:not(:last-child) { margin-right: 10px; }
+    }
+    & .co-author-badge {
+      display: inline-block;
+      margin-left: 4px;
+      padding: 0 5px;
+      border-radius: calc(4px * var(--radius-scale));
+      font-size: 0.76em;
+      line-height: 1.35;
+      font-weight: 500;
+      vertical-align: 0.06em;
+      &.is-human {
+        background: color-mix(in srgb, var(--font-color) 9%, transparent);
+        color: var(--font-color);
+      }
+      &.is-ai {
+        background: color-mix(in srgb, var(--theme-color) 14%, transparent);
+        color: var(--theme-color);
+      }
+    }
+    & .co-author-contact {
+      display: inline;
+      margin-left: 4px;
+      color: var(--font-color);
+      opacity: 0.72;
+      text-decoration: none !important;
+      background: none !important;
+      padding: 0 !important;
+      transition: color 0.2s ease, opacity 0.2s ease;
+      &:hover {
+        color: var(--theme-color);
+        opacity: 1;
+      }
+    }
   }
 }
 
